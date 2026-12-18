@@ -1,32 +1,28 @@
-# NIAT · "Walk In" (blockout prototype)
+# NIAT: walk-through story site (prototype)
 
-A scroll-driven 3D fly-through hero, built with low-poly blocks so the story and pacing can be agreed before real footage or art.
-It follows the reel-time pattern from the reference brief: one value `T` (0–15.6 s) drives the camera, the world and every UI beat, so the whole thing plays backwards when you scroll up.
+You scroll through one day at NIAT as a student. Each section is its own 3D scene with real-looking people, and the scenes change behind full-screen title cards.
 
-## Run
-Open `index.html` in a browser. It needs no server or build step, and the fonts are embedded.
+1. **Arrival**: you walk up to the NIAT building with a friend.
+2. **Classroom, rebuilt**: students work in pods, hands go up with doubts, the mentor answers at the table, and one student walks up to solve the problem on the screen.
+3. **Labs**: robotics benches (arm, rover, drone) and a VR studio where you put on a headset.
+4. **Placements**: the Offer Wall of paid internships. A 2nd-year gets an offer, friends celebrate, and her card goes up on the wall.
+5. **Hackathon**: a 24-hour countdown driven by your scroll, then the winners walk on stage under confetti.
+6. **Life**: Dandiya night in the courtyard. A friend pulls you in to dance.
 
-- **Scroll** to walk through. The **chapter rail** on the right jumps between scenes.
-- **D** toggles the debug HUD and the rail.
-- Hover a zone card to expand it. Hover an outcome card to lift it.
+Scrolling back rewinds everything, including the walking.
 
-## Story beats (reel time)
-| T (s) | Scene | UI beat |
-|---|---|---|
-| 0–1.2 | Entrance, glass doors slide open | Hero headline |
-| 1.4–3.4 | Fly down the build floor under hanging signs | Proof bar (₹2.92 Cr · 200+ · 100+ · 2,080) |
-| 3.4–5.9 | Turn left: robotics lab | Zone card + pin |
-| 5.6–7.6 | Pan right: VR & XR studio | Zone card + pin |
-| 7.4–10.3 | Studio pods → the Offer Wall (cards light up) | Fan of 3 outcome cards |
-| 10–12 | Turn right: 24-hr hackathon arena | Zone card + live countdown |
-| 11.8–13.4 | Through to the courtyard: Dandiya night | Zone card |
-| 13.2–15.6 | Rise to the overhead cutaway | Two overview slides + arrows/dots |
+## Open it
+
+Double-click `index.html` (Chrome, Edge or Safari). There is no server, no build step and no internet needed. The first load takes a few seconds while the people unpack.
 
 ## Files
-- `index.html`: markup for the nav, beats and slides
-- `styles.css`: NIAT palette and type, `--u` design unit (1440×900, 390×844 on small screens)
-- `app.js`: blockout world, camera path (`PATH`), beat timings (`updateBeats`)
-- `vendor/three.min.js`: three.js r158 (MIT)
-- `fonts/fonts.css`: Inter and Instrument Serif as data URIs
 
-Edit the camera in `PATH` and the timings in `updateBeats`; both use the same `T`.
+- `index.html`, `styles.css`: page, text and layout (NIAT colours, Inter in place of Satoshi)
+- `app.js`: the six 3D scenes, cameras and scroll timing
+- `js/people.js`: loads the characters and plays their animations
+- `assets/avatars.js`, `assets/clips.js`: embedded characters and motion (about 14 MB)
+- `vendor/three-bundle.js`: three.js r170
+
+## Credits
+
+Characters and animations: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence. 3D engine: three.js, MIT licence (`vendor/three.LICENSE`).

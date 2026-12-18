@@ -3,132 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIAT · Walk In (blockout prototype)</title>
+<title>NIAT · Walk In: a day inside NIAT</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- 3D stage: one pinned, full-screen canvas -->
+<!-- 3D stage: fixed behind every chapter -->
 <div class="stage" aria-hidden="true">
   <canvas id="gl"></canvas>
   <div class="vignette"></div>
-  <div id="pins"></div>
+  <div id="bubbles"></div>
+</div>
+
+<div id="loader" role="status">
+  <p class="lg-logo">NIAT</p>
+  <p class="lg-txt">Getting everyone into the building…</p>
+  <div class="lg-bar"><i id="lgbar"></i></div>
 </div>
 
 <header class="nav">
-  <a class="logo" href="#" aria-label="NIAT home"><span>NIAT</span><small>Industry-ready upskilling</small></a>
+  <a class="logo" href="#top" aria-label="NIAT home"><span>NIAT</span><small>Industry-ready upskilling</small></a>
   <nav class="links" aria-label="Main">
-    <a href="#">Achievements</a>
-    <a href="#">Life at NIAT</a>
-    <a href="#">Curriculum</a>
-    <a href="#">Universities</a>
-    <a href="#">FAQs</a>
+    <a href="#ch-class">Classroom</a>
+    <a href="#ch-lab">Labs</a>
+    <a href="#ch-offers">Placements</a>
+    <a href="#ch-hack">Hackathons</a>
+    <a href="#ch-fest">Life</a>
   </nav>
   <div class="right">
-    <a class="ghost" href="#">Talk to a NIATian</a>
-    <a class="pill" href="#">Apply for NAT 2027</a>
+    <a class="ghost" href="#apply">Talk to a NIATian</a>
+    <a class="pill" href="#apply">Apply for NAT 2027</a>
   </div>
 </header>
 
-<!-- Beat 0: hero, screen space, bottom-left -->
-<section id="hero" class="beat">
-  <p class="kicker">Upskilling alongside your B.Tech · 35+ universities</p>
-  <h1>Your B.Tech<br>teaches theory.<br><em>Here, you build.</em></h1>
-  <p class="scrollhint">Scroll to walk in <span>↓</span></p>
-</section>
-
-<!-- Beat 1: proof bar -->
-<div id="proof" class="beat glass">
-  <div><b>₹2.92 Cr</b><span>stipends earned by NIATians</span></div>
-  <div><b>200+</b><span>in paid internships</span></div>
-  <div><b>100+</b><span>student startups</span></div>
-  <div><b>2,080</b><span>AI projects built</span></div>
-</div>
-
-<!-- Zone cards (shared component) -->
-<article id="zRobo" class="beat glass zone">
-  <p class="tag">Build floor · Zone 01</p>
-  <h3>Robotics<br>Lab</h3>
-  <p>First-years wire, code and ship working robots. Mentors walk the floor; nobody lectures from a stage.</p>
-  <div class="more"><div><p class="label">Robotics club · Demo days · Hardware kits</p></div></div>
-  <div class="btns"><a class="pill sm" href="#">Explore</a><a class="pill sm outline" href="#">Meet the club</a></div>
-</article>
-
-<article id="zVR" class="beat glass zone">
-  <p class="tag">Build floor · Zone 02</p>
-  <h3>VR &amp; XR<br>Studio</h3>
-  <p>Play it, then build it. Students test the games and spatial apps they ship themselves.</p>
-  <div class="more"><div><p class="label">Unity · WebXR · Game jams</p></div></div>
-  <div class="btns"><a class="pill sm" href="#">Explore</a><a class="pill sm outline" href="#">See student builds</a></div>
-</article>
-
-<!-- Offer wall: receding fan of outcome cards -->
-<div id="offers" class="beat">
-  <article class="offer glass" data-i="0">
-    <div class="ph ph0"><span>VM</span></div>
-    <p class="yr">2nd year →</p>
-    <h4>₹1.2L US stipend</h4>
-    <p class="sub">Vedant Malode · OpenTelemetry</p>
-    <a class="pill sm block" href="#">Read the story</a>
-  </article>
-  <article class="offer glass" data-i="1">
-    <div class="ph ph1"><span>AG</span></div>
-    <p class="yr">2nd year →</p>
-    <h4>ISRO BAH finalist</h4>
-    <p class="sub">Aastha Gawas · Bharatiya Antariksh Hackathon 2026</p>
-    <a class="pill sm block outline" href="#">Read the story</a>
-  </article>
-  <article class="offer glass" data-i="2">
-    <div class="ph ph2"><span>V</span></div>
-    <p class="yr">2nd year →</p>
-    <h4>SDE Intern, signed</h4>
-    <p class="sub">Vaibhavi · Deccan AI · ₹50,000 stipend</p>
-    <a class="pill sm block" href="#">See all 200+ interns</a>
-  </article>
-</div>
-
-<article id="zHack" class="beat glass zone">
-  <p class="tag">Arena</p>
-  <h3>24-hour<br>hackathons</h3>
-  <p>Two NIATian teams took Winner and Runner-up at IEEE Ignite, Jaipur, and ₹45,000 in prize money.</p>
-  <div class="more"><div><p class="label">ICPC · Buildathons · Demo days</p></div></div>
-  <div class="btns"><a class="pill sm" href="#">Upcoming events</a><a class="pill sm outline" href="#">Past winners</a></div>
-</article>
-
-<article id="zFest" class="beat glass zone">
-  <p class="tag">Courtyard</p>
-  <h3>Fests &amp;<br>culture</h3>
-  <p>Dandiya nights, live stage, sports leagues. The build life comes with a real student life.</p>
-  <div class="more"><div><p class="label">Clubs · Fests · Hostels &amp; dining</p></div></div>
-  <div class="btns"><a class="pill sm" href="#">Life at NIAT</a><a class="pill sm outline" href="#">Book a visit</a></div>
-</article>
-
-<!-- Overview slides over the overhead cutaway -->
-<div id="over">
-  <div id="s1" class="slide">
-    <h2>Build from<br>day one.</h2>
-    <a class="pill outline lg" href="#">Talk to a NIATian</a>
-  </div>
-  <div id="s2" class="slide">
-    <p class="lead">Industry-ready upskilling alongside<br>your B.Tech, at 35+ universities.</p>
-    <h2 class="sm">Apply for NAT 2027</h2>
-    <a class="pill lg" href="#">Start your application</a>
-  </div>
-</div>
-<div id="arrows">
-  <button class="arrow" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="arrow" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-</div>
-<div id="dots"><i></i><i></i></div>
-
-<!-- Ideation aid: chapter rail (press D to hide) -->
 <aside id="rail" aria-label="Chapters"></aside>
-<div id="hud"></div>
 
-<div id="track"></div>
+<main id="top">
 
-<script src="vendor/three.min.js"></script>
+  <!-- ============ 00 ARRIVAL ============ -->
+  <section class="chapter" id="ch-arrive" data-name="Arrival" style="--len:320vh">
+    <div class="pin">
+      <div class="beat hero" data-a="0" data-b=".3">
+        <p class="kicker">Upskilling alongside your B.Tech · 35+ universities</p>
+        <h1>Your B.Tech<br>teaches theory.<br><em>Here, you build.</em></h1>
+        <div class="hero-cta"><a class="pill lg" href="#apply">Apply for NAT 2027</a><span class="scrollhint">Scroll to walk in <b>↓</b></span></div>
+      </div>
+      <div class="beat side left" data-a=".34" data-b=".64">
+        <p class="tag">You're visiting today</p>
+        <h3>Follow one day inside NIAT.</h3>
+        <p>Hands-on studios, robotics labs, an offer wall, a 24-hour hackathon and a Dandiya night. Walk through it with the student in the blue hoodie.</p>
+      </div>
+      <div class="beat proof" data-a=".38" data-b=".95">
+        <div><b>₹2.92 Cr</b><span>internship stipends earned by NIATians</span></div>
+        <div><b>200+</b><span>NIATians in paid internships</span></div>
+        <div><b>100+</b><span>student startups</span></div>
+        <div><b>2,080</b><span>AI projects built</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-num="01">
+    <div class="card-in">
+      <p class="num">01</p>
+      <h2>The classroom,<br>rebuilt.</h2>
+      <p>No rows of benches. No lecture from a stage. Pods, mentors on the floor, and a problem on the screen.</p>
+    </div>
+  </section>
+
+  <!-- ============ 01 CLASSROOM ============ -->
+  <section class="chapter" id="ch-class" data-name="Classroom" style="--len:560vh">
+    <div class="pin">
+      <div class="beat side left" data-a=".14" data-b=".38">
+        <p class="tag">Doubts welcome</p>
+        <h3>Hands go up all day.</h3>
+        <p>Mentors answer at your table, not from a stage. Industry mentors from NVIDIA, IBM, Amazon and more run the floor.</p>
+      </div>
+      <div class="beat side right" data-a=".42" data-b=".64">
+        <p class="tag">Year 1 · Decode</p>
+        <h3>Solve it in front of the room.</h3>
+        <p>Logic, code, data and AI tools from week one. Every week ends with something you built and can explain.</p>
+      </div>
+      <div class="beat side left" data-a=".7" data-b=".97">
+        <p class="tag">The 4-year path</p>
+        <h3>Decode → Develop → Architect → Launch</h3>
+        <ul class="path">
+          <li><b>Year 1</b> Foundations of AI &amp; intelligent systems</li>
+          <li><b>Year 2</b> Designing AI systems &amp; autonomous agents</li>
+          <li><b>Year 3</b> Deep learning, vision &amp; production AI</li>
+          <li><b>Year 4</b> Physical AI, robotics &amp; autonomy</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-num="02">
+    <div class="card-in">
+      <p class="num">02</p>
+      <h2>Labs, not<br>lecture halls.</h2>
+      <p>Robot arms, rovers, VR headsets and a bench with your name on it. First-years are on the hardware in month one.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 LABS ============ -->
+  <section class="chapter" id="ch-lab" data-name="Labs" style="--len:460vh">
+    <div class="pin">
+      <div class="beat side left" data-a=".12" data-b=".46">
+        <p class="tag">Robotics lab</p>
+        <h3>They build the robot. Then they teach it.</h3>
+        <p>Arms that sort parts, rovers that map rooms, drones that fly the route they coded. Built by 1st and 2nd years.</p>
+      </div>
+      <div class="beat side right" data-a=".54" data-b=".96">
+        <p class="tag">VR &amp; XR studio</p>
+        <h3>Play it. Then build it.</h3>
+        <p>Students test the games and spatial apps they ship themselves. Today, you're the playtester.</p>
+        <p class="stat"><b>2,080</b> AI-powered projects built by NIATians</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-num="03">
+    <div class="card-in">
+      <p class="num">03</p>
+      <h2>Paid before<br>graduation.</h2>
+      <p>Internships in the 1st and 2nd year, pinned to a wall everyone walks past.</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 OFFER WALL ============ -->
+  <section class="chapter" id="ch-offers" data-name="Placements" style="--len:520vh">
+    <div class="pin">
+      <div class="beat side left" data-a=".06" data-b=".3">
+        <p class="tag">The Offer Wall</p>
+        <h3>Every card is a NIATian with a paid internship.</h3>
+        <p class="bigstat"><b>₹2.92 Cr</b> in stipends · <b>200+</b> paid interns</p>
+      </div>
+      <div class="beat side right" data-a=".34" data-b=".56">
+        <p class="tag">Just now</p>
+        <h3>An offer letter lands. The whole floor hears it.</h3>
+        <p>Offers come in during the 1st and 2nd year, while the degree is still running.</p>
+      </div>
+      <div class="beat offers" data-a=".6" data-b=".97">
+        <article class="offer">
+          <div class="ph ph0">VM</div>
+          <p class="yr">2nd year →</p>
+          <h4>₹1.2L US stipend</h4>
+          <p class="sub">Vedant Malode · OpenTelemetry</p>
+        </article>
+        <article class="offer">
+          <div class="ph ph1">AG</div>
+          <p class="yr">2nd year →</p>
+          <h4>ISRO BAH finalist</h4>
+          <p class="sub">Aastha Gawas · Bharatiya Antariksh Hackathon 2026</p>
+        </article>
+        <article class="offer">
+          <div class="ph ph2">V</div>
+          <p class="yr">2nd year →</p>
+          <h4>SDE Intern, signed</h4>
+          <p class="sub">Vaibhavi · Deccan AI · ₹50,000 stipend</p>
+        </article>
+        <p class="disclaimer">Outcomes depend on each learner's effort and skills. Enrollment in NIAT does not guarantee an internship or job.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card dark" data-num="04">
+    <div class="card-in">
+      <p class="num">04</p>
+      <h2>24 hours<br>to ship.</h2>
+      <p>The lights go down, the countdown starts, and every team builds something real before it hits zero.</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 HACKATHON ============ -->
+  <section class="chapter dark" id="ch-hack" data-name="Hackathon" style="--len:460vh">
+    <div class="pin">
+      <div class="beat side left" data-a=".08" data-b=".42">
+        <p class="tag">Hackathon · live</p>
+        <h3>Scroll the clock down.</h3>
+        <p>42 teams, one stage. NIATians took Winner and Runner-up at IEEE Ignite, Jaipur.</p>
+      </div>
+      <div class="beat side right" data-a=".58" data-b=".97">
+        <p class="tag">And the winner is…</p>
+        <h3>NIATians win where it counts.</h3>
+        <ul class="facts">
+          <li><b>₹3,50,000</b> won at the OpenAI Academy × NxtWave Buildathon 2026</li>
+          <li><b>₹45,000</b> in prizes at IEEE Ignite, Jaipur</li>
+          <li><b>12 NIATians · 4 teams</b> qualified for the ICPC Regionals</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-num="05">
+    <div class="card-in">
+      <p class="num">05</p>
+      <h2>And then,<br>the lights.</h2>
+      <p>Dandiya nights, live stage, sports leagues and clubs. The build life comes with a real student life.</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 FEST ============ -->
+  <section class="chapter dark" id="ch-fest" data-name="Life" style="--len:440vh">
+    <div class="pin">
+      <div class="beat side left" data-a=".1" data-b=".46">
+        <p class="tag">Courtyard · Dandiya night</p>
+        <h3>Work hard. Dance harder.</h3>
+        <p>Clubs for AI, robotics, ICPC and startups, plus fests, sports and a live stage.</p>
+      </div>
+      <div class="beat side right" data-a=".58" data-b=".97">
+        <p class="tag">Your day, done</p>
+        <h3>You came to look around. You stayed to dance.</h3>
+        <p>That's the idea: industry-ready by the 2nd year, and the best four years of your life.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APPLY ============ -->
+  <section class="finale" id="apply">
+    <div class="fin-in">
+      <p class="kicker">NAT 2027 · enrollments open</p>
+      <h2>Your turn to<br>walk in.</h2>
+      <p>Industry-ready upskilling alongside your B.Tech, at 35+ UGC-approved partner universities across India.</p>
+      <div class="fin-cta">
+        <a class="pill lg" href="#">Apply for NAT 2027</a>
+        <a class="pill lg outline" href="#">Talk to a NIATian</a>
+      </div>
+      <p class="fin-note">Book an unfiltered 15-minute call with a current student, or visit a campus near you.</p>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/three-bundle.js"></script>
+<script src="assets/avatars.js"></script>
+<script src="assets/clips.js"></script>
+<script src="js/people.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
