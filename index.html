@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIAT · Walk In (blockout prototype)</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 3D stage: one pinned, full-screen canvas -->
+<div class="stage" aria-hidden="true">
+  <canvas id="gl"></canvas>
+  <div class="vignette"></div>
+  <div id="pins"></div>
+</div>
+
+<header class="nav">
+  <a class="logo" href="#" aria-label="NIAT home"><span>NIAT</span><small>Industry-ready upskilling</small></a>
+  <nav class="links" aria-label="Main">
+    <a href="#">Achievements</a>
+    <a href="#">Life at NIAT</a>
+    <a href="#">Curriculum</a>
+    <a href="#">Universities</a>
+    <a href="#">FAQs</a>
+  </nav>
+  <div class="right">
+    <a class="ghost" href="#">Talk to a NIATian</a>
+    <a class="pill" href="#">Apply for NAT 2027</a>
+  </div>
+</header>
+
+<!-- Beat 0: hero, screen space, bottom-left -->
+<section id="hero" class="beat">
+  <p class="kicker">Upskilling alongside your B.Tech · 35+ universities</p>
+  <h1>Your B.Tech<br>teaches theory.<br><em>Here, you build.</em></h1>
+  <p class="scrollhint">Scroll to walk in <span>↓</span></p>
+</section>
+
+<!-- Beat 1: proof bar -->
+<div id="proof" class="beat glass">
+  <div><b>₹2.92 Cr</b><span>stipends earned by NIATians</span></div>
+  <div><b>200+</b><span>in paid internships</span></div>
+  <div><b>100+</b><span>student startups</span></div>
+  <div><b>2,080</b><span>AI projects built</span></div>
+</div>
+
+<!-- Zone cards (shared component) -->
+<article id="zRobo" class="beat glass zone">
+  <p class="tag">Build floor · Zone 01</p>
+  <h3>Robotics<br>Lab</h3>
+  <p>First-years wire, code and ship working robots. Mentors walk the floor; nobody lectures from a stage.</p>
+  <div class="more"><div><p class="label">Robotics club · Demo days · Hardware kits</p></div></div>
+  <div class="btns"><a class="pill sm" href="#">Explore</a><a class="pill sm outline" href="#">Meet the club</a></div>
+</article>
+
+<article id="zVR" class="beat glass zone">
+  <p class="tag">Build floor · Zone 02</p>
+  <h3>VR &amp; XR<br>Studio</h3>
+  <p>Play it, then build it. Students test the games and spatial apps they ship themselves.</p>
+  <div class="more"><div><p class="label">Unity · WebXR · Game jams</p></div></div>
+  <div class="btns"><a class="pill sm" href="#">Explore</a><a class="pill sm outline" href="#">See student builds</a></div>
+</article>
+
+<!-- Offer wall: receding fan of outcome cards -->
+<div id="offers" class="beat">
+  <article class="offer glass" data-i="0">
+    <div class="ph ph0"><span>VM</span></div>
+    <p class="yr">2nd year →</p>
+    <h4>₹1.2L US stipend</h4>
+    <p class="sub">Vedant Malode · OpenTelemetry</p>
+    <a class="pill sm block" href="#">Read the story</a>
+  </article>
+  <article class="offer glass" data-i="1">
+    <div class="ph ph1"><span>AG</span></div>
+    <p class="yr">2nd year →</p>
+    <h4>ISRO BAH finalist</h4>
+    <p class="sub">Aastha Gawas · Bharatiya Antariksh Hackathon 2026</p>
+    <a class="pill sm block outline" href="#">Read the story</a>
+  </article>
+  <article class="offer glass" data-i="2">
+    <div class="ph ph2"><span>V</span></div>
+    <p class="yr">2nd year →</p>
+    <h4>SDE Intern, signed</h4>
+    <p class="sub">Vaibhavi · Deccan AI · ₹50,000 stipend</p>
+    <a class="pill sm block" href="#">See all 200+ interns</a>
+  </article>
+</div>
+
+<article id="zHack" class="beat glass zone">
+  <p class="tag">Arena</p>
+  <h3>24-hour<br>hackathons</h3>
+  <p>Two NIATian teams took Winner and Runner-up at IEEE Ignite, Jaipur, and ₹45,000 in prize money.</p>
+  <div class="more"><div><p class="label">ICPC · Buildathons · Demo days</p></div></div>
+  <div class="btns"><a class="pill sm" href="#">Upcoming events</a><a class="pill sm outline" href="#">Past winners</a></div>
+</article>
+
+<article id="zFest" class="beat glass zone">
+  <p class="tag">Courtyard</p>
+  <h3>Fests &amp;<br>culture</h3>
+  <p>Dandiya nights, live stage, sports leagues. The build life comes with a real student life.</p>
+  <div class="more"><div><p class="label">Clubs · Fests · Hostels &amp; dining</p></div></div>
+  <div class="btns"><a class="pill sm" href="#">Life at NIAT</a><a class="pill sm outline" href="#">Book a visit</a></div>
+</article>
+
+<!-- Overview slides over the overhead cutaway -->
+<div id="over">
+  <div id="s1" class="slide">
+    <h2>Build from<br>day one.</h2>
+    <a class="pill outline lg" href="#">Talk to a NIATian</a>
+  </div>
+  <div id="s2" class="slide">
+    <p class="lead">Industry-ready upskilling alongside<br>your B.Tech, at 35+ universities.</p>
+    <h2 class="sm">Apply for NAT 2027</h2>
+    <a class="pill lg" href="#">Start your application</a>
+  </div>
+</div>
+<div id="arrows">
+  <button class="arrow" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div id="dots"><i></i><i></i></div>
+
+<!-- Ideation aid: chapter rail (press D to hide) -->
+<aside id="rail" aria-label="Chapters"></aside>
+<div id="hud"></div>
+
+<div id="track"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
