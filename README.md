@@ -1,28 +1,33 @@
-# NIAT: walk-through story site (prototype)
+# NIAT: first-person walk-through (prototype)
 
-You scroll through one day at NIAT as a student. Each section is its own 3D scene with real-looking people, and the scenes change behind full-screen title cards.
+You scroll through one day at NIAT through your own eyes. There is no guide walking with you. People around you talk to you, and your own thoughts show as subtitles. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
 
-1. **Arrival**: you walk up to the NIAT building with a friend.
-2. **Classroom, rebuilt**: students work in pods, hands go up with doubts, the mentor answers at the table, and one student walks up to solve the problem on the screen.
-3. **Labs**: robotics benches (arm, rover, drone) and a VR studio where you put on a headset.
-4. **Placements**: the Offer Wall of paid internships. A 2nd-year gets an offer, friends celebrate, and her card goes up on the wall.
-5. **Hackathon**: a 24-hour countdown driven by your scroll, then the winners walk on stage under confetti.
-6. **Life**: Dandiya night in the courtyard. A friend pulls you in to dance.
+1. **Arrival**: you walk up to the building and in through the doors. Someone waves, and a host inside points you to Studio 3.
+   *Slide: who you can become.*
+2. **Classroom**: a mentor leans in to check one student's work, a group chats in the corner, hands go up with doubts, and a student walks up to solve on the screen. Then a crew at the build bench calls you over. **Your turn:** pick parts from the tray and drop them into the right bays to finish the rover (click or tap a part, then a bay; dragging works too).
+   *Slide: how the program works (Decode, Develop, Architect, Launch) and the perks.*
+3. **Offer Wall**: cards with photos of NIATians: paid internships plus GRIT Awards 2026 winners. A 2nd-year gets her offer, cheers, and pins her card on the wall.
+   *Slide: achievements with photos, plus the numbers.*
+4. **Hackathon**: five round tables of 4 to 5 builders each. One team demos to you, the 24-hour clock runs with your scroll, and the winners walk on stage under confetti.
+   *Slide: competitions with event photos.*
+5. **Life**: Dandiya night and a VR zone built by 2nd-years. A friend runs over ("Come on, join us!"), you put on the headset, and you **play**: click the glowing orbs to pop them and score.
+   *Slides: talk to a NIATian, partner universities, then apply.*
 
-Scrolling back rewinds everything, including the walking.
+Scrolling back rewinds everything.
 
 ## Open it
 
-Double-click `index.html` (Chrome, Edge or Safari). There is no server, no build step and no internet needed. The first load takes a few seconds while the people unpack.
+Double-click `index.html` (Chrome, Edge or Safari). There is no server, no build step and no internet needed. The first load takes a few seconds while the people unpack (the page is about 23 MB).
 
 ## Files
 
-- `index.html`, `styles.css`: page, text and layout (NIAT colours, Inter in place of Satoshi)
-- `app.js`: the six 3D scenes, cameras and scroll timing
+- `index.html`, `styles.css`: page, info slides and layout (NIAT colours, Inter in place of Satoshi)
+- `app.js`: the five 3D scenes, camera paths, scroll timing and the two hands-on games
 - `js/people.js`: loads the characters and plays their animations
-- `assets/avatars.js`, `assets/clips.js`: embedded characters and motion (about 14 MB)
+- `assets/avatars.js`, `assets/avatars-detail.js`, `assets/clips.js`: embedded characters, their skin and cloth detail maps, and motion
+- `assets/photos.js`: student and event photos from niatindia.com
 - `vendor/three-bundle.js`: three.js r170
 
 ## Credits
 
-Characters and animations: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence. 3D engine: three.js, MIT licence (`vendor/three.LICENSE`).
+Characters and animations: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence. Photos: niatindia.com. 3D engine: three.js, MIT licence (`vendor/three.LICENSE`).

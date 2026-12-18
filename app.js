@@ -234,9 +234,15 @@ function buildArrival() {
   }
   const inner = new T.Group(); g.add(inner);
   box(inner, 8.6, .02, 14, 0xD8C3A5, 0, .01, -15, { r: .7 });
-  box(inner, 8.6, 6, .2, 0x991B1B, 0, 0, -21.9, { r: .9 });
+  box(inner, 8.6, 6, .2, 0xF5F0EA, 0, 0, -21.9, { r: .9 });
+  box(inner, 8.6, 1.1, .05, 0x991B1B, 0, 3.6, -21.78, { r: .6 });
   for (let z = -10; z > -21; z -= 3) box(inner, 6, .05, .6, glow(0xFFF3DD, 1.6), 0, 6.2, z).castShadow = false;
-  label(inner, ['BUILD · SHIP · REPEAT'], 6, .5, -3, 3.8, -21.75, 0, '#FFFFFF');
+  label(inner, ['BUILD · SHIP · REPEAT'], 5, .46, 0, 4.15, -21.74, 0, '#FFFFFF');
+  // studio doorway straight ahead: warm light spilling out
+  box(inner, 2.2, 2.6, .05, glow(0xFFE7B0, 1.2), 0, 0, -21.76).castShadow = false;
+  box(inner, 2.4, .1, .1, 0x1E293B, 0, 2.6, -21.72);
+  label(inner, ['STUDIO 3 · ROBOTICS + AI'], 3, .22, 0, 2.95, -21.72, 0, '#1E293B', 800);
+  plant(inner, -3.6, -21.2, 1.2); plant(inner, 3.6, -21.2, 1.2);
   [[-6, 6], [-9, 12], [7, 5], [10, 12], [-13, 1], [13, 0], [-7, 18], [8, 19]].forEach(([x, z], i) => tree(g, x, z, .9 + (i % 3) * .15));
   for (const s of [-1, 1]) {
     box(g, 2, .08, .5, 0x8B5A3C, s * 4.2, .45, 3, { r: .7 }); box(g, .1, .45, .5, 0x1E293B, s * 4.2 - .9, 0, 3); box(g, .1, .45, .5, 0x1E293B, s * 4.2 + .9, 0, 3);
@@ -258,7 +264,7 @@ function buildArrival() {
     [.5, [.3, -2.6], [-.2, 4.6, -8]],
     [.62, [.2, -4.6], [-.1, 2.2, -12]],
     [.82, [.1, -8.4], [-1.3, 1.55, -10.6]],
-    [1, [.2, -9.8], [2.2, 1.45, -13.4]]
+    [1, [.2, -10.4], [.4, 1.5, -21]]
   ]);
   bubble(ch, c, 'Hi! First day visiting?', .3, .44, 'q');
   bubble(ch, host, 'Welcome in! Studio 3 is just ahead.', .78, .97);
@@ -542,7 +548,7 @@ function offerCard(o) {
     c.fillStyle = o.isNew ? '#FFB218' : '#FFFFFF'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#991B1B'; c.fillRect(0, 0, w, 14);
     const img = o.photo && PHOTO[o.photo];
-    if (img) { drawCover(c, img, 0, 14, w, 250, .2); }
+    if (img) { drawCover(c, img, 0, 14, w, 250, o.fy ?? .2); }
     else {
       // company tile: initials on a coloured block, like a logo
       c.fillStyle = o.tint || '#1E293B'; c.fillRect(0, 14, w, 250);
@@ -551,7 +557,7 @@ function offerCard(o) {
     }
     txt(c, o.top || (o.isNew ? 'JUST SIGNED · 2ND YEAR' : 'NIATIAN INTERN'), 26, 296, F(800, 24), o.isNew ? '#450A0A' : '#991B1B', 'left', 3);
     txt(c, o.title || o.company, 26, 350, F(800, (o.title || o.company).length > 16 ? 40 : 50), '#1E293B');
-    c.fillStyle = '#16A34A'; c.beginPath(); c.arc(36, 420, 11, 0, 7); c.fill();
+    c.fillStyle = o.medal ? '#FFB218' : '#16A34A'; c.beginPath(); c.arc(36, 420, 11, 0, 7); c.fill();
     txt(c, o.sub || 'Paid internship', 58, 422, F(600, 28), '#475569');
   });
 }
@@ -561,7 +567,7 @@ function buildOffers() {
   room(g, { x0: -9, x1: 9, z0: -9, z1: 4, h: 3.6, floor: 0xC9A98A });
   box(g, 18, 3.6, .05, 0xFBF5EE, 0, 0, -8.97);
   label(g, ['THE OFFER WALL'], 6.4, .62, -6.9, 3.15, -8.9, 0, '#991B1B', 900);
-  label(g, ['NIATIANS PIN THEIR PAID INTERNSHIPS HERE'], 6.4, .22, -6.9, 2.72, -8.9, 0, '#475569', 700);
+  label(g, ['PAID INTERNSHIPS · AWARDS · PINNED BY NIATIANS'], 6.4, .22, -6.9, 2.72, -8.9, 0, '#475569', 700);
   const tints = ['#1E293B', '#7F1D1D', '#0F766E', '#1D4ED8', '#9A3412', '#4C1D95', '#334155', '#B45309'];
   const companies = ['Pavaman Aviation', 'Digantara', 'Decentro', 'Shopflo', 'Blurgs AI', 'Kushi Baby', 'Mage Data', 'Fresh Bus', 'Neurosensum',
     'Platform Commons', 'Wendor', 'Indrones', 'Capserv', '2care.ai', 'Param AI', 'Donatekart', 'Saleassist', 'Zudu.Ai', 'Phosphene AI', 'Vadoo', 'Eventbee', 'Leher', 'TynyBay'];
@@ -569,6 +575,11 @@ function buildOffers() {
     '0,1': { photo: 'vedant', top: 'VEDANT MALODE · 2ND YEAR', title: '₹1.2L US stipend', sub: 'SDE intern · OpenTelemetry' },
     '1,2': { photo: 'vaibhavi', top: 'VAIBHAVI · 2ND YEAR', title: '₹50,000 stipend', sub: 'SDE intern · Deccan AI' }
   };
+  // GRIT Awards 2026: real awardees and campuses from niatindia.com/student-achievers
+  const grit = [['0,3', 0, 'Anubhav', 'NIU'], ['0,5', 4, 'G Tejaswi', 'NIAT Annamacharya'], ['1,0', 2, 'Mayank Dwivedi', 'NIAT CDU'],
+    ['1,4', 6, 'Harshitha Shreeraj', 'NIAT S-VYASA'], ['2,1', 8, 'Kolla Indhu', 'NIAT Aurora'], ['2,3', 3, 'Dhanush Shenoy', 'NIAT Yenepoya'],
+    ['2,5', 9, 'Malyala Mounika', 'NIAT CIET'], ['0,6', 11, 'Lokare Harshawardhan', 'NIAT ADYPU']];
+  for (const [at, i, name, campus] of grit) featured[at] = { photo: 'grit' + i, fy: .12, top: 'GRIT AWARDEE · ' + campus.toUpperCase(), title: name, sub: 'GRIT Awards 2026', medal: true };
   const cols = 7, cw = .92, chh = .69, gx = 1.04, gy = .8, x0 = -3.6;
   let k = 0, slot = null; const cardsAt = {};
   for (let r = 0; r < 3; r++) for (let cI = 0; cI < cols; cI++) {
