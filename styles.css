@@ -115,12 +115,19 @@ main{position:relative;z-index:2}
 .bub::after{content:"";position:absolute;left:50%;bottom:calc(-7*var(--u));width:calc(14*var(--u));height:calc(14*var(--u));background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
 .bub.q{background:var(--amber);color:var(--maroon-dd)}
 .bub.win{background:var(--green);color:#fff}
+/* what YOU say: bigger, maroon, with a YOU tag, so it never reads like someone else */
+.bub.mine{background:var(--maroon);color:#fff;font:700 calc(17*var(--u))/1.25 var(--text);padding:calc(11*var(--u)) calc(16*var(--u)) calc(11*var(--u)) calc(12*var(--u));
+  border:2px solid var(--amber);box-shadow:0 12px 34px rgba(127,29,29,.45);z-index:2}
+.bub.mine::before{content:"YOU";display:inline-block;margin-right:calc(9*var(--u));padding:3px 7px;border-radius:6px;background:var(--amber);color:var(--maroon-dd);
+  font:900 calc(11*var(--u)) var(--text);letter-spacing:.14em;vertical-align:2px}
+.bub.mine::after{background:var(--maroon);border-right:2px solid var(--amber);border-bottom:2px solid var(--amber)}
+.cap mark{background:var(--amber);color:var(--maroon-dd);padding:0 .25em;border-radius:4px;font-weight:800}
 
 /* what you say: a subtitle, because you are the camera */
 #youline{position:absolute;left:50%;bottom:calc(120*var(--u));transform:translate(-50%,10px);opacity:0;transition:opacity .35s,transform .35s var(--ease);
   display:flex;gap:calc(10*var(--u));align-items:center;padding:calc(10*var(--u)) calc(18*var(--u));border-radius:999px;
-  background:rgba(15,23,42,.78);color:#fff;font:500 calc(17*var(--u)) var(--text);white-space:nowrap;backdrop-filter:blur(8px)}
-#youline b{font:800 calc(11*var(--u)) var(--text);letter-spacing:.14em;text-transform:uppercase;background:var(--maroon);padding:4px 8px;border-radius:6px}
+  background:var(--maroon);border:2px solid var(--amber);color:#fff;font:700 calc(20*var(--u)) var(--text);white-space:nowrap;box-shadow:0 14px 40px rgba(127,29,29,.45)}
+#youline b{font:900 calc(12*var(--u)) var(--text);letter-spacing:.14em;text-transform:uppercase;background:var(--amber);color:var(--maroon-dd);padding:4px 8px;border-radius:6px}
 #youline.on{opacity:1;transform:translate(-50%,0)}
 
 /* hands-on task panel */
@@ -147,6 +154,17 @@ body.canpick,body.canpick *{cursor:grab !important}
   font:800 calc(12*var(--u)) var(--text);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 18px rgba(56,189,248,.8)}
 .vr-hud b{font:900 calc(64*var(--u))/1 var(--head);letter-spacing:-.02em;color:#7DF9FF}
 .vr-hud em{font:500 calc(13*var(--u)) var(--text);letter-spacing:.04em;text-transform:none;font-style:normal;opacity:.85}
+.vr-hud i{font:700 calc(11*var(--u)) var(--text);letter-spacing:.2em;font-style:normal;color:#7DF9FF;margin:4px 0 8px}
+.vr-ammo{position:absolute;right:calc(110*var(--u));bottom:calc(60*var(--u));color:#fff;font:900 calc(30*var(--u)) var(--head);text-shadow:0 0 14px rgba(56,189,248,.9)}
+.vr-zone{position:absolute;left:calc(60*var(--u));bottom:calc(60*var(--u));color:#C4B5FD;font:800 calc(12*var(--u)) var(--text);letter-spacing:.2em;text-transform:uppercase;
+  padding:8px 12px;border:1px solid rgba(196,181,253,.5);border-radius:8px;background:rgba(76,29,149,.35)}
+.vr-hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#FFB218;font:900 calc(40*var(--u)) var(--text);opacity:0}
+.vr-hit.on{animation:hit .35s ease-out}
+@keyframes hit{0%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+.vr-dmg{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,51,85,.55));opacity:0}
+.vr-dmg.on{animation:dmg .45s ease-out}
+@keyframes dmg{0%{opacity:1}100%{opacity:0}}
+body.aiming,body.aiming *{cursor:crosshair!important}
 #iris{position:absolute;inset:0;pointer-events:none;background:#020617;opacity:0}
 
 /* ---------- info slides between scenes ---------- */
@@ -261,4 +279,5 @@ body.canpick,body.canpick *{cursor:grab !important}
   .finale h2{font-size:calc(58*var(--u))}
   .finale p{font-size:calc(16*var(--u))}
 }
+@media (max-width:820px),(max-aspect-ratio:3/4){.vr-ammo{right:20px;bottom:28px;font-size:24px}.vr-zone{left:16px;bottom:auto;top:calc(200*var(--u))}.bub.mine{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}

@@ -1,16 +1,16 @@
 # NIAT: first-person walk-through (prototype)
 
-You scroll through one day at NIAT through your own eyes. There is no guide walking with you. People around you talk to you, and your own thoughts show as subtitles. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
+You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. In every scene a NIATian walks up and introduces the place, and what you say shows in a maroon YOU bubble. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
 
 1. **Arrival**: you walk up to the building and in through the doors. Someone waves, and a host inside points you to Studio 3.
    *Slide: who you can become.*
 2. **Classroom**: a mentor leans in to check one student's work, a group chats in the corner, hands go up with doubts, and a student walks up to solve on the screen. Then a crew at the build bench calls you over. **Your turn:** pick parts from the tray and drop them into the right bays to finish the rover (click or tap a part, then a bay; dragging works too).
    *Slide: how the program works (Decode, Develop, Architect, Launch) and the perks.*
-3. **Offer Wall**: cards with photos of NIATians: paid internships plus GRIT Awards 2026 winners. A 2nd-year gets her offer, cheers, and pins her card on the wall.
+3. **Offer Wall**: a NIATian walks you through it; each card steps out and glows as you look at it. Cards with photos of NIATians: paid internships plus GRIT Awards 2026 winners. A 2nd-year gets her offer, cheers, and pins her card on the wall.
    *Slide: achievements with photos, plus the numbers.*
 4. **Hackathon**: five round tables of 4 to 5 builders each. One team demos to you, the 24-hour clock runs with your scroll, and the winners walk on stage under confetti.
    *Slide: competitions with event photos.*
-5. **Life**: Dandiya night and a VR zone built by 2nd-years. A friend runs over ("Come on, join us!"), you put on the headset, and you **play**: click the glowing orbs to pop them and score.
+5. **Life**: Dandiya night and a VR zone built by 2nd-years. A friend runs over ("Come on, join us!") and you dance in the ring. Then a 2nd-year invites you to the VR booth, you put on the headset, parachute into **Neon Drop** (an original arena shooter made for this page) and **play**: click or tap the drones to shoot them before the zone closes.
    *Slides: talk to a NIATian, partner universities, then apply.*
 
 Scrolling back rewinds everything.

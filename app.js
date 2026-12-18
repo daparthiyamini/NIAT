@@ -21,7 +21,7 @@ const angLerp = (a, b, t) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.c
 /* ------------------------------------------------------------ renderer */
 const canvas = $('#gl');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -167,13 +167,31 @@ function drive(person, path, p, dt) {
 /* ------------------------------------------------------------ camera keys */
 function camRig(keys) {
   keys = keys.map(([p, pos, tgt]) => ({ p, pos: V(...pos), tgt: V(...tgt) }));
+  // a jump (teleport) splits the path into pieces; each piece is one smooth spline
+  const pieces = []; let cur = [keys[0]];
+  for (let i = 1; i < keys.length; i++) { if (keys[i].p - keys[i - 1].p < .002) { pieces.push(cur); cur = []; } cur.push(keys[i]); }
+  pieces.push(cur);
+  pieces.forEach(pc => {
+    if (pc.length < 2) pc.push({ p: pc[0].p + 1e-6, pos: pc[0].pos.clone(), tgt: pc[0].tgt.clone() });
+    pc.cp = new T.CatmullRomCurve3(pc.map(k => k.pos), false, 'centripetal', .5);
+    pc.ct = new T.CatmullRomCurve3(pc.map(k => k.tgt), false, 'centripetal', .5);
+  });
   const P = V(), L = V();
   return p => {
-    let i = keys.findIndex(k => k.p > p);
-    if (i === -1) i = keys.length - 1;
+    let pc = pieces[0];
+    for (const q of pieces) if (p >= q[0].p) pc = q;
+    let i = pc.findIndex(k => k.p > p);
+    if (i === -1) i = pc.length - 1;
     if (i === 0) i = 1;
-    const a = keys[i - 1], b = keys[i], u = easeIO(lin(p, a.p, b.p));
-    P.lerpVectors(a.pos, b.pos, u); L.lerpVectors(a.tgt, b.tgt, u);
+    const a = pc[i - 1], b = pc[i], s = lin(p, a.p, b.p);
+    // mostly constant speed, eased only at the very start and end of a piece
+    let u = s;
+    if (i === 1) u = mix(s, easeIO(s * .5) * 2, .6 * (1 - s));
+    if (i === pc.length - 1) u = mix(s, 1 - easeIO((1 - s) * .5) * 2, .6 * s);
+    const k = (i - 1 + clamp(u)) / (pc.length - 1);
+    // a hold (two equal keys) must stay put: the spline can bulge there, so lerp instead
+    if (a.pos.distanceToSquared(b.pos) < 1e-6) P.copy(a.pos); else pc.cp.getPoint(k, P);
+    if (a.tgt.distanceToSquared(b.tgt) < 1e-6) L.copy(a.tgt); else pc.ct.getPoint(k, L);
     return { pos: P, tgt: L };
   };
 }
@@ -201,10 +219,19 @@ function roundTable(g, x, z, r = .8, top = 0xE8DCCB) {
 /* ------------------------------------------------------------ chapters */
 const CH = [];
 const EYE = 1.62;                      // your eye height
-const ME = V();                        // where you are this frame (the camera)
-function chapter(def) { def.group = new T.Group(); def.group.visible = false; def.people = []; def.bubbles = []; def.you = []; def.fx = []; scene.add(def.group); CH.push(def); return def; }
+const ME = V();                        // where your head is this frame: people look here when they talk to you
+const YOU_AVATAR = 'Male_Adult_17';    // you, the visitor: seen from over your shoulder
+function chapter(def) {
+  def.group = new T.Group(); def.group.visible = false; def.people = []; def.bubbles = []; def.you = []; def.fx = [];
+  scene.add(def.group); CH.push(def);
+  // you are in every scene. By default you stand where the camera path's "eye" is and the camera sits behind your shoulder.
+  def.me = stand(def.group, def.people, YOU_AVATAR, 0, 0, 0, 'idle');
+  def.me.isMe = true; def.meWalked = 0; def.mePrev = null;
+  return def;
+}
 function bubble(ch, person, text, a, b, cls = '', dy = .42) { const o = { person, text, a, b, cls, dy }; ch.bubbles.push(o); return o; }
-function you(ch, a, b, text) { ch.you.push({ a, b, text }); }
+/* something you say: a bubble over your head (or a subtitle when the camera is your eyes). clip: what your body does meanwhile */
+function you(ch, a, b, text, clip) { const o = { a, b, text, clip }; ch.you.push(o); o.bub = bubble(ch, ch.me, text, a, b, 'mine', .46); return o; }
 /* first-person keys: [p, [x,z] or [x,y,z], look-at [x,y,z]] */
 function walkRig(keys) { return camRig(keys.map(([p, pos, tgt]) => [p, pos.length === 2 ? [pos[0], EYE, pos[1]] : pos, tgt])); }
 
@@ -248,8 +275,14 @@ function buildArrival() {
     box(g, 2, .08, .5, 0x8B5A3C, s * 4.2, .45, 3, { r: .7 }); box(g, .1, .45, .5, 0x1E293B, s * 4.2 - .9, 0, 3); box(g, .1, .45, .5, 0x1E293B, s * 4.2 + .9, 0, 3);
     cyl(g, .05, .05, 3.4, 0x1E293B, s * 3, 0, 9, 8, { m: .5 }); box(g, .3, .12, .3, glow(0xFFE7B0, 1), s * 3, 3.4, 9);
   }
-  // people: you walk past them; nobody walks in with you
+  // people: a few students walk in ahead of you; a NIATian meets you inside
   const L = ch.people;
+  const in1 = stand(g, L, 'Female_Adult_08', -.9, 12, Math.PI, 'idle');
+  const in2 = stand(g, L, 'Female_Adult_12', -.3, 13.2, Math.PI, 'idle');
+  const inPaths = [
+    makePath([{ p: 0, x: -.9, z: 9 }, { p: .62, x: -.5, z: -7.2 }, { p: .8, x: -2.6, z: -15 }, { p: .92, x: -2.9, z: -19.4, clip: 'talk', ry: 2.4 }]),
+    makePath([{ p: 0, x: -.1, z: 10.4 }, { p: .62, x: .4, z: -6.4 }, { p: .8, x: 2.2, z: -14.4 }, { p: .92, x: 2.4, z: -19, clip: 'nod', ry: -2.4 }])
+  ];
   const a = stand(g, L, 'Female_Adult_07', -4.4, 4.0, .9, 'talk');
   const b = stand(g, L, 'Male_Adult_09', -3.5, 4.7, -2.3, 'nod');
   const c = stand(g, L, 'Female_Adult_03', 3.6, 1.4, -.9, 'phone');
@@ -266,14 +299,23 @@ function buildArrival() {
     [.82, [.1, -8.4], [-1.3, 1.55, -10.6]],
     [1, [.2, -10.4], [.4, 1.5, -21]]
   ]);
-  bubble(ch, c, 'Hi! First day visiting?', .3, .44, 'q');
-  bubble(ch, host, 'Welcome in! Studio 3 is just ahead.', .78, .97);
-  you(ch, .5, .64, 'So this is NIAT…');
-  ch.update = (p) => {
+  bubble(ch, c, 'Hi! First day visiting?', .26, .36, 'q');
+  you(ch, .35, .45, 'Yes! First time here.', 'wave');
+  you(ch, .5, .62, 'So this is NIAT…', 'look');
+  bubble(ch, host, 'Hey! I’m a 2nd-year here. Welcome!', .72, .82);
+  you(ch, .81, .88, 'Hi! Can you show me around?', 'talk');
+  bubble(ch, host, 'Sure. Studio 3 first. That’s where we build.', .87, 1.01);
+  ch.bounds = [-30, 30, -21, 40];
+  ch.dist = p => mix(5.2, 2.3, easeIO(lin(p, .06, .3)));
+  ch.shoulder = p => lin(p, .06, .3);
+  ch.meLook = p => inR(p, .26, .46) ? c.headPos(V()) : inR(p, .48, .62) ? sign : p > .7 ? host.headPos(V()) : null;
+  ch.update = (p, dt) => {
+    drive(in1, inPaths[0], p, dt); drive(in2, inPaths[1], p, dt);
+    in1.lookAt(p > .9 ? in2.headPos(V()) : null); in2.lookAt(p > .9 ? in1.headPos(V()) : null);
     a.lookAt(b.headPos(V())); b.lookAt(a.headPos(V()));
-    c.lookAt(inR(p, .26, .5) ? ME : null); c.play(inR(p, .3, .46) ? 'wave' : 'phone');
+    c.lookAt(inR(p, .22, .5) ? ME : null); c.play(inR(p, .24, .38) ? 'wave' : 'phone');
     d.lookAt(inR(p, .3, .48) ? ME : null);
-    host.lookAt(p > .7 ? ME : null); host.play(inR(p, .76, .9) ? 'wave' : 'idle');
+    host.lookAt(p > .68 ? ME : null); host.play(inR(p, .7, .8) ? 'wave' : p > .87 ? 'talk' : 'idle');
     const open = easeIO(lin(p, .55, .68));
     doors.forEach(dd => dd.position.x = dd.userData.x0 + dd.userData.s * open * 1.15);
   };
@@ -314,8 +356,9 @@ function buildClass() {
   // right: a pod with a doubt, and people talking in the corner
   const s3 = seatOnRound(g, L, ...pods[2], .85, Math.PI, 'Male_Adult_06');
   seatOnRound(g, L, ...pods[2], .85, 1.5, 'Female_Adult_07', 'sitThink');
-  const t1 = stand(g, L, 'Male_Adult_17', 5.9, -7.4, -2.2, 'talk');
-  const t2 = stand(g, L, 'Female_Adult_17', 5.0, -8.1, .4, 'nod');
+  const t1 = stand(g, L, 'Male_Adult_04', 5.9, -7.4, -2.2, 'talk');
+  const t2 = stand(g, L, 'Female_Adult_03', 5.0, -8.1, .4, 'nod');
+  const intro = stand(g, L, 'Female_Adult_17', 4.4, -.9, 1.1, 'talk');            // meets you at the door
   const t3 = stand(g, L, 'Male_Adult_12', 6.4, -8.5, -.7, 'think');
   // the build bench by the windows, with the rover you will finish
   const BX = -6.6, BZ = .8, BY = .92;
@@ -352,8 +395,9 @@ function buildClass() {
     if (camera.aspect < .8) { const k = easeIO(lin(p, .64, .7) * (1 - lin(p, .94, 1))); if (k > 0) { c.pos.lerp(PP, k); c.tgt.lerp(PT, k); c.portrait = true; } }
     return c;
   };
-  bubble(ch, t1, 'Demo day is Friday. Who’s presenting?', .05, .14);
-  bubble(ch, t2, 'Not it!', .1, .16, 'q');
+  bubble(ch, intro, 'Welcome to Studio 3! No lectures here.', .03, .1);
+  you(ch, .09, .14, 'Wait… no lectures?', 'talk');
+  bubble(ch, intro, 'Nope. Mentors walk around while we build.', .13, .2);
   bubble(ch, mentor, 'Good. Now plot the test loss too.', .17, .26);
   bubble(ch, checked, 'On it.', .22, .28, 'q');
   bubble(ch, s1, 'Why is my model overfitting?', .25, .34, 'q', .55);
@@ -364,8 +408,13 @@ function buildClass() {
   bubble(ch, mentor, 'That’s the build. Ship it Friday.', .55, .61);
   bubble(ch, crew, 'Hey, you! Help us finish the rover?', .6, .7, 'q');
   const doneB = bubble(ch, crew, 'It’s alive! Nice hands.', 2, 2, 'win');
-  you(ch, .44, .5, 'Wait, first-years are doing this?');
-  you(ch, .66, .7, 'Sure, show me.');
+  you(ch, .44, .5, 'First-years are doing this?', 'talk');
+  you(ch, .655, .69, 'Sure! Show me.', 'nod');
+  you(ch, .95, 1.01, 'I built that!', 'cheer2');
+  ch.bounds = [-7.7, 8.2, -9.6, 4.2];
+  ch.pull = p => 1 - lin(p, .62, .69) + lin(p, .94, .985);
+  ch.meLook = p => p < .21 ? intro.headPos(V()) : p < .3 ? mentor.headPos(V()) : p < .44 ? s3.headPos(V()) : p < .6 ? solver.headPos(V()) : p < .7 ? crew.headPos(V()) : null;
+  ch.meClip = p => p > .94 ? (bench.done ? 'cheer2' : 'idle') : inR(p, .57, .62) ? 'clap' : null;
   let stage = -1;
   ch.update = (p, dt, t) => {
     // left: the mentor checks work, then turns to the solver
@@ -378,6 +427,7 @@ function buildClass() {
     if (p < .45) { solver.play('sitIdle'); solver.root.position.copy(solverSeat); solver.root.rotation.y = 0; solver.lastDist = null; }
     else drive(solver, sPath, p, dt);
     // right: the corner chat
+    intro.lookAt(p < .24 ? ME : null); intro.play(inR(p, .03, .07) ? 'wave' : 'talk');
     t1.lookAt(t2.headPos(V())); t2.lookAt(p < .1 ? t1.headPos(V()) : t3.headPos(V())); t3.lookAt(t1.headPos(V()));
     s1.lookAt(inR(p, .18, .3) ? ME : null);
     // the bench crew
@@ -555,7 +605,12 @@ function offerCard(o) {
       c.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(w * (.15 + i * .17), 140 + (i % 2) * 40, 90, 0, 7); c.fill(); }
       txt(c, o.company.split(/[\s.]/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase(), w / 2, 140, F(900, 120), '#FFFFFF', 'center', 4);
     }
-    txt(c, o.top || (o.isNew ? 'JUST SIGNED · 2ND YEAR' : 'NIATIAN INTERN'), 26, 296, F(800, 24), o.isNew ? '#450A0A' : '#991B1B', 'left', 3);
+    if (o.year) {   // the point of the wall: this happened in 1st / 2nd year
+      c.font = F(900, 34); const tw = c.measureText(o.year).width + 40;
+      c.fillStyle = '#FFB218'; c.beginPath(); c.roundRect(w - tw - 18, 30, tw, 58, 29); c.fill();
+      txt(c, o.year, w - tw / 2 - 18, 60, F(900, 34), '#450A0A', 'center', 1);
+    }
+    txt(c, o.top || (o.isNew ? 'JUST SIGNED' : 'NIATIAN · PAID INTERN'), 26, 296, F(800, 24), o.isNew ? '#450A0A' : '#991B1B', 'left', 3);
     txt(c, o.title || o.company, 26, 350, F(800, (o.title || o.company).length > 16 ? 40 : 50), '#1E293B');
     c.fillStyle = o.medal ? '#FFB218' : '#16A34A'; c.beginPath(); c.arc(36, 420, 11, 0, 7); c.fill();
     txt(c, o.sub || 'Paid internship', 58, 422, F(600, 28), '#475569');
@@ -567,13 +622,14 @@ function buildOffers() {
   room(g, { x0: -9, x1: 9, z0: -9, z1: 4, h: 3.6, floor: 0xC9A98A });
   box(g, 18, 3.6, .05, 0xFBF5EE, 0, 0, -8.97);
   label(g, ['THE OFFER WALL'], 6.4, .62, -6.9, 3.15, -8.9, 0, '#991B1B', 900);
-  label(g, ['PAID INTERNSHIPS · AWARDS · PINNED BY NIATIANS'], 6.4, .22, -6.9, 2.72, -8.9, 0, '#475569', 700);
+  label(g, ['PAID INTERNSHIPS IN 1ST & 2ND YEAR'], 6.4, .3, -6.9, 2.68, -8.9, 0, '#B45309', 900);
+  label(g, ['+ GRIT AWARDS 2026 · PINNED BY NIATIANS'], 6.4, .18, -6.9, 2.3, -8.9, 0, '#475569', 700);
   const tints = ['#1E293B', '#7F1D1D', '#0F766E', '#1D4ED8', '#9A3412', '#4C1D95', '#334155', '#B45309'];
   const companies = ['Pavaman Aviation', 'Digantara', 'Decentro', 'Shopflo', 'Blurgs AI', 'Kushi Baby', 'Mage Data', 'Fresh Bus', 'Neurosensum',
     'Platform Commons', 'Wendor', 'Indrones', 'Capserv', '2care.ai', 'Param AI', 'Donatekart', 'Saleassist', 'Zudu.Ai', 'Phosphene AI', 'Vadoo', 'Eventbee', 'Leher', 'TynyBay'];
   const featured = {
-    '0,1': { photo: 'vedant', top: 'VEDANT MALODE · 2ND YEAR', title: '₹1.2L US stipend', sub: 'SDE intern · OpenTelemetry' },
-    '1,2': { photo: 'vaibhavi', top: 'VAIBHAVI · 2ND YEAR', title: '₹50,000 stipend', sub: 'SDE intern · Deccan AI' }
+    '0,1': { photo: 'vedant', year: '2ND YEAR', top: 'VEDANT MALODE', title: '₹1.2L US stipend', sub: 'SDE intern · OpenTelemetry' },
+    '1,2': { photo: 'vaibhavi', year: '2ND YEAR', top: 'VAIBHAVI', title: '₹50,000 stipend', sub: 'SDE intern · Deccan AI' }
   };
   // GRIT Awards 2026: real awardees and campuses from niatindia.com/student-achievers
   const grit = [['0,3', 0, 'Anubhav', 'NIU'], ['0,5', 4, 'G Tejaswi', 'NIAT Annamacharya'], ['1,0', 2, 'Mayank Dwivedi', 'NIAT CDU'],
@@ -581,20 +637,46 @@ function buildOffers() {
     ['2,5', 9, 'Malyala Mounika', 'NIAT CIET'], ['0,6', 11, 'Lokare Harshawardhan', 'NIAT ADYPU']];
   for (const [at, i, name, campus] of grit) featured[at] = { photo: 'grit' + i, fy: .12, top: 'GRIT AWARDEE · ' + campus.toUpperCase(), title: name, sub: 'GRIT Awards 2026', medal: true };
   const cols = 7, cw = .92, chh = .69, gx = 1.04, gy = .8, x0 = -3.6;
-  let k = 0, slot = null; const cardsAt = {};
+  let k = 0, slot = null; const cardsAt = {}, cardM = {};
   for (let r = 0; r < 3; r++) for (let cI = 0; cI < cols; cI++) {
     const x = x0 + cI * gx, y = 2.05 - r * gy;
     if (r === 1 && cI === 5) { slot = V(x, y, -8.9); box(g, cw + .04, chh + .04, .01, 0xE2D5C5, x, y - chh / 2 - .02, -8.93); continue; }
     const f = featured[r + ',' + cI];
     const o = f ? Object.assign({ company: '' }, f) : { company: companies[k % companies.length], tint: tints[k % tints.length] };
     if (!f) k++;
-    const m = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: offerCard(o), roughness: .7 }));
+    const tex = offerCard(o);
+    const m = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: tex, roughness: .7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 }));
     m.position.set(x, y, -8.9); m.rotation.z = Math.sin((r * 7 + cI) * 7) * .02; m.castShadow = true; g.add(m);
+    m.userData.z0 = -8.9; cardM[r + ',' + cI] = m;
     box(g, .04, .04, .02, 0x991B1B, x, y + chh / 2 - .07, -8.88);
     cardsAt[r + ',' + cI] = V(x, y, -8.9);
   }
-  const newCard = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: offerCard({ isNew: true, company: 'SDE Intern', title: 'SDE Intern', sub: 'Paid · offer accepted' }), roughness: .6, emissive: 0xFFB218, emissiveIntensity: .12 }));
+  const newCard = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: offerCard({ isNew: true, year: '2ND YEAR', company: 'SDE Intern', title: 'SDE Intern', sub: 'Paid · offer accepted' }), roughness: .6, emissive: 0xFFB218, emissiveIntensity: .12 }));
   newCard.position.copy(slot).add(V(0, 0, .02)); g.add(newCard);
+  // highlight: the card you are looking at steps out of the wall and glows, with an amber frame behind it
+  const halo = new T.Mesh(new T.PlaneGeometry(cw + .12, chh + .12), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  g.add(halo);
+  const cardKeys = Object.keys(cardM);
+  const bump = (p, a, b) => Math.min(lin(p, a, a + .025), 1 - lin(p, b - .025, b));
+  function highlight(p, t) {
+    const hl = {};
+    // while the guide talks you through the wall, a light runs across the GRIT and company cards
+    if (p < .19) { const i = Math.floor(lin(p, .0, .19) * 14); const kk = cardKeys[(i * 5) % cardKeys.length]; hl[kk] = 1; }
+    hl['0,1'] = Math.max(hl['0,1'] || 0, bump(p, .17, .27));
+    hl['1,2'] = Math.max(hl['1,2'] || 0, bump(p, .25, .33));
+    if (p > .8) { const i = Math.floor((p - .8) / .2 * 20); hl[cardKeys[(i * 3) % cardKeys.length]] = 1; }
+    let best = null, bk = 0;
+    for (const kk of cardKeys) {
+      const m = cardM[kk], want = hl[kk] || 0;
+      m.userData.k = (m.userData.k || 0) + (want - (m.userData.k || 0)) * .18;
+      const e = m.userData.k;
+      m.position.z = m.userData.z0 + .16 * e; m.scale.setScalar(1 + .2 * e);
+      m.material.emissiveIntensity = .32 * e;
+      if (e > bk) { bk = e; best = m; }
+    }
+    halo.material.opacity = bk * (.75 + .25 * Math.sin(t * 6));
+    if (best) { halo.position.copy(best.position); halo.position.z -= .01; halo.scale.copy(best.scale); halo.rotation.z = best.rotation.z; }
+  }
   const stats = canvasTex(1400, 800, (c, w, h) => {
     c.fillStyle = '#0F172A'; c.fillRect(0, 0, w, h);
     txt(c, 'STIPENDS EARNED BY NIATIANS', 60, 90, F(800, 44), '#FFB218', 'left', 3);
@@ -627,14 +709,21 @@ function buildOffers() {
     [.8, [.7, -5.4], [slot.x + .5, 1.5, -7.4]],
     [1, [-2.2, -.6], [.6, 1.6, -8.9]]
   ]);
-  bubble(ch, r1, 'That’s Vedant. US stipend, 2nd year.', .12, .22);
+  bubble(ch, r1, 'Welcome to our Offer Wall!', .02, .09);
+  you(ch, .085, .13, 'Whoa. All of these are NIATians?', 'talk');
+  bubble(ch, r1, 'Yep! Paid internships in 1st and 2nd year.', .125, .19);
+  bubble(ch, r1, 'That’s Vedant. US stipend, 2nd year!', .19, .26);
   bubble(ch, hero, 'Wait… WAIT.', .3, .36, 'q');
   bubble(ch, hero, 'I GOT THE INTERNSHIP OFFER!', .36, .5, 'win');
   bubble(ch, f1, 'Pin it! Pin it!', .48, .58);
   bubble(ch, hero, 'Your card’s next. See you here.', .78, .92);
-  you(ch, .2, .27, 'A US stipend… in 2nd year?');
-  you(ch, .66, .74, 'Okay. I want my card on this wall.');
-  ch.update = (p, dt) => {
+  you(ch, .26, .31, 'A US stipend… in 2nd year?!', 'talk');
+  you(ch, .66, .74, 'Okay. I want MY card on this wall.', 'nod');
+  ch.bounds = [-8.7, 8.7, -8.6, 3.8];
+  ch.meLook = p => p < .19 ? r1.headPos(V()) : p < .3 ? V(v.x, v.y, -8.9) : p < .6 ? hero.headPos(V()) : p < .76 ? slot : hero.headPos(V());
+  ch.meClip = p => inR(p, .37, .6) ? 'clap' : null;
+  ch.update = (p, dt, t) => {
+    highlight(p, t);
     if (p < .5) { hero.root.position.set(2.4, 0, -4.6); hero.root.rotation.y = -.5; hero.lastDist = null; hero.play(p < .36 ? 'phone' : 'cheer'); }
     else drive(hero, hPath, p, dt);
     hero.raiseSide = 'R'; hero.waving = true; hero.raiseTarget = inR(p, .38, .5) ? 1 : 0;
@@ -642,7 +731,7 @@ function buildOffers() {
     f1.play(p > .37 ? (p > .5 ? 'clap' : 'cheer2') : 'talk');
     f2.play(p > .38 ? 'clap' : 'nod');
     f1.lookAt(p > .32 ? hero.headPos(V()) : null); f2.lookAt(p > .32 ? hero.headPos(V()) : null);
-    r1.lookAt(inR(p, .1, .24) ? ME : p > .34 ? hero.headPos(V()) : null);
+    r1.lookAt(p < .26 ? ME : p > .34 ? hero.headPos(V()) : null); r1.play(p < .26 ? 'talk' : 'look');
     r2.lookAt(p > .34 ? hero.headPos(V()) : null);
     const k = easeOut(lin(p, .62, .68));
     newCard.visible = k > .01; newCard.scale.setScalar(.3 + .7 * k);
@@ -665,7 +754,7 @@ function buildHack() {
   cyl(trophy, .14, .1, .05, 0xD4A017, 0, 0, 0, 16, { m: .9, r: .25 }); cyl(trophy, .04, .04, .18, 0xD4A017, 0, .05, 0, 12, { m: .9, r: .25 }); cyl(trophy, .16, .06, .2, 0xD4A017, 0, .23, 0, 20, { m: .9, r: .25 });
   // round tables, teams of four and five
   const L = ch.people, teams = [];
-  const names = ['Male_Adult_04', 'Female_Adult_03', 'Male_Adult_09', 'Female_Adult_07', 'Male_Adult_06', 'Female_Adult_17', 'Male_Adult_12', 'Female_Adult_08', 'Male_Adult_10', 'Female_Adult_12', 'Male_Adult_08', 'Male_Adult_17'];
+  const names = ['Male_Adult_04', 'Female_Adult_03', 'Male_Adult_09', 'Female_Adult_07', 'Male_Adult_06', 'Female_Adult_17', 'Male_Adult_12', 'Female_Adult_08', 'Male_Adult_10', 'Female_Adult_12', 'Male_Adult_08', 'Male_Adult_09'];
   const layout = [[-6.2, -3.2, 5], [0, -2.6, 4], [6.2, -3.2, 5], [-3.2, -8.0, 4], [3.2, -8.0, 5]];
   let n = 0;
   layout.forEach(([x, z, k], ti) => {
@@ -690,6 +779,8 @@ function buildHack() {
   conf.visible = false; g.add(conf);
   const dm = new T.Object3D();
   const demo = teams[1][0];                                // the team that shows you their demo
+  const host = stand(g, L, 'Female_Adult_03', 5.2, -.9, .43, 'talk');      // a volunteer at the entrance
+  stand(g, L, 'Male_Adult_06', 5.9, -1.3, -.3, 'nod');
   ch.cam = walkRig([
     [0, [8.6, 4.4], [0, 1.6, -6]],
     [.16, [4.0, .2], [.2, 1.0, -2.6]],
@@ -699,14 +790,22 @@ function buildHack() {
     [.8, [.9, -6.9], [.3, 1.8, -12]],
     [1, [.6, -8.3], [.3, 1.9, -13]]
   ]);
-  bubble(ch, teams[0][2], 'Push it, push it, we’re live!', .1, .2, 'q');
-  bubble(ch, demo, 'Want to see? It triages patients from a voice note.', .2, .32);
+  bubble(ch, host, 'Welcome to the 24-hour hackathon!', .02, .09);
+  you(ch, .085, .13, 'Everyone’s still coding?', 'talk');
+  bubble(ch, host, 'Since last night! Go say hi to Team 2.', .125, .19);
+  bubble(ch, teams[0][2], 'Push it, push it, we’re live!', .17, .23, 'q');
+  bubble(ch, demo, 'Hey! Want to see? It triages patients from a voice note.', .21, .32);
   bubble(ch, teams[2][1], 'Ten minutes! TEN!', .36, .46, 'q');
   bubble(ch, win[1], 'WE WON!!!', .76, .92, 'win');
-  you(ch, .28, .36, 'They haven’t slept, have they?');
+  you(ch, .31, .37, 'That’s actually useful!', 'nod');
+  you(ch, .8, .9, 'Team 5!! Let’s gooo!', 'cheer2');
+  ch.bounds = [-10.6, 10.6, -14.6, 5.6];
+  ch.meLook = p => p < .19 ? host.headPos(V()) : p < .38 ? demo.headPos(V()) : V(0, 2.6, -13);
+  ch.meClip = p => p > .68 && p < .8 ? 'clap' : null;
   let lastLabel = '';
   ch.update = (p, dt, t) => {
-    demo.lookAt(inR(p, .16, .34) ? ME : null);
+    demo.lookAt(inR(p, .16, .38) ? ME : null);
+    host.lookAt(p < .22 ? ME : null);
     teams[1].forEach((s, i) => { if (i) s.lookAt(inR(p, .18, .34) ? ME : null); });
     const left = Math.round((1 - lin(p, .08, .54)) * 3599);
     const lbl = p < .54 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : p < .62 ? 'TIME' : 'WIN';
@@ -790,7 +889,7 @@ function buildFest() {
     const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1E1B4B'); gr.addColorStop(1, '#0E7490'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(125,249,255,.5)'; c.lineWidth = 3; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(w / 2, h * .55); c.lineTo(i / 13 * w * 2 - w / 2, h); c.stroke(); }
     [[.3, .3, '#F0ABFC'], [.6, .22, '#7DF9FF'], [.75, .42, '#FFB218'], [.45, .45, '#7DF9FF']].forEach(([x, y, col]) => { c.fillStyle = col; c.beginPath(); c.arc(x * w, y * h, 34, 0, 7); c.fill(); });
-    txt(c, 'ORB RUSH · HIGH SCORE 41', 50, 60, F(800, 44), '#FFB218', 'left', 2);
+    txt(c, 'NEON DROP · BUILT BY 2ND YEARS', 50, 60, F(800, 44), '#FFB218', 'left', 2);
   });
   screen(g, vrScr, 3.2, 1.8, VX + 2.1, 1.3, VZ - .2, -Math.PI / 2, 0x020617, 1);
   const cyan = new T.PointLight(0x38BDF8, 16, 8, 2); cyan.position.set(VX, 2.6, VZ); g.add(cyan);
@@ -799,113 +898,233 @@ function buildFest() {
   const dn = ['Female_Adult_03', 'Male_Adult_10', 'Female_Adult_17', 'Male_Adult_04', 'Female_Adult_07', 'Male_Adult_09', 'Female_Adult_08', 'Male_Adult_06'];
   dn.forEach((nm, i) => { const per = stand(g, L, nm, 0, -6, 0, i % 2 ? 'dance' : 'dance2', { offset: i * 2.3 }); ring.push({ per, a: i / dn.length * Math.PI * 2 }); });
   stand(g, L, 'Male_Adult_12', -4.6, -9.6, .6, 'clap');
-  stand(g, L, 'Male_Adult_08', -4.4, -2.4, 2.2, 'photo');
-  const p1 = stand(g, L, 'Male_Adult_17', VX + .9, VZ + .9, 1.9, 'wave');       // VR players
+  const p1 = stand(g, L, 'Male_Adult_09', VX + .9, VZ + .9, 1.9, 'wave');       // VR players
   const p2 = stand(g, L, 'Female_Adult_17', VX + .6, VZ - 1.1, 1.2, 'look', { offset: 3 });
   const sets = [p1, p2].map(per => ({ per, h: headset() })); sets.forEach(o => g.add(o.h));
+  const myHeadset = headset(0x991B1B); g.add(myHeadset);
   const friend = stand(g, L, 'Female_Adult_12', 2.2, -3.6, .6, 'dance');
   const fPath = makePath([
-    { p: 0, x: 2.2, z: -3.6, clip: 'dance' }, { p: .26, x: 2.2, z: -3.6 },
-    { p: .33, x: 4.3, z: .2, clip: 'wave', ry: .9 }, { p: .44, x: 4.3, z: .2, clip: 'talk', ry: .9 },
-    { p: .5, x: VX - 1.2, z: VZ + 1.0, clip: 'idle', ry: -1.8 }, { p: .86, x: VX - 1.2, z: VZ + 1.0, clip: 'idle' },
-    { p: .9, x: VX - 1.3, z: VZ + 1.1, clip: 'clap', ry: -2.2 }
+    { p: 0, x: 2.2, z: -3.6, clip: 'dance' }, { p: .22, x: 2.2, z: -3.6 },
+    { p: .28, x: 4.4, z: .4, clip: 'wave', ry: .9 }, { p: .33, x: 4.4, z: .4, clip: 'talk', ry: .9 }, { p: .38, x: 4.4, z: .4, clip: 'talk', ry: .9 },
+    { p: .44, x: .1, z: -5.0, clip: 'dance', ry: .9 }, { p: 1, x: .1, z: -5.0, clip: 'dance', ry: .9 }
+  ]);
+  // a 2nd-year from the VR booth comes over to invite you
+  const builder = stand(g, L, 'Male_Adult_08', VX - 1.4, VZ + 1.2, -2, 'idle');
+  const bPath = makePath([
+    { p: 0, x: VX - 1.4, z: VZ + 1.2, clip: 'idle', ry: -2 }, { p: .49, x: VX - 1.4, z: VZ + 1.2 },
+    { p: .525, x: 3.0, z: -3.0, clip: 'wave', ry: -2.3 }, { p: .56, x: 3.0, z: -3.0, clip: 'talk', ry: -2.3 },
+    { p: .61, x: VX - 1.3, z: VZ + 1.3, clip: 'idle', ry: -1.2 }, { p: .885, x: VX - 1.3, z: VZ + 1.3, clip: 'idle', ry: -1.2 },
+    { p: .89, x: VX - 1.3, z: VZ + 1.3, clip: 'clap', ry: -1.2 }
+  ]);
+  // where you go once the friend pulls you in: the ring, then the VR pad, then back to dance
+  const RX = 1.1, RZ = -5.3;
+  const mePath = makePath([
+    { p: .38, x: 5.1, z: 1.6 }, { p: .44, x: RX, z: RZ, clip: 'dance', ry: .5 }, { p: .555, x: RX, z: RZ, clip: 'dance', ry: .5 },
+    { p: .565, x: RX + .1, z: RZ + .1, clip: 'idle', ry: .9 },
+    { p: .62, x: VX - .2, z: VZ + .2, clip: 'idle', ry: Math.PI / 2 }, { p: .885, x: VX - .2, z: VZ + .2, clip: 'idle', ry: Math.PI / 2 },
+    { p: .9, x: VX - .25, z: VZ + .25, clip: 'cheer2', ry: -2.2 }, { p: .935, x: VX - .25, z: VZ + .25, clip: 'cheer2', ry: -2.2 },
+    { p: .98, x: RX, z: RZ, clip: 'dance', ry: .5 }
   ]);
   // the game world you step into (far away from the courtyard)
   const vr = buildVRWorld(g, V(300, 0, 0));
   ch.task = vr;
   const W = vr.origin;
   ch.cam = walkRig([
+    // walking in: these are your eyes (the camera sits over your shoulder)
     [0, [6.0, 7.2], [0, 1.7, -6]],
     [.14, [5.4, 3.4], [0, 1.5, -6.4]],
-    [.26, [5.2, 1.8], [.6, 1.5, -6]],
-    [.33, [5.1, 1.6], [4.3, 1.55, .2]],
-    [.44, [5.2, 1.4], [4.4, 1.55, .1]],
-    [.52, [VX - .1, VZ + .2], [VX + 2.1, 1.4, VZ - .2]],
-    [.545, [VX, VZ], [VX + 2.1, 1.5, VZ - .2]],
-    [.5451, [W.x, W.z], [W.x, 1.8, W.z - 6]],
-    [.7, [W.x, W.z], [W.x + 2.6, 1.9, W.z - 6]],
-    [.8699, [W.x, W.z], [W.x - 2.4, 1.9, W.z - 6]],
-    [.87, [VX - .1, VZ - .3], [VX - 1.2, 1.5, VZ + 1.0]],
-    [.93, [VX - .3, VZ - .5], [VX - 1.3, 1.5, VZ + 1.1]],
-    [1, [6.2, .8], [0, 1.4, -6.4]]
+    [.24, [5.2, 1.8], [.6, 1.5, -6]],
+    [.3, [5.1, 1.6], [4.4, 1.55, .4]],
+    [.38, [5.1, 1.6], [3.0, 1.4, -3.0]],
+    // from here the camera films you: into the ring, dancing, off to the VR booth
+    [.42, [5.6, 2.1, 2.4], [2.6, 1.1, -3.4]],
+    [.45, [4.8, 1.8, -1.0], [RX, 1.1, RZ]],
+    [.5, [5.2, 1.8, -7.0], [RX, 1.2, RZ]],
+    [.535, [5.0, 2.0, -.8], [1.8, 1.2, -4.4]],
+    [.58, [3.4, 2.0, 1.6], [5.6, 1.1, -2.2]],
+    [.625, [VX - 2.8, 1.9, VZ + 2.8], [VX - .2, 1.4, VZ + .2]],
+    [.655, [VX - .3, 1.68, VZ + .3], [VX + 2.1, 1.55, VZ - .2]],
+    // inside the game: you drop in from the sky, then fight
+    [.6751, [W.x, 34, W.z + 3], [W.x, 0, W.z - 8]],
+    [.715, [W.x, 1.7, W.z], [W.x, 1.6, W.z - 10]],
+    [.8849, [W.x, 1.7, W.z], [W.x, 1.6, W.z - 10]],
+    // headset off, back in the courtyard
+    [.885, [VX - 3.4, 1.8, VZ + .2], [VX - .4, 1.3, VZ + .3]],
+    [.935, [VX - 3.9, 1.9, VZ + 1.0], [VX - .8, 1.3, VZ + .5]],
+    [1, [5.6, 2.6, 3.6], [.6, 1.1, -5.6]]
   ]);
-  ch.iris = p => Math.max(lin(p, .515, .545) * (1 - lin(p, .545, .57)), lin(p, .845, .87) * (1 - lin(p, .87, .9)));
-  ch.vrOn = p => p > .545 && p < .87;
-  bubble(ch, friend, 'Come on, join us!', .33, .41, 'q');
-  bubble(ch, friend, 'We built a VR game. Try it!', .41, .49);
-  const result = bubble(ch, friend, 'Not bad for day one!', .9, .98, 'win');
-  you(ch, .44, .5, 'Okay, okay. One round!');
-  you(ch, .96, 1.01, 'Best. Day. Ever.');
+  ch.pull = p => 1 - lin(p, .38, .42);
+  ch.meVis = p => !(p > .662 && p < .887);
+  ch.iris = p => Math.max(lin(p, .65, .672) * (1 - lin(p, .676, .7)), lin(p, .862, .884) * (1 - lin(p, .886, .91)));
+  ch.vrOn = p => p > .674 && p < .886;
+  ch.meAt = (p, dt) => {
+    if (p < .38) return null;
+    const s = drive(ch.me, mePath, p, dt);
+    return { moving: s.moving, clip: s.pt.clip };
+  };
+  ch.meLook = p => p < .24 ? null : p < .4 ? friend.headPos(V()) : inR(p, .5, .58) ? builder.headPos(V()) : p > .885 && p < .94 ? builder.headPos(V()) : null;
+  ch.look = (tgt, rt, dt) => vr.look(tgt, rt, dt);
+  bubble(ch, friend, 'Hey! Come on, join us!', .27, .335, 'q');
+  you(ch, .33, .37, 'Me? I can’t dance!', 'talk');
+  bubble(ch, friend, 'Everyone can. Come!', .365, .41);
+  you(ch, .465, .53, 'Okay… this is FUN!', 'dance');
+  bubble(ch, builder, 'Hey! Try the VR battle game we built?', .52, .57, 'q');
+  you(ch, .565, .61, 'A battle game? I’m in!', 'nod');
+  const result = bubble(ch, builder, 'Not bad for day one!', .893, .935, 'win');
+  you(ch, .955, 1.01, 'Best. Day. Ever.', 'dance');
   ch.update = (p, dt, t) => {
     drive(friend, fPath, p, dt);
-    friend.lookAt(inR(p, .3, .5) || p > .88 ? ME : null);
+    friend.lookAt(inR(p, .26, .42) || inR(p, .45, .55) || p > .96 ? ME : null);
+    drive(builder, bPath, p, dt);
+    builder.lookAt(inR(p, .5, .6) || p > .885 ? ME : null);
     ring.forEach((r) => { const a = r.a + t * .18; r.per.root.position.set(Math.cos(a) * 2.6, 0, -6.4 + Math.sin(a) * 2.6); r.per.root.rotation.y = -a + Math.PI; });
     warm1.intensity = 36 + Math.sin(t * 3) * 6;
     vr.update(p, dt, t);
-    result.text = vr.score > 0 ? `You popped ${vr.score}! Not bad for day one.` : 'You’ll get them next time!';
+    result.text = vr.score > 0 ? `${vr.score} drones down! Not bad for day one.` : 'You’ll get them next time!';
     if (result.el && result.el.textContent !== result.text) result.el.textContent = result.text;
   };
-  ch.late = () => sets.forEach(o => placeOnHead(o.per, o.h));
+  ch.late = (p) => {
+    sets.forEach(o => placeOnHead(o.per, o.h));
+    myHeadset.visible = ch.me.root.visible && p > .63 && p < .888;
+    if (myHeadset.visible) placeOnHead(ch.me, myHeadset);
+    vr.late(p);
+  };
   return ch;
 }
+/* NEON DROP: an original VR arena shooter, built by the 2nd-years in the story.
+   You drop in from the sky, the zone closes in, hover-drones strafe between cover. Click or tap to shoot. */
 function buildVRWorld(parent, origin) {
-  const g = new T.Group(); g.position.copy(origin); parent.add(g);
-  const sky = new T.Mesh(new T.SphereGeometry(60, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false,
-    map: canvasTex(64, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#04010C'); gr.addColorStop(.38, '#1E0B4B'); gr.addColorStop(.49, '#7C1D6F'); gr.addColorStop(.5, '#0B0620'); gr.addColorStop(1, '#020617'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }) }));
+  const g = new T.Group(); g.position.copy(origin); parent.add(g); g.visible = false;
+  const sky = new T.Mesh(new T.SphereGeometry(80, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false,
+    map: canvasTex(64, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060312'); gr.addColorStop(.36, '#23104F'); gr.addColorStop(.48, '#B4235F'); gr.addColorStop(.5, '#140A2A'); gr.addColorStop(1, '#020617'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }) }));
   g.add(sky);
-  // neon floor: a canvas grid that glows and fades into the distance
-  const floorTex = canvasTex(1024, 1024, (c, w, h) => { c.fillStyle = '#05030F'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7DF9FF'; c.lineWidth = 3; c.globalAlpha = .55; for (let i = 0; i <= 16; i++) { const u = i / 16 * w; c.beginPath(); c.moveTo(u, 0); c.lineTo(u, h); c.stroke(); c.beginPath(); c.moveTo(0, u); c.lineTo(w, u); c.stroke(); } });
-  floorTex.wrapS = floorTex.wrapT = T.RepeatWrapping; floorTex.repeat.set(12, 12);
-  const floor = new T.Mesh(new T.PlaneGeometry(120, 120), new T.MeshBasicMaterial({ map: floorTex, toneMapped: false, fog: true }));
+  const floorTex = canvasTex(1024, 1024, (c, w, h) => { c.fillStyle = '#070512'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7DF9FF'; c.lineWidth = 3; c.globalAlpha = .5; for (let i = 0; i <= 16; i++) { const u = i / 16 * w; c.beginPath(); c.moveTo(u, 0); c.lineTo(u, h); c.stroke(); c.beginPath(); c.moveTo(0, u); c.lineTo(w, u); c.stroke(); } });
+  floorTex.wrapS = floorTex.wrapT = T.RepeatWrapping; floorTex.repeat.set(16, 16);
+  const floor = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshBasicMaterial({ map: floorTex, toneMapped: false }));
   floor.rotation.x = -Math.PI / 2; g.add(floor);
-  const sunM = new T.Mesh(new T.CircleGeometry(6, 48), new T.MeshBasicMaterial({ color: 0xFF5FA2, fog: false, toneMapped: false })); sunM.position.set(0, 4.5, -58); g.add(sunM);
-  for (let i = 0; i < 4; i++) { const arch = new T.Mesh(new T.TorusGeometry(5, .06, 8, 80, Math.PI), new T.MeshBasicMaterial({ color: i % 2 ? 0xF0ABFC : 0x7DF9FF, toneMapped: false })); arch.position.set(0, 0, -16 - i * 9); g.add(arch); }
-  const glowTex = canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
-  const cols = [0x7DF9FF, 0xF0ABFC, 0xFFB218, 0x86EFAC];
-  const orbs = [];
-  const place = (o, first) => {
-    const a = (Math.random() - .5) * 1.4, d = 4.5 + Math.random() * 3.5;
-    o.base.set(Math.sin(a) * d, 1.0 + Math.random() * 2.0, -Math.cos(a) * d);
-    o.ph = Math.random() * 6; o.alive = true; o.pop = 0; o.m.scale.setScalar(first ? 1 : .01);
-    o.m.material.opacity = 1; o.halo.material.opacity = .8;
-  };
-  for (let i = 0; i < 10; i++) {
-    const col = cols[i % cols.length];
-    const m = new T.Mesh(new T.SphereGeometry(.24, 24, 16), new T.MeshBasicMaterial({ color: col, toneMapped: false, transparent: true }));
-    const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending }));
-    halo.scale.setScalar(1.3); m.add(halo); g.add(m);
-    const o = { m, halo, base: V(), ph: 0, alive: true, pop: 0 }; m.userData.orb = o; place(o, true); orbs.push(o);
+  const sunM = new T.Mesh(new T.CircleGeometry(9, 48), new T.MeshBasicMaterial({ color: 0xFF7A3D, fog: false, toneMapped: false })); sunM.position.set(0, 6, -76); g.add(sunM);
+  // cover: neon-edged crates and two towers
+  const neon = (obj, col) => { const e = new T.LineSegments(new T.EdgesGeometry(obj.geometry), new T.LineBasicMaterial({ color: col, toneMapped: false })); e.position.copy(obj.position); e.rotation.copy(obj.rotation); g.add(e); };
+  const crateM = new T.MeshBasicMaterial({ color: 0x150F2E, toneMapped: false });
+  [[-4.5, -9, 1.6], [3.8, -11, 1.4], [-1.2, -15, 2.2], [6.5, -17, 1.8], [-7, -18, 2], [1.6, -22, 1.6], [-3.8, -26, 2.4], [8.5, -9.5, 1.2]].forEach(([x, z, s], i) => {
+    const m = new T.Mesh(new T.BoxGeometry(s, s, s), crateM); m.position.set(x, s / 2, z); m.rotation.y = i * .7; g.add(m); neon(m, i % 2 ? 0xF0ABFC : 0x7DF9FF);
+  });
+  for (const [x, z] of [[-11, -24], [12, -28]]) { const m = new T.Mesh(new T.BoxGeometry(2, 9, 2), crateM); m.position.set(x, 4.5, z); g.add(m); neon(m, 0xFFB218); }
+  // the zone: a glowing wall that closes in while you play
+  const zoneM = new T.MeshBasicMaterial({ color: 0x8B5CF6, transparent: true, opacity: .22, side: T.DoubleSide, depthWrite: false, toneMapped: false });
+  const zone = new T.Mesh(new T.CylinderGeometry(1, 1, 14, 64, 1, true), zoneM); zone.position.y = 7; g.add(zone);
+  // drop-in: a parachute canopy above you while you fall
+  const chute = new T.Group(); g.add(chute);
+  const canopy = new T.Mesh(new T.SphereGeometry(1.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), new T.MeshBasicMaterial({ color: 0xFFB218, side: T.DoubleSide, toneMapped: false }));
+  canopy.position.y = 3.2; chute.add(canopy);
+  const glowTex = canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const spr = (col, s) => { const m = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending })); m.scale.setScalar(s); return m; };
+  // hover-drones
+  const drones = [];
+  const bodyM = new T.MeshStandardMaterial({ color: 0x1F2937, metalness: .7, roughness: .35 });
+  const spots = () => { const a = (Math.random() - .5) * 1.5, d = 8 + Math.random() * 12; return V(Math.sin(a) * d, 1.2 + Math.random() * 2.2, -Math.cos(a) * d); };
+  for (let i = 0; i < 7; i++) {
+    const d = new T.Group(); g.add(d);
+    const body = new T.Mesh(new T.SphereGeometry(.3, 20, 14), bodyM); body.scale.set(1, .62, 1); d.add(body);
+    const band = new T.Mesh(new T.TorusGeometry(.33, .035, 8, 32), new T.MeshBasicMaterial({ color: i % 2 ? 0xF0ABFC : 0x7DF9FF, toneMapped: false })); band.rotation.x = Math.PI / 2; d.add(band);
+    const eye = new T.Mesh(new T.SphereGeometry(.08, 12, 8), new T.MeshBasicMaterial({ color: 0xFF3355, toneMapped: false })); eye.position.set(0, 0, .27); d.add(eye);
+    const rotors = [];
+    for (const sx of [-1, 1]) { const arm = box(d, .5, .03, .05, 0x334155, sx * .3, .1, 0); arm.castShadow = false; const r = new T.Mesh(new T.CylinderGeometry(.2, .2, .01, 20), new T.MeshBasicMaterial({ color: 0x7DF9FF, transparent: true, opacity: .35, toneMapped: false })); r.position.set(sx * .55, .14, 0); d.add(r); rotors.push(r); }
+    const halo = spr(0xFF3355, .7); halo.position.z = .3; d.add(halo);
+    const hit = new T.Mesh(new T.SphereGeometry(.62, 8, 6), new T.MeshBasicMaterial({ visible: false })); d.add(hit);
+    const o = { d, hit, rotors, base: spots(), ph: Math.random() * 6, alive: true, die: 0, fire: 1 + Math.random() * 3 };
+    hit.userData.drone = o; d.position.copy(o.base); drones.push(o);
   }
-  const scoreEl = document.getElementById('vrscore');
+  // sparks for hits
+  const sparks = []; for (let i = 0; i < 24; i++) { const s = spr(0xFFB218, .5); s.visible = false; g.add(s); sparks.push({ s, v: V(), life: 0 }); }
+  const burst = (at, col) => { let n = 0; for (const sp of sparks) { if (sp.life > 0) continue; sp.s.visible = true; sp.s.material.color.set(col); sp.s.position.copy(at); sp.v.set((Math.random() - .5) * 6, Math.random() * 5, (Math.random() - .5) * 6); sp.life = .6; if (++n > 9) break; } };
+  // enemy bolts (they always miss, just)
+  const bolts = []; for (let i = 0; i < 6; i++) { const b = spr(0xFF3355, .45); b.visible = false; g.add(b); bolts.push({ b, from: V(), to: V(), t: 1 }); }
+  // your blaster: kept just below and right of the view
+  const gun = new T.Group(); scene.add(gun); gun.visible = false;
+  const gunIn = new T.Group(); gunIn.scale.setScalar(.7); gun.add(gunIn);
+  box(gunIn, .09, .1, .42, 0x111827, 0, 0, 0, { m: .6, r: .3 });
+  box(gunIn, .07, .14, .08, 0x1F2937, 0, -.11, .1, { m: .4, r: .5 });
+  const barrel = cyl(gunIn, .022, .022, .26, 0x334155, 0, .02, -.3, 12, { m: .8, r: .25 }); barrel.rotation.x = Math.PI / 2; barrel.position.y = .02;
+  const strip = box(gunIn, .095, .015, .3, new T.MeshBasicMaterial({ color: 0x7DF9FF, toneMapped: false }), 0, .05, -.02); strip.castShadow = false;
+  const flash = spr(0xFFE7B0, .0); flash.position.set(0, .03, -.48); gunIn.add(flash);
+  const tracerG = new T.BufferGeometry().setFromPoints([V(), V()]);
+  const tracer = new T.Line(tracerG, new T.LineBasicMaterial({ color: 0xFFE7B0, transparent: true, opacity: 0, toneMapped: false })); scene.add(tracer);
+  const scoreEl = $('#vrscore'), msgEl = $('#vrmsg'), ammoEl = $('#vrammo'), hitEl = $('#vrhit'), dmgEl = $('#vrdmg');
+  let recoil = 0, flashT = 0, tracerT = 0, ammo = 30, reload = 0, msg = '';
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  const _a = V(), _b = V(), _q = new T.Quaternion();
+  const setMsg = s => { if (s !== msg) { msg = s; msgEl.textContent = s; } };
   const S = {
-    origin, score: 0, orbs,
+    origin, score: 0, drones,
+    look(tgt, rt, dt) {
+      // move the mouse to look around a little while you play
+      if (!(S.p > .715 && S.p < .885)) { look.x = look.y = 0; return; }
+      look.x += (look.tx - look.x) * Math.min(1, dt * 5); look.y += (look.ty - look.y) * Math.min(1, dt * 5);
+      tgt.addScaledVector(rt, look.x * 6); tgt.y += look.y * 3;
+    },
+    pointer(nx, ny) { look.tx = nx; look.ty = ny; },
     update(p, dt, t) {
-      if (p < .5 && S.score) { S.score = 0; scoreEl.textContent = '0'; }
-      g.visible = p > .52 && p < .9;
+      S.p = p;
+      if (p < .6 && S.score) { S.score = 0; scoreEl.textContent = '0'; ammo = 30; }
+      g.visible = p > .66 && p < .9;
       if (!g.visible) return;
-      orbs.forEach(o => {
+      const drop = lin(p, .675, .715);
+      chute.visible = drop > 0 && drop < 1; chute.position.set(0, mix(34, 1.7, easeIO(drop)), 3 * (1 - drop)); canopy.rotation.y = t;
+      const zr = mix(34, 14, lin(p, .715, .885)); zone.scale.set(zr, 1, zr);
+      zoneM.opacity = .18 + .06 * Math.sin(t * 3);
+      setMsg(drop < 1 ? 'Dropping in…' : reload > 0 ? 'Reloading…' : p > .84 ? 'Zone closing! Last shots!' : 'Click or tap the drones to shoot');
+      for (const o of drones) {
         if (o.alive) {
-          o.m.position.set(o.base.x + Math.sin(t * .7 + o.ph) * .35, o.base.y + Math.sin(t * 1.3 + o.ph) * .2, o.base.z);
-          o.m.scale.setScalar(Math.min(1, o.m.scale.x + dt * 3));
-          o.halo.material.opacity = .65 + .2 * Math.sin(t * 4 + o.ph);
+          o.d.position.set(o.base.x + Math.sin(t * .8 + o.ph) * 2.2, o.base.y + Math.sin(t * 1.7 + o.ph) * .25, o.base.z + Math.cos(t * .5 + o.ph) * .8);
+          o.d.lookAt(camera.position); o.d.rotation.z = Math.sin(t * .8 + o.ph) * .25;
+          o.rotors.forEach(r => r.rotation.y += dt * 40);
+          o.fire -= dt;
+          if (o.fire < 0 && drop >= 1) { o.fire = 2 + Math.random() * 3; const b = bolts.find(q => q.t >= 1); if (b) { b.t = 0; b.from.copy(o.d.position); b.to.set((Math.random() - .5) * 2.4, 1.2 + Math.random() * .8, 1.5).add(V(0, 0, 0)); b.b.visible = true; } }
         } else {
-          o.pop += dt;
-          const k = Math.max(0, 1 - o.pop * 4);
-          o.m.scale.setScalar(1 + o.pop * 3); o.m.material.opacity = k; o.halo.material.opacity = k * .8;
-          if (o.pop > .9) place(o, false);
+          o.die += dt;
+          o.d.position.y -= dt * (2 + o.die * 8); o.d.rotation.x += dt * 9; o.d.rotation.z += dt * 6;
+          if (o.die > 1.4) { o.alive = true; o.base = spots(); o.d.rotation.set(0, 0, 0); o.d.visible = true; }
+          if (o.d.position.y < .2) o.d.visible = false;
         }
-      });
+      }
+      for (const b of bolts) if (b.t < 1) {
+        b.t += dt * 1.1; b.b.position.lerpVectors(b.from, b.to, b.t);
+        if (b.t >= 1) { b.b.visible = false; dmgEl.classList.remove('on'); void dmgEl.offsetWidth; dmgEl.classList.add('on'); }
+      }
+      for (const sp of sparks) if (sp.life > 0) { sp.life -= dt; sp.v.y -= dt * 9; sp.s.position.addScaledVector(sp.v, dt); sp.s.material.opacity = sp.life / .6; if (sp.life <= 0) sp.s.visible = false; }
+      if (reload > 0) { reload -= dt; if (reload <= 0) ammo = 30; }
+      ammoEl.textContent = reload > 0 ? '— / 30' : `${ammo} / 30`;
+      recoil = Math.max(0, recoil - dt * 6); flashT = Math.max(0, flashT - dt * 10); tracerT = Math.max(0, tracerT - dt * 6);
+    },
+    late(p) {
+      const on = p > .715 && p < .885;
+      gun.visible = on; tracer.visible = on && tracerT > 0;
+      if (!on) return;
+      gun.position.copy(camera.position); gun.quaternion.copy(camera.quaternion);
+      gun.translateX(.26); gun.translateY(-.25 + recoil * .03); gun.translateZ(-.62 + recoil * .08);
+      gun.rotateX(recoil * .25);
+      flash.scale.setScalar(flashT * .5); tracer.material.opacity = tracerT;
+    },
+    shoot(ray) {
+      if (reload > 0) return;
+      ammo--; recoil = 1; flashT = 1; tracerT = 1;
+      if (ammo <= 0) reload = 1.1;
+      const hits = ray.intersectObjects(drones.filter(o => o.alive).map(o => o.hit), false);
+      flash.getWorldPosition(_a);
+      if (hits[0]) {
+        const o = hits[0].object.userData.drone;
+        o.alive = false; o.die = 0; S.score++; scoreEl.textContent = S.score;
+        burst(o.d.getWorldPosition(_b), 0xFFB218); burst(_b, 0xFF3355);
+        hitEl.classList.remove('on'); void hitEl.offsetWidth; hitEl.classList.add('on');
+        _b.copy(hits[0].point);
+      } else ray.ray.at(40, _b);
+      tracerG.setFromPoints([_a.clone(), _b.clone()]);
     },
     interact: {
-      active: p => p > .565 && p < .85,
-      hover(ray) { return ray.intersectObjects(orbs.filter(o => o.alive).map(o => o.m), false).length > 0; },
-      down(ray) {
-        const hit = ray.intersectObjects(orbs.filter(o => o.alive).map(o => o.m), false)[0];
-        if (!hit) return false;
-        const o = hit.object.userData.orb; o.alive = false; o.pop = 0;
-        S.score++; scoreEl.textContent = S.score;
-        return true;
-      },
+      active: p => p > .715 && p < .883,
+      hover() { return false; },
+      down(ray) { S.shoot(ray); return true; },
       move() {}, up() {}
     }
   };
@@ -937,7 +1156,8 @@ function updateBubbles(ch, p, show) {
   if (!ch) return;
   const capR = capRect;
   for (const b of ch.bubbles) {
-    const op = show ? (b.a <= 0 ? 1 : lin(p, b.a, b.a + .012)) * (1 - lin(p, b.b - .012, b.b)) : 0;
+    const mine = b.cls === 'mine', meOn = ch.me.root.visible;
+    const op = show && (!mine || meOn) ? (b.a <= 0 ? 1 : lin(p, b.a, b.a + .012)) * (1 - lin(p, b.b - .012, b.b)) : 0;
     if (op < .01) { b.el.style.opacity = 0; continue; }
     b.person.headPos(_v); _v.y += b.dy; _v.project(camera);
     if (_v.z > 1 || Math.abs(_v.x) > 1.15 || Math.abs(_v.y) > 1.2) { b.el.style.opacity = 0; continue; }
@@ -963,7 +1183,7 @@ function updateBeats(i, p) {
 const youEl = $('#youline'), youTxt = $('#youline span');
 let youCur = null;
 function updateYou(ch, p, show) {
-  const y = show ? ch.you.find(o => p >= o.a && p < o.b) : null;
+  const y = show && !ch.me.root.visible ? ch.you.find(o => p >= o.a && p < o.b) : null;
   const txt2 = y ? y.text : null;
   if (txt2 !== youCur) { youCur = txt2; if (txt2) youTxt.textContent = txt2; youEl.classList.toggle('on', !!txt2); }
 }
@@ -994,6 +1214,8 @@ addEventListener('pointerdown', e => {
   if (hot.down(ray, e)) { grabbing = true; e.preventDefault(); }
 });
 addEventListener('pointermove', e => {
+  const vrw = CH[active] && CH[active].task && CH[active].task.pointer;
+  if (vrw) CH[active].task.pointer(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   if (!hot) { document.body.classList.remove('canpick', 'picking'); return; }
   aim(e); hot.move(ray, e);
   const held = CH[active] && CH[active].task && CH[active].task.held;
@@ -1026,7 +1248,25 @@ function resize() {
   camera.updateProjectionMatrix();
   measure();
 }
-const _cp = V(), _prev = V(); let walked = 0, bobAmt = 0;
+const _cp = V(), _prev = V(), _fw = V(), _rt = V(), _ct = V(); let walked = 0, bobAmt = 0;
+/* you: walk with the camera path unless the scene moves you somewhere itself (ch.meAt) */
+function placeMe(ch, p, c, pull, dt) {
+  const me = ch.me, ov = ch.meAt ? ch.meAt(p, dt) : null;
+  const vis = ch.meVis ? ch.meVis(p) : pull > .35;
+  me.root.visible = vis;
+  if (!ov) {
+    const pos = V(c.pos.x, 0, c.pos.z);
+    if (ch.mePrev) { const d = Math.hypot(pos.x - ch.mePrev.x, pos.z - ch.mePrev.z); if (d < 1) ch.meWalked += d; }
+    ch.mePrev = pos;
+    me.walkTo(pos, null, ch.meWalked);
+    if (_fw.lengthSq() > 0) me.root.rotation.y = angLerp(me.root.rotation.y, Math.atan2(_fw.x, _fw.z), Math.min(1, dt * 6));
+  } else ch.mePrev = null;
+  const y = ch.you.find(o => p >= o.a && p < o.b);
+  const clip = (ch.meClip && ch.meClip(p)) || (y && y.clip) || (ov && ov.clip) || 'idle';
+  if (!ov || !ov.moving) me.play(clip);
+  me.lookAt(ch.meLook ? ch.meLook(p) : null);
+  if (vis) me.headPos(ME); else ME.copy(camera.position);
+}
 const irisEl = $('#iris'), vrEl = $('#vr');
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -1047,23 +1287,31 @@ function frame(now) {
   const p = clamp((sy - gm.top) / Math.max(1, gm.h - vh));
   const inside = scrollY + vh * .5 > gm.top && scrollY < gm.top + gm.h - vh * .5;
   const covered = covers.some(el => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
-  // you: walk the rig, with a gentle step bob when moving
+  // the camera path gives your eyes; you stand there and the camera sits over your shoulder
   const c = ch.cam(p);
   const step = Math.hypot(c.pos.x - _prev.x, c.pos.z - _prev.z);
   if (step < 1) walked += step;
   bobAmt += ((step > .0015 && step < 1 ? 1 : 0) - bobAmt) * Math.min(1, dt * 6);
   _prev.copy(c.pos);
-  _cp.copy(c.pos);
-  _cp.y += Math.sin(walked * Math.PI * 2 / .72) * .022 * bobAmt;
-  if (camera.aspect < .8 && !c.portrait) { _cp.sub(c.tgt).multiplyScalar(1.08).add(c.tgt); _cp.y = c.pos.y; }
+  const pull = ch.pull ? ch.pull(p) : 1;
+  _fw.set(c.tgt.x - c.pos.x, 0, c.tgt.z - c.pos.z); if (_fw.lengthSq() < 1e-6) _fw.set(0, 0, -1); _fw.normalize();
+  _rt.set(-_fw.z, 0, _fw.x);
+  // shoulder offset: you stand left of centre so you never hide what you are looking at
+  const sh = (camera.aspect < .8 ? .35 : .8) * (ch.shoulder ? ch.shoulder(p) : 1), D = ch.dist ? ch.dist(p) : 2.3;
+  _cp.copy(c.pos).addScaledVector(_fw, -D * pull).addScaledVector(_rt, sh * pull); _cp.y += (.32 + (D - 2.3) * .12) * pull;
+  _ct.copy(c.tgt).addScaledVector(_rt, sh * .5 * pull);
+  if (ch.bounds) { const B = ch.bounds; _cp.x = clamp(_cp.x, B[0], B[1]); _cp.z = clamp(_cp.z, B[2], B[3]); }
+  _cp.y += Math.sin(walked * Math.PI * 2 / .72) * .022 * bobAmt * (1 - pull);
+  if (camera.aspect < .8 && !c.portrait) { const y = _cp.y; _cp.sub(_ct).multiplyScalar(1.08).add(_ct); _cp.y = y; }
   if (!RM) { _cp.x += Math.sin(t * .5) * .012; _cp.y += Math.sin(t * .7) * .008; }
-  camera.position.copy(_cp); camera.lookAt(c.tgt);
-  ME.copy(camera.position);
+  if (ch.look) ch.look(_ct, _rt, dt);
+  camera.position.copy(_cp); camera.lookAt(_ct);
+  placeMe(ch, p, c, pull, dt);
   // world
   ch.update(p, dt, t);
   ch.fx.forEach(f => f(t));
   ch.people.forEach(per => per.update(dt));
-  if (ch.late) ch.late();
+  if (ch.late) ch.late(p);
   // overlays
   updateBeats(active, p);
   updateBubbles(ch, p, inside && !covered);
@@ -1075,6 +1323,7 @@ function frame(now) {
   const it = ch.task && ch.task.interact;
   hot = it && inside && !covered && it.active(p) ? it : null;
   if (!hot) document.body.classList.remove('canpick', 'picking');
+  document.body.classList.toggle('aiming', !!(hot && ch.vrOn));
   if (!covered) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
