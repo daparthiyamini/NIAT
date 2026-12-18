@@ -60,20 +60,31 @@ async function load(onProgress = () => {}) {
       const a = A[name];
       const buf = await gunzipB64(a.fbxgz);
       const obj = new T.FBXLoader().parse(buf, '');
+      const D = (window.NIAT_AVATAR_DETAIL || {})[name] || {};
       const tex = {};
-      for (const k of ['body', 'head', 'opacity']) if (a[k]) tex[k] = await loadTex(a[k]);
+      for (const k of ['body', 'head', 'opacity']) if (a[k]) tex[k] = await loadTex(k === 'head' && D.headC ? D.headC : a[k]);
+      for (const k of ['headN', 'bodyN', 'headR', 'bodyR']) if (D[k]) tex[k] = await loadTex(D[k], false);
       const mats = {};
       const matFor = old => {
         const kind = /_head$/.test(old.name) ? 'head' : /_opacity$/.test(old.name) ? 'opacity' : 'body';
         if (mats[kind]) return mats[kind];
-        const m = new T.MeshStandardMaterial({ map: tex[kind] || null, roughness: kind === 'head' ? .62 : .82, metalness: 0 });
-        if (kind === 'opacity') { m.alphaTest = .4; m.side = T.DoubleSide; }
+        let m;
+        if (kind === 'head') {
+          // skin: a touch of sheen and clearcoat-free physical shading reads softer than plain standard
+          m = new T.MeshPhysicalMaterial({ map: tex.head, normalMap: tex.headN || null, roughnessMap: tex.headR || null,
+            roughness: 1, metalness: 0, sheen: .35, sheenRoughness: .8, sheenColor: new T.Color(0xffd9c7) });
+          if (tex.headN) m.normalScale.set(.7, .7);
+        } else if (kind === 'body') {
+          m = new T.MeshStandardMaterial({ map: tex.body, normalMap: tex.bodyN || null, roughnessMap: tex.bodyR || null, roughness: 1, metalness: 0 });
+        } else {
+          m = new T.MeshStandardMaterial({ map: tex.opacity || null, roughness: .7, metalness: 0, alphaTest: .4, side: T.DoubleSide });
+        }
         return (mats[kind] = m);
       };
       obj.traverse(o => {
         if (o.isMesh) {
           o.material = Array.isArray(o.material) ? o.material.map(matFor) : matFor(o.material);
-          o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+          o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
         }
         if (o.isLight) o.visible = false;
       });
