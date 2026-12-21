@@ -1,0 +1,45 @@
+# NIAT: walk the campus (landing page, v2)
+
+A new landing page, separate from the first-person walk-through in the repo root. You open on a view of a low-poly NIAT campus, press **Start the campus walk**, and a student walks in through the main gate. From there you go wherever you like:
+
+- **Tap the ground** to walk there. **Press and hold**, then drag, to steer. On a computer, WASD or the arrow keys work too.
+- **Tap a building or its sign** and the student walks there along the paths. When they arrive, the stop's detail view opens: a bottom sheet on phones, a side panel on computers.
+- Every detail view ends with **Next stop**, which walks you to the following place, so the stops play as one story in the content doc's order.
+- **The stop strip at the top** lists all 15 places. Tap one to walk straight there. Long walks become a run, and **Skip** jumps you there.
+- A link to a stop (for example `index.html#projects`) walks you there right after Start.
+
+Phones come first: touch controls, a bottom sheet, a scrollable stop strip, capped pixel ratio and shadow size, and characters built from simple shapes instead of heavy models. A frame costs about 250–430 draw calls and 20k triangles.
+
+## The stops (content doc order)
+
+1. Main gate: headline and the three NIATian numbers
+2. Crossroads: "What do you want to become?" Each goal walks you to its building.
+3. Hall of Achievers: the six peak wins (year + outcome) and the GRIT Awards 2026
+4. Internship Tower: 200+ paid internships, ₹2.92 Cr+
+5. Startup Garage: 100+ startups
+6. Project Lab: 2,080+ builds, with a rover and a robot arm working outside
+7. Hackathon Arena: competitions, with a 24-hour clock running
+8. Fest Ground: life as a NIATian, with a Dandiya circle
+9. Hostels: campuses, hostels, safety, and "Ask a NIATian"
+10. Studio Block: the four phases, the benefits, the certificate, and NIAT vs B.Tech only
+11. Voices Theatre: student and parent clips (sample clips until the real videos exist)
+12. University Map: 35+ partner universities with a state filter
+13. Trust Hall: advisors, mentors, collaborations, Shark Tank India
+14. NxtWave Pavilion: the 3,000+ companies figure, on its own island so it is never mixed up with NIATian numbers
+15. Admissions: Apply for NAT 2027, talk to a NIATian, FAQ tabs
+
+**Read it as a page instead** (on the intro) shows the same content as an ordinary scrolling page. It is also what loads when a device has no WebGL.
+
+## Open it
+
+Double-click `campus/index.html`. No server or build step needed. Served over http (for example `python3 -m http.server` in the repo root), the screen in the Voices Theatre plays a real clip. Opened as a file, the screen shows a photo instead, because browsers don't let 3D textures use local video files.
+
+## Files
+
+- `index.html`, `style.css`: intro, top bar, detail sheet, plain-page view
+- `content.js`: every stop's copy and facts (edit this to change the content)
+- `world.js`: the campus layout, the buildings and the paths
+- `person.js`: the student and everyone else on campus
+- `app.js`: start, walking, routing, camera, detail sheet
+- `fonts.css`: Overpass (SIL Open Font License, `OVERPASS-LICENSE`), embedded
+- Shared from the repo: `../vendor/three-bundle.js` (three.js), `../assets/photos.js`, `../assets/reels/`

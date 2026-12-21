@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#991B1B">
+<title>NIAT · Walk the campus</title>
+<meta name="description" content="Walk through NIAT: the Hall of Achievers, the Project Lab, the Fest Ground, the hostels and the 35+ partner universities. AI/ML, Robotics and Data Science alongside a UGC-approved B.Tech.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-intro">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- Intro: the first thing you see. The campus sits behind it. -->
+<section id="intro" aria-labelledby="intro-h">
+  <div class="intro-in">
+    <p class="brand">NIAT</p>
+    <h1 id="intro-h">Two years in, NIATians are already earning.</h1>
+    <p class="intro-sub">AI/ML, Robotics and Data Science, alongside your UGC-approved B.Tech at 35+ partner universities. Walk the campus to see how.</p>
+    <ul class="plates" aria-label="NIATian results">
+      <li><b>₹2.92 Cr+</b> in stipends</li>
+      <li><b>200+</b> paid interns</li>
+      <li><b>100+</b> startups</li>
+    </ul>
+    <button id="start" class="start" disabled>
+      <span class="start-bar" aria-hidden="true"><i id="startbar"></i></span>
+      <span id="start-txt">Building the campus…</span>
+    </button>
+    <button class="textlink" id="to-list">Read it as a page instead</button>
+  </div>
+</section>
+
+<!-- Top bar: logo, every stop in order, apply -->
+<header class="top" id="top" aria-label="Campus">
+  <div class="top-row">
+    <a class="logo" href="#" id="logo" aria-label="NIAT: back to the main gate">NIAT</a>
+    <a class="apply" href="#admissions" data-go="admissions">Apply for NAT 2027</a>
+  </div>
+  <nav class="stops" aria-label="Places on campus">
+    <ol id="stops"></ol>
+  </nav>
+</header>
+
+<p id="travel" role="status" aria-live="polite"><span id="travel-txt"></span><button id="skip" type="button">Skip</button></p>
+<p id="hint" role="status"></p>
+
+<div class="dock" id="dock">
+  <button id="prompt" type="button"></button>
+</div>
+
+<!-- Detail view for a stop -->
+<aside id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-h" hidden>
+  <div class="sheet-grip" id="grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <span class="sheet-num" id="sheet-num"></span>
+    <p class="sheet-place" id="sheet-place"></p>
+    <button class="sheet-x" id="sheet-x" type="button" aria-label="Back to campus"></button>
+  </header>
+  <div class="sheet-body" id="sheet-body" tabindex="-1">
+    <h2 id="sheet-h"></h2>
+    <p class="lede" id="sheet-lede"></p>
+    <div id="sheet-content"></div>
+  </div>
+  <footer class="sheet-foot">
+    <button class="btn btn--line" id="sheet-back" type="button">Back to campus</button>
+    <button class="btn" id="sheet-next" type="button"></button>
+  </footer>
+</aside>
+
+<!-- The same content as a plain page: for no-WebGL, screen readers who prefer it, and search engines -->
+<main id="list" hidden>
+  <header class="list-head">
+    <p class="brand">NIAT</p>
+    <button class="btn btn--line" id="to-walk" type="button">Walk the campus instead</button>
+  </header>
+  <div id="list-in"></div>
+</main>
+
+<script src="../vendor/three-bundle.js"></script>
+<script src="../assets/photos.js"></script>
+<script src="content.js"></script>
+<script src="person.js"></script>
+<script src="world.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
