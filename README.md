@@ -1,17 +1,17 @@
 # NIAT: first-person walk-through (prototype)
 
-You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. In every scene a NIATian walks up and introduces the place, and what you say shows in a maroon YOU bubble. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
+You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. Every scene is told as a conversation: NIATians talk to you and to each other in speech bubbles, and what you say shows in a maroon YOU bubble. There are no caption cards. Scenes are long, so each line stays up long enough to read. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
 
 1. **Arrival**: you walk up to the building and in through the doors. Someone waves, and a host inside points you to Studio 3.
    *Slide: who you can become.*
-2. **Classroom**: a mentor leans in to check one student's work, a group chats in the corner, hands go up with doubts, and a student walks up to solve on the screen. Then a crew at the build bench calls you over. **Your turn:** pick parts from the tray and drop them into the right bays to finish the rover (click or tap a part, then a bay; dragging works too).
-   *Slide: how the program works (Decode, Develop, Architect, Launch) and the perks.*
-3. **Offer Wall**: a NIATian walks you through it; each card steps out and glows as you look at it. Cards with photos of NIATians: paid internships plus GRIT Awards 2026 winners. A 2nd-year gets her offer, cheers, and pins her card on the wall.
+2. **Classroom**: a mentor leans in to check one student's work, a group chats in the corner, hands go up with doubts, and a student walks up to solve on the screen. Then a crew at the build bench calls you over. **Your turn (3 steps):** drag the six parts (battery, brain board, motor driver, sensor, two wheels) from the tray to their glowing spots; they snap in when close, and a wrong spot tells you where the part goes (tap a part, then a spot, works too). Then flip the power switch and click the laptop to upload the code. Scrolling stays locked until the rover runs (add `?nolock` to the URL to turn the lock off).
+   *Slide: how the program works (Decode, Develop, Architect, Launch), the perks, the Industry-Ready Certificate, and NIAT vs B.Tech only.*
+3. **Offer Wall**: a NIATian walks you through it; each card steps out and glows as you look at it. Cards with photos of NIATians: paid internships plus GRIT Awards 2026 winners. A 1st-year gets her paid internship ("I got a paid internship! In my 1st year!"), a friend walks over to congratulate her, and she pins her card on the wall.
    *Slide: achievements with photos, plus the numbers.*
 4. **Hackathon**: five round tables of 4 to 5 builders each. One team demos to you, the 24-hour clock runs with your scroll, and the winners walk on stage under confetti.
    *Slide: competitions with event photos.*
 5. **Life**: Dandiya night and a VR zone built by 2nd-years. A friend runs over ("Come on, join us!") and you dance in the ring. Then a 2nd-year invites you to the VR booth, you put on the headset, parachute into **Neon Drop** (an original arena shooter made for this page) and **play**: click or tap the drones to shoot them before the zone closes.
-   *Slides: talk to a NIATian, partner universities, then apply.*
+   *Slides: talk to a NIATian, student and parent voices (placeholders until the videos exist), why families trust NIAT, partner universities, FAQ, then apply.*
 
 Scrolling back rewinds everything.
 

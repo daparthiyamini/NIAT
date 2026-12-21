@@ -15,7 +15,7 @@
   <div class="vignette"></div>
   <div id="bubbles"></div>
   <p id="youline"><b>You</b><span></span></p>
-  <div id="task"><p class="t-k">Your turn</p><p class="t-h"></p><p class="t-s"></p><div class="t-dots"></div></div>
+  <div id="task"><p class="t-k">Your turn</p><p class="t-h"></p><p class="t-s"></p><div class="t-dots"></div><p class="t-lock">🔒 Finish the build to keep scrolling</p></div>
   <div id="vr"><div class="vr-lens"></div><div class="vr-dmg" id="vrdmg"></div><div class="vr-hud"><span>VR · Neon Drop</span><b id="vrscore">0</b><i>Drones down</i><em id="vrmsg">Dropping in…</em></div><div class="vr-hit" id="vrhit">✕</div><div class="vr-ammo" id="vrammo">30 / 30</div><div class="vr-zone">Zone closing</div></div>
   <div id="iris"></div>
 </div>
@@ -34,6 +34,7 @@
     <a href="#ch-hack">Hackathons</a>
     <a href="#ch-fest">Life</a>
     <a href="#universities">Universities</a>
+    <a href="#faq">FAQ</a>
   </nav>
   <div class="right">
     <a class="ghost" href="#talk">Talk to a NIATian</a>
@@ -46,20 +47,19 @@
 <main id="top">
 
   <!-- ============ SCENE 1 · ARRIVAL ============ -->
-  <section class="chapter" id="ch-arrive" data-name="Arrival" style="--len:300vh">
+  <section class="chapter" id="ch-arrive" data-name="Arrival" style="--len:620vh">
     <div class="pin">
-      <div class="beat hero" data-a="0" data-b=".3">
+      <div class="beat hero" data-a="0" data-b=".18">
         <p class="kicker">AI/ML · Robotics · Data Science</p>
         <h1>1st and 2nd years<br>here already<br><em>build, ship, earn.</em></h1>
         <p class="hero-sub">An upskilling program alongside your UGC-approved B.Tech, offered at 35+ partner universities.</p>
         <div class="hero-cta"><a class="pill lg" href="#apply">Apply Now</a><span class="scrollhint">Scroll to walk in <b>↓</b></span></div>
       </div>
-      <div class="beat proof" data-a="0" data-b=".3">
+      <div class="beat proof" data-a="0" data-b=".18">
         <div><b>₹2.92 Cr</b><span>earned in stipends by NIATians</span></div>
         <div><b>200+</b><span>NIATians in paid internships</span></div>
         <div><b>100+</b><span>startups launched</span></div>
       </div>
-      <div class="beat cap" data-a=".38" data-b=".95"><p class="tag">You're visiting today</p><p>Keep scrolling to walk. You'll see a day inside NIAT through your own eyes.</p></div>
     </div>
   </section>
 
@@ -81,11 +81,8 @@
   </section>
 
   <!-- ============ SCENE 2 · CLASSROOM ============ -->
-  <section class="chapter" id="ch-class" data-name="Classroom" style="--len:780vh">
+  <section class="chapter" id="ch-class" data-name="Classroom" style="--len:1500vh">
     <div class="pin">
-      <div class="beat cap" data-a=".04" data-b=".3"><p class="tag">Studio 3 · AI &amp; Data</p><p>No rows of benches. The mentor walks the floor and checks every team's work.</p></div>
-      <div class="beat cap" data-a=".32" data-b=".58"><p class="tag">Doubts welcome</p><p>Ask out loud. Then solve it in front of the room.</p></div>
-      <div class="beat cap" data-a=".6" data-b=".7"><p class="tag">Build bench</p><p>Someone's waving you over. There's a rover waiting.</p></div>
     </div>
   </section>
 
@@ -106,15 +103,26 @@
         <div><b>IIT Kharagpur</b><span>OCN micro-specialisations</span></div>
         <div><b>Masterclasses</b><span>with mentors from NVIDIA, X, IBM, Amazon and Kotak</span></div>
       </div>
+      <div class="cert">
+        <div class="cert-badge"><b>Industry-Ready Certificate</b><span>An industry-recognised NIAT credential plus IIT Kharagpur OCN micro-specialisations, earned alongside your partner university's UGC-approved degree.</span></div>
+        <table class="vs">
+          <thead><tr><th></th><th>With NIAT</th><th>B.Tech only</th></tr></thead>
+          <tbody>
+            <tr><td>How you learn</td><td>Build in studios, mentors on the floor</td><td>Mostly lectures</td></tr>
+            <tr><td>Paid internships</td><td>From 1st and 2nd year (200+ NIATians)</td><td>Usually later, if at all</td></tr>
+            <tr><td>Industry project</td><td>Min. ₹30,000, paid</td><td>Academic projects</td></tr>
+            <tr><td>AI compute</td><td>₹100 Cr AI token allocation</td><td>Not included</td></tr>
+            <tr><td>What you graduate with</td><td>UGC degree + industry-ready certificate + IIT-KGP OCN</td><td>UGC degree</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="next">Next · <b>The Offer Wall</b> ↓</p>
     </div>
   </section>
 
   <!-- ============ SCENE 3 · OFFER WALL ============ -->
-  <section class="chapter" id="ch-offers" data-name="Offer Wall" style="--len:560vh">
+  <section class="chapter" id="ch-offers" data-name="Offer Wall" style="--len:1150vh">
     <div class="pin">
-      <div class="beat cap" data-a=".04" data-b=".3"><p class="tag">The Offer Wall</p><p>Paid internships in <mark>1st and 2nd year</mark>, plus GRIT award wins. ₹2.92 Cr in stipends so far.</p></div>
-      <div class="beat cap" data-a=".56" data-b=".97"><p class="tag">Just now</p><p>Offers land in <mark>1st and 2nd year</mark>, while the degree is still running.</p></div>
     </div>
   </section>
 
@@ -142,10 +150,8 @@
   </section>
 
   <!-- ============ SCENE 4 · HACKATHON ============ -->
-  <section class="chapter dark" id="ch-hack" data-name="Hackathon" style="--len:500vh">
+  <section class="chapter dark" id="ch-hack" data-name="Hackathon" style="--len:950vh">
     <div class="pin">
-      <div class="beat cap" data-a=".04" data-b=".4"><p class="tag">24-hr hackathon · live</p><p>Round tables, teams of four and five. Your scroll runs the clock.</p></div>
-      <div class="beat cap" data-a=".7" data-b=".97"><p class="tag">And the winner is…</p><p>NIATian teams win where it counts.</p></div>
     </div>
   </section>
 
@@ -169,10 +175,8 @@
   </section>
 
   <!-- ============ SCENE 5 · LIFE ============ -->
-  <section class="chapter dark" id="ch-fest" data-name="Life" style="--len:860vh">
+  <section class="chapter dark" id="ch-fest" data-name="Life" style="--len:1500vh">
     <div class="pin">
-      <div class="beat cap" data-a=".03" data-b=".26"><p class="tag">Courtyard · Dandiya night</p><p>Live stage, food stalls, and a VR zone the 2nd-years built.</p></div>
-      <div class="beat cap" data-a=".9" data-b=".99"><p class="tag">Your day, done</p><p>You came to look around. You stayed to play.</p></div>
     </div>
   </section>
 
@@ -202,11 +206,63 @@
       <h2>35+ UGC-approved <em>partner universities.</em></h2>
       <p class="lead">You earn your B.Tech from a partner university and do NIAT alongside it, with hostels on most campuses. Find one near you.</p>
       <div class="chips small"><span>Telangana</span><span>Andhra Pradesh</span><span>Karnataka</span><span>Tamil Nadu</span><span>Maharashtra</span><span>Rajasthan</span><span>Gujarat</span><span>Delhi NCR</span></div>
+    </div>
+  </section>
+
+  <!-- voices -->
+  <section class="slide dark" id="voices">
+    <div class="slide-in wide">
+      <p class="num">Hear it from them</p>
+      <h2>Real voices. <em>No script.</em></h2>
+      <p class="lead">Three short student videos and three short parent videos, with captions. Until they’re up, talk to a NIATian yourself.</p>
+      <div class="voices">
+        <div class="vid"><i>▶</i><b>Student video</b><span>Coming soon</span></div>
+        <div class="vid"><i>▶</i><b>Student video</b><span>Coming soon</span></div>
+        <div class="vid"><i>▶</i><b>Student video</b><span>Coming soon</span></div>
+        <div class="vid parent"><i>▶</i><b>Parent video</b><span>Coming soon</span></div>
+        <div class="vid parent"><i>▶</i><b>Parent video</b><span>Coming soon</span></div>
+        <div class="vid parent"><i>▶</i><b>Parent video</b><span>Coming soon</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- why families trust NIAT -->
+  <section class="slide" id="trust">
+    <div class="slide-in wide">
+      <p class="num">Why families trust NIAT</p>
+      <h2>Who guides them, <em>and who backs them.</em></h2>
       <div class="trust">
-        <div><p class="tag">Advisors</p><p>Dr. S. S. Mantha, former AICTE Chairman · Dr. Sandeep Sancheti, former NIT Director</p></div>
+        <div><p class="tag">Academic advisors</p><p>Dr. S. S. Mantha, former AICTE Chairman · Dr. Sandeep Sancheti, former NIT Director</p></div>
+        <div><p class="tag">Industry mentors</p><p>Mentors from NVIDIA, X, IBM, Amazon and Kotak, plus live masterclasses</p></div>
         <div><p class="tag">Collaborations</p><p>OpenAI Academy · BASE44</p></div>
         <div><p class="tag">Recognition</p><p>Featured on Shark Tank India</p></div>
-        <div><p class="tag">NxtWave track record</p><p>3,000+ companies have hired NxtWave learners. These outcomes span NxtWave programs, not only NIAT.</p></div>
+      </div>
+      <div class="nxw">
+        <div><b>3,000+</b><span>companies have hired NxtWave learners · on track for 5,000+</span></div>
+        <p>NxtWave track record. These outcomes span NxtWave programs, not only NIAT. NIATian numbers are the ones on the Offer Wall.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="slide" id="faq">
+    <div class="slide-in">
+      <p class="num">Questions families ask</p>
+      <h2>Before you <em>decide.</em></h2>
+      <div class="tabs" role="tablist">
+        <button class="on" data-t="g">General</button><button data-t="o">Student outcomes</button><button data-t="c">Campus life</button><button data-t="h">Hostels &amp; safety</button>
+      </div>
+      <div class="faqs">
+        <details data-t="g" open><summary>Is NIAT a university?</summary><p>No. You earn a UGC-approved B.Tech from one of 35+ partner universities. NIAT is the industry-ready upskilling program you do alongside it.</p></details>
+        <details data-t="g"><summary>What will I learn?</summary><p>AI/ML, Robotics and Data Science, in four phases: Decode, Develop, Architect and Launch.</p></details>
+        <details data-t="g"><summary>How do I join?</summary><p>Apply for NAT 2027. You can also talk to a NIATian or a counsellor first.</p></details>
+        <details data-t="o"><summary>Do NIATians really get paid internships in 1st and 2nd year?</summary><p>Yes. 200+ NIATians have done paid internships, earning ₹2.92 Cr+ in stipends so far.</p></details>
+        <details data-t="o"><summary>Are the 3,000+ hiring companies NIAT numbers?</summary><p>No. That is NxtWave's wider hiring network across its programs. NIATian results are shown separately.</p></details>
+        <details data-t="o"><summary>Is an internship or job guaranteed?</summary><p>No. Outcomes depend on each learner's effort and skills.</p></details>
+        <details data-t="c"><summary>Is it only coding?</summary><p>No. There are clubs (AI, Robotics, ICPC, Startup Cell), Dandiya nights, live stage fests, sports and cohort traditions.</p></details>
+        <details data-t="c"><summary>Can I talk to a current student?</summary><p>Yes. Book an unfiltered 15-minute 1-on-1 call with a NIATian.</p></details>
+        <details data-t="h"><summary>Are there hostels?</summary><p>Hostel availability is shown for each partner campus, with dining and 24/7 safety.</p></details>
+        <details data-t="h"><summary>Can we visit first?</summary><p>Yes. Book a campus visit before you decide.</p></details>
       </div>
     </div>
   </section>

@@ -16,6 +16,7 @@ const easeOut = x => 1 - Math.pow(1 - x, 3);
 const inR = (p, a, b) => p >= a && p < b;
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('snap');
+const NOLOCK = location.search.includes('nolock');
 const angLerp = (a, b, t) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * t; };
 
 /* ------------------------------------------------------------ renderer */
@@ -299,23 +300,29 @@ function buildArrival() {
     [.82, [.1, -8.4], [-1.3, 1.55, -10.6]],
     [1, [.2, -10.4], [.4, 1.5, -21]]
   ]);
-  bubble(ch, c, 'Hi! First day visiting?', .26, .36, 'q');
-  you(ch, .35, .45, 'Yes! First time here.', 'wave');
-  you(ch, .5, .62, 'So this is NIAT…', 'look');
-  bubble(ch, host, 'Hey! I’m a 2nd-year here. Welcome!', .72, .82);
-  you(ch, .81, .88, 'Hi! Can you show me around?', 'talk');
-  bubble(ch, host, 'Sure. Studio 3 first. That’s where we build.', .87, 1.01);
+  bubble(ch, c, 'Hi! First day visiting?', .24, .3, 'q');
+  you(ch, .295, .335, 'Yes! First time here.', 'wave');
+  bubble(ch, d, 'Wait till you see the Offer Wall inside.', .33, .385);
+  you(ch, .45, .52, 'So this is NIAT…', 'look');
+  bubble(ch, host, 'Hey! I’m a 2nd-year here. Welcome to NIAT!', .62, .675);
+  you(ch, .67, .71, 'Hi! Is NIAT my university?', 'talk');
+  bubble(ch, host, 'No. Your B.Tech comes from one of 35+ UGC-approved partner universities.', .705, .765);
+  bubble(ch, host, 'NIAT is the upskilling you do alongside it.', .76, .805);
+  you(ch, .8, .84, 'What do you learn here?', 'talk');
+  bubble(ch, host, 'AI/ML, Robotics and Data Science. By building, from day one.', .835, .895);
+  you(ch, .89, .925, 'Can you show me around?', 'talk');
+  bubble(ch, host, 'Sure! Studio 3 first.', .92, 1.01);
   ch.bounds = [-30, 30, -21, 40];
   ch.dist = p => mix(5.2, 2.3, easeIO(lin(p, .06, .3)));
   ch.shoulder = p => lin(p, .06, .3);
-  ch.meLook = p => inR(p, .26, .46) ? c.headPos(V()) : inR(p, .48, .62) ? sign : p > .7 ? host.headPos(V()) : null;
+  ch.meLook = p => inR(p, .22, .33) ? c.headPos(V()) : inR(p, .33, .4) ? d.headPos(V()) : inR(p, .44, .53) ? sign : p > .6 ? host.headPos(V()) : null;
   ch.update = (p, dt) => {
     drive(in1, inPaths[0], p, dt); drive(in2, inPaths[1], p, dt);
     in1.lookAt(p > .9 ? in2.headPos(V()) : null); in2.lookAt(p > .9 ? in1.headPos(V()) : null);
     a.lookAt(b.headPos(V())); b.lookAt(a.headPos(V()));
-    c.lookAt(inR(p, .22, .5) ? ME : null); c.play(inR(p, .24, .38) ? 'wave' : 'phone');
-    d.lookAt(inR(p, .3, .48) ? ME : null);
-    host.lookAt(p > .68 ? ME : null); host.play(inR(p, .7, .8) ? 'wave' : p > .87 ? 'talk' : 'idle');
+    c.lookAt(inR(p, .2, .4) ? ME : null); c.play(inR(p, .22, .3) ? 'wave' : 'phone');
+    d.lookAt(inR(p, .3, .42) ? ME : null); d.play(inR(p, .33, .39) ? 'talk' : 'nod');
+    host.lookAt(p > .6 ? ME : null); host.play(inR(p, .62, .67) ? 'wave' : p > .7 ? 'talk' : 'idle');
     const open = easeIO(lin(p, .55, .68));
     doors.forEach(dd => dd.position.x = dd.userData.x0 + dd.userData.s * open * 1.15);
   };
@@ -366,13 +373,17 @@ function buildClass() {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, .06, BY - .06, .06, 0x334155, BX + sx * .38, 0, BZ + sz * 1.12, { m: .5 });
   box(g, .8, .05, 2.2, 0x475569, BX, .28, BZ, { m: .3 });
   const crew = stand(g, L, 'Female_Adult_03', BX - .95, BZ + .55, Math.PI / 2, 'bench');
-  const benchLap = canvasTex(800, 500, drawRoverScreen(0));
-  const lapG = new T.Group(); lapG.position.set(BX - .22, BY, BZ + .95); lapG.rotation.y = Math.PI / 2 + .35; g.add(lapG);
+  const benchLap = canvasTex(800, 500, drawRoverScreen(null));
+  const lapG = new T.Group(); lapG.position.set(BX - .1, BY, BZ + .68); lapG.rotation.y = Math.PI / 2; g.add(lapG);
   box(lapG, .34, .018, .24, 0xCBD5E1, 0, 0, 0, { m: .6, r: .3 });
   const lid = new T.Group(); lid.position.set(0, .018, -.12); lid.rotation.x = -.3; lapG.add(lid);
   box(lid, .34, .23, .012, 0x94A3B8, 0, 0, 0, { m: .6, r: .3 });
   const lapS = new T.Mesh(new T.PlaneGeometry(.31, .2), new T.MeshBasicMaterial({ map: benchLap, toneMapped: false })); lapS.position.set(0, .13, .008); lid.add(lapS);
-  const bench = buildRover(g, BX, BY, BZ);
+  const lapHit = new T.Mesh(new T.BoxGeometry(.42, .34, .36), new T.MeshBasicMaterial({ visible: false })); lapHit.position.set(0, .12, -.04); lapG.add(lapHit);
+  const lapRingM = new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: 0, toneMapped: false });
+  [[.42, .012, 0, -.2], [.42, .012, 0, .14], [.012, .34, -.21, -.03], [.012, .34, .21, -.03]].forEach(([w, d, x, z]) => { const e = new T.Mesh(new T.BoxGeometry(w, .006, d), lapRingM); e.position.set(x, .004, z); lapG.add(e); });
+  const lapObj = { hits: [lapHit], glow: 0 };
+  const bench = buildRover(g, BX, BY, BZ - .05, lapObj);
   ch.task = bench;
   // camera: through the door, past the mentor, the hands, the solver, then to the bench
   ch.cam = walkRig([
@@ -384,58 +395,66 @@ function buildClass() {
     [.47, [1.3, -3.2], [.8, 1.75, -9.6]],
     [.58, [1.3, -3.3], [.9, 1.8, -9.6]],
     [.64, [-2.4, .2], [-6.6, 1.3, 1.2]],
-    [.7, [-5.55, 1.98, .45], [-6.62, .82, .45]],
-    [.93, [-5.55, 1.98, .45], [-6.62, .82, .45]],
+    [.7, [-5.45, 2.12, .58], [-6.62, .82, .58]],
+    [.93, [-5.45, 2.12, .58], [-6.62, .82, .58]],
     [1, [-4.3, 1.1], [-6.6, 1.0, .7]]
   ]);
   // on a tall phone screen, look along the bench instead of across it so the rover and the tray both fit
-  const deskCam = ch.cam, PP = V(-6.1, 2.3, 1.9), PT = V(-6.78, .86, .2);
+  const deskCam = ch.cam, PP = V(-6.0, 2.55, -1.0), PT = V(-6.75, .84, .62);
   ch.cam = p => {
     const c = deskCam(p);
-    if (camera.aspect < .8) { const k = easeIO(lin(p, .64, .7) * (1 - lin(p, .94, 1))); if (k > 0) { c.pos.lerp(PP, k); c.tgt.lerp(PT, k); c.portrait = true; } }
+    if (camera.aspect < .8) { const k = easeIO(Math.min(lin(p, .64, .7), 1 - lin(p, .94, 1))); if (k > 0) { c.pos.lerp(PP, k); c.tgt.lerp(PT, k); c.portrait = true; } }
     return c;
   };
-  bubble(ch, intro, 'Welcome to Studio 3! No lectures here.', .03, .1);
-  you(ch, .09, .14, 'Wait… no lectures?', 'talk');
-  bubble(ch, intro, 'Nope. Mentors walk around while we build.', .13, .2);
-  bubble(ch, mentor, 'Good. Now plot the test loss too.', .17, .26);
-  bubble(ch, checked, 'On it.', .22, .28, 'q');
-  bubble(ch, s1, 'Why is my model overfitting?', .25, .34, 'q', .55);
-  bubble(ch, s3, 'Can we test it on real data?', .29, .37, 'q', .55);
-  bubble(ch, solver, 'I think I’ve got it. Can I show?', .33, .42, 'q', .55);
-  bubble(ch, mentor, 'Go for it. Walk us through it.', .38, .45);
-  bubble(ch, solver, 'Dropout + more data → loss 0.08', .5, .57);
-  bubble(ch, mentor, 'That’s the build. Ship it Friday.', .55, .61);
-  bubble(ch, crew, 'Hey, you! Help us finish the rover?', .6, .7, 'q');
-  const doneB = bubble(ch, crew, 'It’s alive! Nice hands.', 2, 2, 'win');
-  you(ch, .44, .5, 'First-years are doing this?', 'talk');
-  you(ch, .655, .69, 'Sure! Show me.', 'nod');
-  you(ch, .95, 1.01, 'I built that!', 'cheer2');
+  bubble(ch, intro, 'Welcome to Studio 3! No lectures here.', .02, .07);
+  you(ch, .065, .1, 'Wait… no lectures?', 'talk');
+  bubble(ch, intro, 'Nope. Mentors walk the floor while we build.', .095, .14);
+  you(ch, .135, .17, 'What do 1st-years build?', 'talk');
+  bubble(ch, intro, 'Year 1 is Decode: AI foundations, built from week one.', .165, .21);
+  bubble(ch, intro, 'Year 2 is Develop: AI systems, and your first stipend.', .205, .25);
+  bubble(ch, mentor, 'Good. Now plot the test loss too.', .25, .29);
+  bubble(ch, checked, 'On it.', .28, .31, 'q');
+  bubble(ch, s1, 'Why is my model overfitting?', .3, .36, 'q', .55);
+  bubble(ch, s3, 'Can we test it on real data?', .34, .39, 'q', .55);
+  bubble(ch, solver, 'I think I’ve got it. Can I show?', .38, .44, 'q', .55);
+  bubble(ch, mentor, 'Go for it. Walk us through it.', .43, .48);
+  you(ch, .47, .51, 'First-years are doing this?', 'talk');
+  bubble(ch, solver, 'Dropout + more data → loss 0.08', .51, .555);
+  bubble(ch, mentor, 'That’s the build. Show it on Demo Day.', .55, .6);
+  bubble(ch, crew, 'Hey, you! Help us finish the rover?', .6, .655, 'q');
+  you(ch, .65, .69, 'Sure! Show me.', 'nod');
+  const crewB = bubble(ch, crew, 'Drag each part onto its glowing spot.', .7, .965);
+  you(ch, .945, .985, 'I built that!', 'cheer2');
+  bubble(ch, crew, 'Next for you: a paid ₹30,000+ industry project.', .965, 1.01);
   ch.bounds = [-7.7, 8.2, -9.6, 4.2];
   ch.pull = p => 1 - lin(p, .62, .69) + lin(p, .94, .985);
-  ch.meLook = p => p < .21 ? intro.headPos(V()) : p < .3 ? mentor.headPos(V()) : p < .44 ? s3.headPos(V()) : p < .6 ? solver.headPos(V()) : p < .7 ? crew.headPos(V()) : null;
-  ch.meClip = p => p > .94 ? (bench.done ? 'cheer2' : 'idle') : inR(p, .57, .62) ? 'clap' : null;
-  let stage = -1;
+  ch.meLook = p => p < .25 ? intro.headPos(V()) : p < .33 ? mentor.headPos(V()) : p < .38 ? s3.headPos(V()) : p < .6 ? solver.headPos(V()) : p < .7 ? crew.headPos(V()) : null;
+  ch.meClip = p => p > .94 ? (bench.done ? 'cheer2' : 'idle') : inR(p, .555, .6) ? 'clap' : null;
+  let stage = -1, lapKey = '';
   ch.update = (p, dt, t) => {
     // left: the mentor checks work, then turns to the solver
-    mentor.play(p < .34 ? 'bench' : inR(p, .58, .64) ? 'clap' : 'nod');
-    mentor.lookAt(p < .3 ? checked.headPos(V()).add(V(0, -.25, 0)) : p < .44 ? solver.headPos(V()) : V(1.9, 1.6, -8.7));
-    checked.lookAt(inR(p, .22, .3) ? mentor.headPos(V()) : null);
-    s1.raiseTarget = inR(p, .25, .36) ? 1 : 0; s1.waving = false;
-    s3.raiseTarget = inR(p, .29, .38) ? 1 : 0; s3.waving = true; s3.raiseSide = 'R';
-    solver.raiseTarget = inR(p, .33, .44) ? 1 : 0; solver.waving = true;
+    mentor.play(p < .38 ? 'bench' : inR(p, .555, .62) ? 'clap' : 'nod');
+    mentor.lookAt(p < .33 ? checked.headPos(V()).add(V(0, -.25, 0)) : p < .48 ? solver.headPos(V()) : V(1.9, 1.6, -8.7));
+    checked.lookAt(inR(p, .25, .31) ? mentor.headPos(V()) : null);
+    s1.raiseTarget = inR(p, .3, .37) ? 1 : 0; s1.waving = false;
+    s3.raiseTarget = inR(p, .34, .4) ? 1 : 0; s3.waving = true; s3.raiseSide = 'R';
+    solver.raiseTarget = inR(p, .38, .45) ? 1 : 0; solver.waving = true;
     if (p < .45) { solver.play('sitIdle'); solver.root.position.copy(solverSeat); solver.root.rotation.y = 0; solver.lastDist = null; }
     else drive(solver, sPath, p, dt);
     // right: the corner chat
-    intro.lookAt(p < .24 ? ME : null); intro.play(inR(p, .03, .07) ? 'wave' : 'talk');
+    intro.lookAt(p < .26 ? ME : null); intro.play(inR(p, .02, .06) ? 'wave' : 'talk');
     t1.lookAt(t2.headPos(V())); t2.lookAt(p < .1 ? t1.headPos(V()) : t3.headPos(V())); t3.lookAt(t1.headPos(V()));
-    s1.lookAt(inR(p, .18, .3) ? ME : null);
+    s1.lookAt(inR(p, .26, .3) ? ME : null);
     // the bench crew
     crew.lookAt(p > .58 ? (bench.done ? bench.rover.position : ME) : null);
     crew.play(inR(p, .6, .69) ? 'wave' : bench.done ? 'clap' : 'bench');
-    doneB.a = bench.done ? bench.doneAt : 2; doneB.b = bench.done ? 1.01 : 2;
     bench.update(p, dt, t);
-    benchLap.userData.redraw(drawRoverScreen(bench.count, bench.done));
+    const lk = bench.stage + ':' + bench.count + ':' + (bench.upload > 0 ? Math.floor(bench.upload * 10) : 0);
+    if (lk !== lapKey) { lapKey = lk; benchLap.userData.redraw(drawRoverScreen(bench)); }
+    lapRingM.opacity = lapObj.glow;
+    crewB.text = bench.done ? 'It’s alive! Nice hands.' : bench.stage === 2 ? 'Last step: send the code from the laptop!' : bench.stage === 1 ? 'All in! Now flip the power switch.' : bench.count >= 3 ? `${bench.count} down, ${6 - bench.count} to go. Wheels on the front!` : 'Drag each part onto its glowing spot.';
+    if (crewB.el && crewB.el.textContent !== crewB.text) crewB.el.textContent = crewB.text;
+    if (crewB.el) crewB.el.classList.toggle('win', bench.done);
     const st = p < .51 ? 0 : p < .55 ? 1 : p < .58 ? 2 : 3;
     if (st !== stage) { stage = st; scrTex.userData.redraw(drawProblem(st)); }
   };
@@ -443,12 +462,17 @@ function buildClass() {
   const sPath = makePath([{ p: 0, x: solverSeat.x, z: solverSeat.z - .45, clip: 'idle' }, { p: .45, x: solverSeat.x, z: solverSeat.z - .45, clip: 'idle' }, { p: .52, x: 1.9, z: -8.7, clip: 'present', ry: .15 }]);
   return ch;
 }
-function drawRoverScreen(n, done) {
+function drawRoverScreen(S) {
   return (g, w, h) => {
     g.fillStyle = '#0F172A'; g.fillRect(0, 0, w, h);
     txt(g, 'rover.py', 30, 40, F(700, 30), '#94A3B8');
-    txt(g, done ? 'ROVER ONLINE ✓' : `parts ${n}/3`, 30, 140, F(800, 70), done ? '#4ADE80' : '#FFB218');
-    ['sensor', 'brain', 'power'].forEach((s, i) => txt(g, (i < n || done ? '● ' : '○ ') + s, 30, 250 + i * 70, F(500, 44), i < n || done ? '#E2E8F0' : '#64748B'));
+    if (!S || S.stage === 0) { txt(g, `parts ${S ? S.count : 0}/6`, 30, 150, F(800, 80), '#FFB218'); txt(g, 'waiting for hardware…', 30, 260, F(500, 40), '#64748B'); }
+    else if (S.stage === 1) { txt(g, 'NO POWER', 30, 150, F(800, 80), '#FCA5A5'); txt(g, 'flip the switch on the rover', 30, 260, F(500, 40), '#94A3B8'); }
+    else if (!S.done) {
+      txt(g, S.upload > 0 ? 'UPLOADING…' : '▶  UPLOAD', 30, 150, F(800, 80), '#FFB218');
+      g.fillStyle = '#334155'; g.fillRect(30, 260, w - 60, 40); g.fillStyle = '#FFB218'; g.fillRect(30, 260, (w - 60) * Math.min(1, S.upload / 1.6), 40);
+      txt(g, S.upload > 0 ? 'sending code to the rover' : 'click to upload', 30, 380, F(500, 40), '#94A3B8');
+    } else { txt(g, 'ROVER ONLINE ✓', 30, 150, F(800, 80), '#4ADE80'); txt(g, 'all 6 parts · power · code', 30, 260, F(500, 40), '#E2E8F0'); }
   };
 }
 function drawProblem(stage) {
@@ -470,117 +494,143 @@ function drawProblem(stage) {
   };
 }
 
-/* ------------------------------------------------------------ hands-on: assemble the rover
-   Pick a part (click/tap or drag), drop it in its bay on the chassis, or put it down anywhere on the bench.
-   Scroll on without finishing and the parts slide in by themselves; scroll back up and they go back. */
-function buildRover(g, BX, BY, BZ) {
+/* ------------------------------------------------------------ hands-on: build the rover
+   Three steps. 1) Drag six parts from the tray into their glowing spots (click-click works too).
+   2) Flip the power switch. 3) Upload the code from the laptop.
+   The page waits for you: you can't scroll past the bench until the rover runs.
+   To add a part, add a line to PARTS (where it sits on the rover, and how it looks). */
+function buildRover(g, BX, BY, BZ, laptop) {
   const T0 = BY;
   const rover = new T.Group(); rover.position.set(BX - .02, T0, BZ + .1); g.add(rover);
   box(rover, .36, .05, .62, 0x991B1B, 0, .04, 0, { r: .45 });
   box(rover, .33, .012, .58, 0x7F1D1D, 0, .09, 0, { r: .6 });
-  const wheels = [];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = cyl(rover, .06, .06, .045, 0x111827, sx * .205, .0, sz * .2, 18, { r: .8 }); w.rotation.z = Math.PI / 2; w.position.y = .06; wheels.push(w); }
+  const spin = [];
+  const wheelMesh = p => { const w = cyl(p, .06, .06, .045, 0x111827, 0, 0, 0, 18, { r: .8 }); w.rotation.z = Math.PI / 2; w.position.y = 0; cyl(p, .025, .025, .05, 0x9CA3AF, 0, 0, 0, 12, { m: .8 }).rotation.z = Math.PI / 2; return w; };
+  for (const sx of [-1, 1]) { const w = new T.Group(); w.position.set(sx * .205, .06, .2); rover.add(w); wheelMesh(w); spin.push(w); }     // rear wheels are on already
   const led = box(rover, .06, .02, .02, glow(0x334155, 1), 0, .08, -.32); led.castShadow = false;
-  // bays (slots): sensor at the front, brain in the middle, power at the back
-  const bayDefs = [
-    { key: 'sensor', name: 'Sensor', z: -.2, w: .15, d: .08 },
-    { key: 'brain', name: 'Brain (MCU)', z: 0, w: .16, d: .12 },
-    { key: 'power', name: 'Battery', z: .19, w: .18, d: .1 }
+  // the power switch at the back
+  const sw = new T.Group(); sw.position.set(.1, .1, .27); rover.add(sw);
+  box(sw, .06, .02, .04, 0x111827, 0, 0, 0, { r: .5 });
+  const lever = box(sw, .02, .035, .02, 0xD4D4D8, 0, .01, 0, { m: .6 }); lever.rotation.x = -.5;
+  const swHit = new T.Mesh(new T.BoxGeometry(.14, .1, .12), new T.MeshBasicMaterial({ visible: false })); sw.add(swHit);
+  const swRing = new T.Mesh(new T.TorusGeometry(.055, .006, 8, 32), new T.MeshBasicMaterial({ color: 0xFFB218, toneMapped: false, transparent: true }));
+  swRing.rotation.x = -Math.PI / 2; swRing.position.y = .02; sw.add(swRing);
+  const PARTS = [
+    { key: 'power', name: 'Battery', at: [0, .104, .16], w: .18, d: .1, look: p => { box(p, .17, .05, .09, 0x111827, 0, 0, 0, { r: .5 }); box(p, .17, .012, .09, 0xFFB218, 0, .05, 0, { r: .5 }); box(p, .02, .02, .03, 0x991B1B, .09, .015, 0); } },
+    { key: 'brain', name: 'Brain (MCU)', at: [-.075, .104, -.05], w: .15, d: .12, look: p => { box(p, .14, .012, .11, 0x15803D, 0, 0, 0, { r: .5 }); box(p, .05, .012, .05, 0x111827, 0, .012, 0, { r: .4 }); for (let i = 0; i < 5; i++) box(p, .008, .01, .02, 0xD4D4D8, -.05 + i * .025, .012, .045, { m: .9 }); } },
+    { key: 'motor', name: 'Motor driver', at: [.1, .104, -.05], w: .11, d: .12, look: p => { box(p, .1, .012, .11, 0x7C2D12, 0, 0, 0, { r: .5 }); box(p, .04, .03, .04, 0x111827, 0, .012, -.02, { r: .4 }); box(p, .03, .02, .02, 0x22C55E, 0, .012, .035); } },
+    { key: 'sensor', name: 'Distance sensor', at: [0, .104, -.25], w: .15, d: .07, look: p => { box(p, .14, .012, .05, 0x1D4ED8, 0, 0, 0, { r: .5 }); for (const s of [-1, 1]) { const c = cyl(p, .02, .02, .03, 0xCBD5E1, s * .035, .0, -.02, 16, { m: .8, r: .25 }); c.rotation.x = Math.PI / 2; c.position.y = .025; } } },
+    { key: 'wheelL', name: 'Left front wheel', at: [-.205, .06, -.2], wheel: true, look: p => wheelMesh(p) },
+    { key: 'wheelR', name: 'Right front wheel', at: [.205, .06, -.2], wheel: true, look: p => wheelMesh(p) }
   ];
-  const bays = bayDefs.map(bd => {
-    const bg = new T.Group(); bg.position.set(0, .104, bd.z); rover.add(bg);
+  // glowing spots on the rover where each part goes
+  const bays = PARTS.map(pd => {
+    const bg = new T.Group(); bg.position.set(...pd.at); rover.add(bg);
     const m = new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: .9, toneMapped: false });
-    const t = .014;
-    [[bd.w, t, 0, -bd.d / 2], [bd.w, t, 0, bd.d / 2], [t, bd.d, -bd.w / 2, 0], [t, bd.d, bd.w / 2, 0]].forEach(([w, d, x, z]) => { const e = new T.Mesh(new T.BoxGeometry(w, .006, d), m); e.position.set(x, 0, z); bg.add(e); });
-    const lt = canvasTex(256, 64, (c, w, h) => txt(c, bd.name.toUpperCase(), w / 2, h / 2, F(800, 30), '#FFB218', 'center', 3));
-    const lab = new T.Mesh(new T.PlaneGeometry(.2, .05), new T.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false })); lab.position.y = -.1;
-    lab.rotation.x = -Math.PI / 2; lab.rotation.z = Math.PI / 2; lab.position.set(.3, -.1, 0); bg.add(lab);
-    return Object.assign(bd, { g: bg, m });
+    if (pd.wheel) { const r = new T.Mesh(new T.TorusGeometry(.065, .008, 8, 32), m); r.rotation.y = Math.PI / 2; bg.add(r); }
+    else { const t = .014; [[pd.w, t, 0, -pd.d / 2], [pd.w, t, 0, pd.d / 2], [t, pd.d, -pd.w / 2, 0], [t, pd.d, pd.w / 2, 0]].forEach(([w, d, x, z]) => { const e = new T.Mesh(new T.BoxGeometry(w, .006, d), m); e.position.set(x, 0, z); bg.add(e); }); }
+    return Object.assign(pd, { g: bg, m });
   });
-  // parts on a tray to the right
-  box(g, .5, .02, .62, 0x1E293B, BX + .02, T0, BZ - .85, { r: .5 });
-  const partDefs = {
-    sensor: (p) => { box(p, .14, .012, .05, 0x1D4ED8, 0, 0, 0, { r: .5 }); for (const s of [-1, 1]) { const c = cyl(p, .02, .02, .03, 0xCBD5E1, s * .035, .0, -.02, 16, { m: .8, r: .25 }); c.rotation.x = Math.PI / 2; c.position.y = .025; } },
-    brain: (p) => { box(p, .15, .012, .11, 0x15803D, 0, 0, 0, { r: .5 }); box(p, .05, .012, .05, 0x111827, 0, .012, 0, { r: .4 }); for (let i = 0; i < 6; i++) box(p, .008, .01, .02, 0xD4D4D8, -.06 + i * .024, .012, .045, { m: .9 }); },
-    power: (p) => { box(p, .17, .05, .09, 0x111827, 0, 0, 0, { r: .5 }); box(p, .17, .012, .09, 0xFFB218, 0, .05, 0, { r: .5 }); box(p, .02, .02, .03, 0x991B1B, .09, .015, 0); }
-  };
-  const homes = { sensor: V(BX + .08, T0 + .02, BZ - 1.07), brain: V(BX - .06, T0 + .02, BZ - .85), power: V(BX + .08, T0 + .02, BZ - .63) };
-  const parts = bayDefs.map(bd => {
-    const p = new T.Group(); partDefs[bd.key](p); p.rotation.y = Math.PI / 2; g.add(p);
-    p.traverse(o => { if (o.isMesh) o.userData.part = bd.key; });
-    // a slightly larger invisible box makes small parts easy to grab on a phone
-    const hit = new T.Mesh(new T.BoxGeometry(.24, .1, .2), new T.MeshBasicMaterial({ visible: false })); hit.userData.part = bd.key; p.add(hit);
-    return { key: bd.key, name: bd.name, g: p, home: homes[bd.key].clone(), at: homes[bd.key].clone(), placed: false, bay: bd };
+  // parts tray: two columns of three
+  box(g, .6, .02, .76, 0x1E293B, BX + .02, T0, BZ - .9, { r: .5 });
+  const lt = canvasTex(512, 64, (c, w, h) => txt(c, 'PARTS TRAY', w / 2, h / 2, F(800, 34), '#FFB218', 'center', 6));
+  const tl = new T.Mesh(new T.PlaneGeometry(.36, .045), new T.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false }));
+  tl.rotation.x = -Math.PI / 2; tl.rotation.z = Math.PI / 2; tl.position.set(BX + .36, T0 + .012, BZ - .9); g.add(tl);
+  const homeAt = i => V(BX + (i % 2 ? .14 : -.1), T0 + .02 + (PARTS[i].wheel ? .045 : 0), BZ - 1.15 + Math.floor(i / 2) * .25);
+  const parts = PARTS.map((pd, i) => {
+    const p = new T.Group(); const inner = new T.Group(); p.add(inner); pd.look(inner);
+    if (!pd.wheel) p.rotation.y = Math.PI / 2; g.add(p);
+    const hit = new T.Mesh(new T.BoxGeometry(.24, .14, .22), new T.MeshBasicMaterial({ visible: false })); hit.userData.part = pd.key; p.add(hit);
+    p.traverse(o => { if (o.isMesh) o.userData.part = pd.key; });
+    const home = homeAt(i);
+    p.position.copy(home);
+    return { key: pd.key, name: pd.name, g: p, home, at: home.clone(), placed: false, bay: pd };
   });
   const byKey = Object.fromEntries(parts.map(x => [x.key, x]));
+  const bayW = (bd, out = V()) => bd.g.getWorldPosition(out);
   const S = {
-    rover, parts, bays, count: 0, done: false, doneAt: 2, held: null, lastP: 0, auto: 0, hint: '',
-    reset() { parts.forEach(x => { x.placed = false; x.at.copy(x.home); }); S.done = false; S.count = 0; S.held = null; S.hint = ''; },
-    bayWorld(bd, out = V()) { return bd.g.getWorldPosition(out); },
+    rover, parts, bays, swHit, laptop, count: 0, total: parts.length, stage: 0, done: false, doneAt: 2, held: null, hint: '', snap: false, upload: 0,
+    reset() { parts.forEach(x => { x.placed = false; x.at.copy(x.home); }); Object.assign(S, { done: false, count: 0, held: null, hint: '', stage: 0, upload: 0 }); },
+    status() {
+      const n = S.count;
+      if (S.done) return { h: 'Rover online. You built that.', s: 'Six parts, power, code. That’s a real build, start to finish.', step: 3 };
+      if (S.stage === 2) return { h: 'Step 3 · Upload the code', s: S.upload > 0 ? 'Uploading rover.py…' : 'Click or tap the laptop to send the code to the rover.', step: 2 };
+      if (S.stage === 1) return { h: 'Step 2 · Power it on', s: 'Click or tap the glowing switch at the back of the rover.', step: 1 };
+      if (S.held) return { h: `Holding: ${S.held.name}`, s: S.hint || (S.snap ? 'That’s the spot. Let go!' : `Drag it to its glowing spot on the rover.`), step: 0 };
+      return { h: `Step 1 · Fit the parts (${n}/6)`, s: S.hint || 'Drag a part from the tray onto its glowing spot. Or tap a part, then tap the spot.', step: 0 };
+    },
     tryDrop(x) {
       const pos = x.g.position;
       let best = null, bd = Infinity;
-      for (const b of bays) { const w = S.bayWorld(b); const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = b; } }
-      if (best && bd < .13) {
-        if (best.key === x.key) { x.placed = true; S.hint = ''; }
-        else { S.hint = `That’s the ${best.name.toLowerCase()} bay. Try another spot.`; x.at.copy(x.home); }
-      } else {
-        // put it down wherever you dropped it on the bench
-        x.at.set(clamp(pos.x, BX - .4, BX + .4), T0 + .02, clamp(pos.z, BZ - 1.15, BZ + 1.15));
-      }
+      for (const b of bays) { if (byKey[b.key].placed) continue; const w = bayW(b); const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = b; } }
+      if (best && best.key === x.key && bd < .17) { x.placed = true; S.hint = ''; }
+      else if (best && bd < .09) { S.hint = `That spot is for the ${best.name.toLowerCase()}. Try the other glowing spot.`; x.at.copy(x.home); }
+      else x.at.set(clamp(pos.x, BX - .4, BX + .4), x.home.y, clamp(pos.z, BZ - 1.15, BZ + 1.15));
       S.count = parts.filter(q => q.placed).length;
+      if (S.count === parts.length && S.stage === 0) { S.stage = 1; S.hint = ''; }
     },
     update(p, dt, t) {
-      if (p < .64 && (S.count || S.done)) S.reset();
-      S.lastP = p;
-      // auto-finish if you scroll on
-      const auto = lin(p, .93, .975);
+      if (p < .64 && (S.count || S.stage)) S.reset();
       parts.forEach(x => {
-        let target;
-        if (x.placed || auto > 0) target = S.bayWorld(x.bay, V()).add(V(0, x.key === 'power' ? .005 : -.004, 0));
-        else target = x.at;
         if (S.held === x) return;
-        if (auto > 0 && !x.placed) { x.g.position.lerpVectors(x.at, target, easeIO(auto)); if (auto >= 1) { x.placed = true; } }
-        else x.g.position.lerp(target, Math.min(1, dt * 14));
-        x.g.rotation.y = angLerp(x.g.rotation.y, x.placed || auto > 0 ? 0 : Math.PI / 2, Math.min(1, dt * 10));
+        const target = x.placed ? bayW(x.bay, V()) : x.at;
+        x.g.position.lerp(target, Math.min(1, dt * 14));
+        if (!x.bay.wheel) x.g.rotation.y = angLerp(x.g.rotation.y, x.placed ? 0 : Math.PI / 2, Math.min(1, dt * 10));
       });
-      S.count = parts.filter(q => q.placed).length;
-      if (S.count === 3 && !S.done) { S.done = true; S.doneAt = Math.min(p, .975); }
-      // bays pulse while waiting; the matching one glows when you hold a part
-      bays.forEach(b => { const filled = byKey[b.key].placed; b.g.visible = !filled; b.m.opacity = .45 + .45 * (0.5 + .5 * Math.sin(t * 5)) * (S.held && S.held.key === b.key ? 1.6 : 1); });
-      // rover comes alive
+      const pulse = .5 + .5 * Math.sin(t * 5);
+      bays.forEach(b => { b.g.visible = !byKey[b.key].placed && S.stage === 0; b.m.opacity = S.held ? (S.held.key === b.key ? .6 + .4 * pulse : .15) : .35 + .5 * pulse; b.g.scale.setScalar(S.held && S.held.key === b.key ? 1.15 + .1 * pulse : 1); });
+      swRing.visible = S.stage === 1; swRing.material.opacity = .4 + .6 * pulse;
+      lever.rotation.x = S.stage >= 2 ? .5 : -.5;
+      laptop.glow = S.stage === 2 && !S.upload ? pulse : 0;
+      if (S.upload > 0 && !S.done) { S.upload += dt; if (S.upload > 1.6) { S.done = true; S.stage = 3; S.doneAt = p; } }
+      led.material = S.done ? glow(0x4ADE80, 3) : S.stage >= 2 ? glow(0xFFB218, 2) : glow(0x334155, 1);
       const on = S.done ? 1 : 0;
-      led.material = on ? glow(0x4ADE80, 3) : glow(0x334155, 1);
-      wheels.forEach(w => w.rotation.x += dt * 8 * on);
+      spin.forEach(w => w.rotation.x += dt * 8 * on);
+      parts.forEach(x => { if (x.bay.wheel && x.placed && on) x.g.rotation.x += dt * 8; });
       rover.position.z = BZ + .1 + (on ? Math.sin(t * 1.4) * .08 : 0);
     }
   };
-  // interaction: works with mouse, pen and touch (tap a part, then tap where it goes)
-  const plane = new T.Plane(V(0, 1, 0), -(T0 + .12)), hitP = V();
+  // pointer: drag (mouse, pen, touch) or tap-tap
+  const plane = new T.Plane(V(0, 1, 0), -(T0 + .14)), hitP = V();
   const pickables = []; parts.forEach(x => x.g.traverse(o => { if (o.isMesh) pickables.push(o); }));
   let downAt = null, dragMoved = false, clickHold = false;
+  const place = (x, ray) => {
+    if (!ray.ray.intersectPlane(plane, hitP)) return;
+    const w = bayW(x.bay), d = Math.hypot(w.x - hitP.x, w.z - hitP.z);
+    S.snap = d < .17;                          // magnet: close enough and it jumps into its spot
+    if (S.snap) x.g.position.set(w.x, w.y + .03, w.z);
+    else x.g.position.set(clamp(hitP.x, BX - .45, BX + .45), T0 + .14, clamp(hitP.z, BZ - 1.2, BZ + 1.2));
+  };
   S.interact = {
-    active: p => p > .695 && p < .935 && !S.done,
-    hover(ray) { return !S.held && ray.intersectObjects(pickables, false).length > 0; },
+    active: p => p > .695 && !S.done,
+    hover(ray) {
+      if (S.stage === 0) return !S.held && ray.intersectObjects(pickables.filter(o => !byKey[o.userData.part].placed), false).length > 0;
+      if (S.stage === 1) return ray.intersectObject(swHit, false).length > 0;
+      if (S.stage === 2) return ray.intersectObjects(laptop.hits, false).length > 0;
+      return false;
+    },
     down(ray, e) {
-      if (S.held) { S.interact.move(ray, e); downAt = [e.clientX, e.clientY]; return true; }     // second tap: place it there
+      if (S.stage === 1) { if (ray.intersectObject(swHit, false).length) { S.stage = 2; return true; } return false; }
+      if (S.stage === 2) { if (!S.upload && ray.intersectObjects(laptop.hits, false).length) { S.upload = .001; return true; } return false; }
+      if (S.stage !== 0) return false;
+      if (S.held) { place(S.held, ray); downAt = [e.clientX, e.clientY]; return true; }     // second tap: put it there
       const hit = ray.intersectObjects(pickables, false)[0];
       if (!hit) return false;
       const x = byKey[hit.object.userData.part];
       if (x.placed) return false;
-      S.held = x; x.placed = false; downAt = [e.clientX, e.clientY]; dragMoved = false; clickHold = false;
-      if (ray.ray.intersectPlane(plane, hitP)) x.g.position.set(hitP.x, T0 + .12, hitP.z);
+      S.held = x; downAt = [e.clientX, e.clientY]; dragMoved = false; clickHold = false; S.hint = '';
+      place(x, ray);
       return true;
     },
     move(ray, e) {
       if (!S.held) return;
       if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) dragMoved = true;
-      if (ray.ray.intersectPlane(plane, hitP)) S.held.g.position.set(clamp(hitP.x, BX - .45, BX + .45), T0 + .12, clamp(hitP.z, BZ - 1.2, BZ + 1.2));
+      place(S.held, ray);
     },
     up() {
       if (!S.held) return;
       if (!dragMoved && !clickHold) { clickHold = true; downAt = null; return; }   // it was a tap: keep holding until the next tap
-      const x = S.held; S.held = null; clickHold = false; downAt = null;
+      const x = S.held; S.held = null; clickHold = false; downAt = null; S.snap = false;
       S.tryDrop(x);
     }
   };
@@ -661,10 +711,10 @@ function buildOffers() {
   function highlight(p, t) {
     const hl = {};
     // while the guide talks you through the wall, a light runs across the GRIT and company cards
-    if (p < .19) { const i = Math.floor(lin(p, .0, .19) * 14); const kk = cardKeys[(i * 5) % cardKeys.length]; hl[kk] = 1; }
-    hl['0,1'] = Math.max(hl['0,1'] || 0, bump(p, .17, .27));
-    hl['1,2'] = Math.max(hl['1,2'] || 0, bump(p, .25, .33));
-    if (p > .8) { const i = Math.floor((p - .8) / .2 * 20); hl[cardKeys[(i * 3) % cardKeys.length]] = 1; }
+    if (p < .17) { const i = Math.floor(lin(p, .0, .17) * 14); const kk = cardKeys[(i * 5) % cardKeys.length]; hl[kk] = 1; }
+    hl['0,1'] = Math.max(hl['0,1'] || 0, bump(p, .17, .28));
+    hl['1,2'] = Math.max(hl['1,2'] || 0, bump(p, .28, .36));
+    if (p > .92) { const i = Math.floor((p - .92) / .08 * 12); hl[cardKeys[(i * 3) % cardKeys.length]] = 1; }
     let best = null, bk = 0;
     for (const kk of cardKeys) {
       const m = cardM[kk], want = hl[kk] || 0;
@@ -690,50 +740,61 @@ function buildOffers() {
   plant(g, 8.2, -8.2, 1.2); plant(g, -8.2, 2.4, 1.1);
   const L = ch.people;
   const hero = stand(g, L, 'Female_Adult_12', 2.4, -4.6, -.5, 'phone');
-  const f1 = stand(g, L, 'Male_Adult_10', 3.3, -3.9, -2.1, 'talk');
+  const f1 = stand(g, L, 'Male_Adult_10', 5.3, -1.3, -2.4, 'talk');            // runs over to congratulate her
   const f2 = stand(g, L, 'Female_Adult_08', 3.4, -5.4, -1.6, 'nod');
   const r1 = stand(g, L, 'Female_Adult_17', -5.3, -7.5, Math.PI + .5, 'look');
   const r2 = stand(g, L, 'Male_Adult_04', -6.3, -7.2, Math.PI + .2, 'photo');
   const sit = P('Male_Adult_12', { clip: 'sitThink', pos: [7.05, 0, -1.6], ry: -Math.PI / 2 }); g.add(sit.root); L.push(sit);
-  const hPath = makePath([{ p: 0, x: 2.4, z: -4.6 }, { p: .5, x: 2.4, z: -4.6 }, { p: .6, x: slot.x + .45, z: -8.25, clip: 'present', ry: Math.PI - .3 }, { p: .7, x: slot.x + .45, z: -8.25, clip: 'present', ry: Math.PI - .3 }, { p: .78, x: slot.x + .6, z: -7.4, clip: 'idle', ry: .5 }]);
+  const hPath = makePath([{ p: 0, x: 2.4, z: -4.6 }, { p: .65, x: 2.4, z: -4.6 }, { p: .71, x: slot.x + .45, z: -8.25, clip: 'present', ry: Math.PI - .3 }, { p: .79, x: slot.x + .45, z: -8.25, clip: 'present', ry: Math.PI - .3 }, { p: .84, x: slot.x + .6, z: -7.3, clip: 'talk', ry: -1.1 }]);
+  const fPath = makePath([{ p: 0, x: 5.3, z: -1.3, clip: 'talk', ry: -2.4 }, { p: .54, x: 5.3, z: -1.3 }, { p: .585, x: 3.15, z: -3.95, clip: 'clap', ry: -2.3 }, { p: 1, x: 3.15, z: -3.95, clip: 'clap', ry: -2.3 }]);
   const v = cardsAt['0,1'], vb = cardsAt['1,2'];
   ch.cam = walkRig([
     [0, [-5.4, 2.6], [-1.2, 1.7, -8.9]],
-    [.12, [-3.0, -4.6], [v.x, 1.75, -8.9]],
-    [.2, [v.x + .1, -6.6], [v.x, v.y - .05, -8.9]],
-    [.27, [vb.x + .2, -6.8], [vb.x, vb.y, -8.9]],
-    [.33, [-.6, -6.2], [2.4, 1.45, -4.4]],
-    [.48, [-.3, -6.1], [2.6, 1.45, -4.6]],
-    [.6, [.4, -5.6], [slot.x + .2, 1.55, -8.9]],
-    [.7, [.6, -5.8], [slot.x, 1.45, -8.9]],
-    [.8, [.7, -5.4], [slot.x + .5, 1.5, -7.4]],
-    [1, [-2.2, -.6], [.6, 1.6, -8.9]]
+    [.1, [-3.0, -4.6], [v.x, 1.75, -8.9]],
+    [.18, [v.x + .1, -6.6], [v.x, v.y - .05, -8.9]],
+    [.26, [v.x + .1, -6.6], [v.x, v.y - .05, -8.9]],
+    [.3, [vb.x + .2, -6.8], [vb.x, vb.y, -8.9]],
+    [.36, [vb.x + .2, -6.8], [vb.x, vb.y, -8.9]],
+    [.41, [-3.4, -5.6], [-6.3, 1.5, -7.4]],
+    [.47, [-1.2, -5.9], [2.4, 1.45, -4.6]],
+    [.6, [-.6, -6.0], [2.6, 1.45, -4.4]],
+    [.71, [.2, -6.3], [slot.x, 1.55, -8.9]],
+    [.79, [.4, -6.4], [slot.x, 1.45, -8.9]],
+    [.86, [.5, -6.2], [slot.x + .6, 1.5, -7.4]],
+    [1, [.3, -6.6], [-.6, 1.7, -8.9]]
   ]);
-  bubble(ch, r1, 'Welcome to our Offer Wall!', .02, .09);
-  you(ch, .085, .13, 'Whoa. All of these are NIATians?', 'talk');
-  bubble(ch, r1, 'Yep! Paid internships in 1st and 2nd year.', .125, .19);
-  bubble(ch, r1, 'That’s Vedant. US stipend, 2nd year!', .19, .26);
-  bubble(ch, hero, 'Wait… WAIT.', .3, .36, 'q');
-  bubble(ch, hero, 'I GOT THE INTERNSHIP OFFER!', .36, .5, 'win');
-  bubble(ch, f1, 'Pin it! Pin it!', .48, .58);
-  bubble(ch, hero, 'Your card’s next. See you here.', .78, .92);
-  you(ch, .26, .31, 'A US stipend… in 2nd year?!', 'talk');
-  you(ch, .66, .74, 'Okay. I want MY card on this wall.', 'nod');
+  bubble(ch, r1, 'Welcome to our Offer Wall!', .02, .06);
+  you(ch, .055, .09, 'Whoa. All of these are NIATians?', 'talk');
+  bubble(ch, r1, 'Yep! 200+ of us in paid internships, in 1st and 2nd year.', .085, .13);
+  bubble(ch, r1, '₹2.92 Cr in stipends so far.', .125, .17);
+  bubble(ch, r1, 'That’s Vedant. ₹1.2L US stipend at OpenTelemetry, in 2nd year!', .18, .25);
+  you(ch, .245, .28, 'In 2nd year?!', 'talk');
+  bubble(ch, r1, 'And Vaibhavi: ₹50,000 at Deccan AI. Also 2nd year.', .285, .34);
+  bubble(ch, r2, 'Not just internships. 100+ NIATian startups too.', .37, .41);
+  bubble(ch, r2, 'EditCo, built by 2nd-years, made ₹30L+.', .405, .445);
+  bubble(ch, hero, 'Wait… WAIT.', .455, .5, 'q');
+  bubble(ch, hero, 'I got a paid internship! In my 1st year!', .5, .58, 'win');
+  bubble(ch, f1, 'Congrats!! 1st year and already paid!', .58, .63);
+  bubble(ch, f2, 'Go pin it on the wall!', .625, .66, 'q');
+  you(ch, .655, .695, 'Congrats! That’s huge.', 'clap');
+  bubble(ch, hero, 'Your card’s next. See you here.', .8, .86);
+  you(ch, .86, .92, 'Okay. I want MY card on this wall.', 'nod');
   ch.bounds = [-8.7, 8.7, -8.6, 3.8];
-  ch.meLook = p => p < .19 ? r1.headPos(V()) : p < .3 ? V(v.x, v.y, -8.9) : p < .6 ? hero.headPos(V()) : p < .76 ? slot : hero.headPos(V());
-  ch.meClip = p => inR(p, .37, .6) ? 'clap' : null;
+  ch.meLook = p => p < .17 ? r1.headPos(V()) : p < .28 ? V(v.x, v.y, -8.9) : p < .36 ? V(vb.x, vb.y, -8.9) : p < .45 ? r2.headPos(V()) : p < .7 ? hero.headPos(V()) : p < .8 ? slot : hero.headPos(V());
+  ch.meClip = p => inR(p, .5, .6) ? 'clap' : null;
   ch.update = (p, dt, t) => {
     highlight(p, t);
-    if (p < .5) { hero.root.position.set(2.4, 0, -4.6); hero.root.rotation.y = -.5; hero.lastDist = null; hero.play(p < .36 ? 'phone' : 'cheer'); }
+    if (p < .65) { hero.root.position.set(2.4, 0, -4.6); hero.root.rotation.y = -.5; hero.lastDist = null; hero.play(p < .5 ? 'phone' : 'cheer'); }
     else drive(hero, hPath, p, dt);
-    hero.raiseSide = 'R'; hero.waving = true; hero.raiseTarget = inR(p, .38, .5) ? 1 : 0;
-    hero.lookAt(p > .76 ? ME : null);
-    f1.play(p > .37 ? (p > .5 ? 'clap' : 'cheer2') : 'talk');
-    f2.play(p > .38 ? 'clap' : 'nod');
-    f1.lookAt(p > .32 ? hero.headPos(V()) : null); f2.lookAt(p > .32 ? hero.headPos(V()) : null);
-    r1.lookAt(p < .26 ? ME : p > .34 ? hero.headPos(V()) : null); r1.play(p < .26 ? 'talk' : 'look');
-    r2.lookAt(p > .34 ? hero.headPos(V()) : null);
-    const k = easeOut(lin(p, .62, .68));
+    hero.raiseSide = 'R'; hero.waving = true; hero.raiseTarget = inR(p, .5, .58) ? 1 : 0;
+    hero.lookAt(p > .8 ? ME : inR(p, .58, .65) ? f1.headPos(V()) : null);
+    drive(f1, fPath, p, dt);
+    f1.lookAt(p > .5 ? hero.headPos(V()) : null);
+    if (p > .585) f1.play(p < .63 ? 'cheer2' : 'clap');
+    f2.play(p > .5 ? 'clap' : 'nod'); f2.lookAt(p > .46 ? hero.headPos(V()) : null);
+    r1.lookAt(p < .36 ? ME : p > .46 ? hero.headPos(V()) : null); r1.play(p < .36 ? 'talk' : 'look');
+    r2.lookAt(inR(p, .36, .45) ? ME : p > .46 ? hero.headPos(V()) : null); r2.play(inR(p, .36, .45) ? 'talk' : 'photo');
+    const k = easeOut(lin(p, .72, .78));
     newCard.visible = k > .01; newCard.scale.setScalar(.3 + .7 * k);
     newCard.position.z = slot.z + .02 + (1 - k) * .4;
   };
@@ -790,17 +851,21 @@ function buildHack() {
     [.8, [.9, -6.9], [.3, 1.8, -12]],
     [1, [.6, -8.3], [.3, 1.9, -13]]
   ]);
-  bubble(ch, host, 'Welcome to the 24-hour hackathon!', .02, .09);
-  you(ch, .085, .13, 'Everyone’s still coding?', 'talk');
-  bubble(ch, host, 'Since last night! Go say hi to Team 2.', .125, .19);
-  bubble(ch, teams[0][2], 'Push it, push it, we’re live!', .17, .23, 'q');
-  bubble(ch, demo, 'Hey! Want to see? It triages patients from a voice note.', .21, .32);
-  bubble(ch, teams[2][1], 'Ten minutes! TEN!', .36, .46, 'q');
-  bubble(ch, win[1], 'WE WON!!!', .76, .92, 'win');
-  you(ch, .31, .37, 'That’s actually useful!', 'nod');
-  you(ch, .8, .9, 'Team 5!! Let’s gooo!', 'cheer2');
+  bubble(ch, host, 'Welcome to the 24-hour hackathon!', .02, .06);
+  you(ch, .055, .09, 'Everyone’s still coding?', 'talk');
+  bubble(ch, host, 'Since last night! This is how we train for ICPC.', .085, .13);
+  bubble(ch, host, '12 NIATians in 4 teams made ICPC Regionals.', .125, .17);
+  bubble(ch, host, 'Go say hi to Team 2!', .165, .2);
+  bubble(ch, teams[0][2], 'Push it, push it, we’re live!', .19, .23, 'q');
+  bubble(ch, demo, 'Hey! Want to see? It triages patients from a voice note.', .22, .28);
+  you(ch, .275, .31, 'That’s actually useful!', 'nod');
+  bubble(ch, demo, 'NIATians have shipped 2,080+ projects. This one’s ours.', .305, .36);
+  bubble(ch, teams[2][1], 'Ten minutes! TEN!', .4, .46, 'q');
+  bubble(ch, win[1], 'WE WON!!!', .76, .83, 'win');
+  you(ch, .825, .87, 'Team 5!! Let’s gooo!', 'cheer2');
+  bubble(ch, win[0], 'NIATians won ₹3.5L at the OpenAI Academy × NxtWave Buildathon too!', .87, .95);
   ch.bounds = [-10.6, 10.6, -14.6, 5.6];
-  ch.meLook = p => p < .19 ? host.headPos(V()) : p < .38 ? demo.headPos(V()) : V(0, 2.6, -13);
+  ch.meLook = p => p < .2 ? host.headPos(V()) : p < .38 ? demo.headPos(V()) : V(0, 2.6, -13);
   ch.meClip = p => p > .68 && p < .8 ? 'clap' : null;
   let lastLabel = '';
   ch.update = (p, dt, t) => {
@@ -964,19 +1029,21 @@ function buildFest() {
   };
   ch.meLook = p => p < .24 ? null : p < .4 ? friend.headPos(V()) : inR(p, .5, .58) ? builder.headPos(V()) : p > .885 && p < .94 ? builder.headPos(V()) : null;
   ch.look = (tgt, rt, dt) => vr.look(tgt, rt, dt);
-  bubble(ch, friend, 'Hey! Come on, join us!', .27, .335, 'q');
-  you(ch, .33, .37, 'Me? I can’t dance!', 'talk');
-  bubble(ch, friend, 'Everyone can. Come!', .365, .41);
-  you(ch, .465, .53, 'Okay… this is FUN!', 'dance');
-  bubble(ch, builder, 'Hey! Try the VR battle game we built?', .52, .57, 'q');
-  you(ch, .565, .61, 'A battle game? I’m in!', 'nod');
-  const result = bubble(ch, builder, 'Not bad for day one!', .893, .935, 'win');
-  you(ch, .955, 1.01, 'Best. Day. Ever.', 'dance');
+  bubble(ch, friend, 'Hey! Come on, join us!', .27, .325, 'q');
+  you(ch, .32, .355, 'Me? I can’t dance!', 'talk');
+  bubble(ch, friend, 'Everyone can. Come!', .35, .4);
+  you(ch, .44, .48, 'Okay… this is FUN!', 'dance');
+  bubble(ch, friend, 'Clubs, sports, fests. Life here isn’t only code.', .475, .52);
+  bubble(ch, builder, 'Hey! Try the VR battle game we built?', .52, .565, 'q');
+  you(ch, .56, .6, 'A battle game? I’m in!', 'nod');
+  const result = bubble(ch, builder, 'Not bad for day one!', .893, .93, 'win');
+  bubble(ch, builder, 'Want the real story? Book a 15-min call with a NIATian.', .93, .965);
+  you(ch, .965, 1.01, 'Best. Day. Ever.', 'dance');
   ch.update = (p, dt, t) => {
     drive(friend, fPath, p, dt);
-    friend.lookAt(inR(p, .26, .42) || inR(p, .45, .55) || p > .96 ? ME : null);
+    friend.lookAt(inR(p, .26, .42) || inR(p, .45, .53) || p > .97 ? ME : null);
     drive(builder, bPath, p, dt);
-    builder.lookAt(inR(p, .5, .6) || p > .885 ? ME : null);
+    builder.lookAt(inR(p, .5, .6) || p > .885 ? ME : null); if (p > .93) builder.play('talk');
     ring.forEach((r) => { const a = r.a + t * .18; r.per.root.position.set(Math.cos(a) * 2.6, 0, -6.4 + Math.sin(a) * 2.6); r.per.root.rotation.y = -a + Math.PI; });
     warm1.intensity = 36 + Math.sin(t * 3) * 6;
     vr.update(p, dt, t);
@@ -1188,21 +1255,33 @@ function updateYou(ch, p, show) {
   if (txt2 !== youCur) { youCur = txt2; if (txt2) youTxt.textContent = txt2; youEl.classList.toggle('on', !!txt2); }
 }
 const taskEl = $('#task'), taskH = $('.t-h'), taskS = $('.t-s'), taskDots = $('.t-dots');
-taskDots.innerHTML = '<i></i><i></i><i></i>';
+taskDots.innerHTML = '<i></i>'.repeat(8);
 let taskState = '';
 function updateTask(ch, p, show) {
   const b = ch.task && ch.id === 'ch-class' ? ch.task : null;
   const on = show && b && p > .69 && p < .985;
-  let st = 'off';
-  if (on) st = b.done ? 'done' : (b.held ? 'held:' + b.held.key : 'idle') + ':' + b.count + ':' + b.hint;
+  let st = 'off', S = null;
+  if (on) { S = b.status(); st = S.h + '|' + S.s + '|' + b.count + b.stage + b.done; }
   if (st === taskState) return; taskState = st;
   taskEl.classList.toggle('on', on); taskEl.classList.toggle('done', !!(on && b.done));
   if (!on) return;
-  if (b.done) { taskH.textContent = 'Rover online. You built that.'; taskS.textContent = 'Every week here ends with something that works.'; }
-  else if (b.held) { taskH.textContent = `Holding: ${b.held.name}`; taskS.textContent = b.hint || `Drop it on the glowing ${b.held.bay.name.toLowerCase()} bay, or anywhere on the bench.`; }
-  else { taskH.textContent = 'Finish the rover'; taskS.textContent = b.hint || 'Pick up a part from the tray (click or tap it), then put it in its bay on the rover.'; }
-  [...taskDots.children].forEach((d, i) => d.classList.toggle('ok', b.done || i < b.count));
+  taskH.textContent = S.h; taskS.textContent = S.s;
+  [...taskDots.children].forEach((d, i) => d.classList.toggle('ok', b.done || (i < 6 ? i < b.count : b.stage > i - 5)));
 }
+
+/* the page waits for you at the bench: you can't scroll past until the rover runs (scrolling back is fine) */
+let navJump = 0, lastY = scrollY;
+addEventListener('click', e => { if (e.target.closest('a[href^="#"], #rail button')) navJump = performance.now(); }, true);
+addEventListener('scroll', () => {
+  const ci = CH.findIndex(c => c.id === 'ch-class'), b = ci >= 0 && CH[ci].task;
+  const y = scrollY, prev = lastY; lastY = y;
+  if (!b || b.done || NOLOCK || performance.now() - navJump < 2000 || !geo[ci]) return;
+  const G = geo[ci], lockY = G.top + .92 * (G.h - innerHeight), startY = G.top + .66 * (G.h - innerHeight);
+  if (y > lockY && prev >= startY - 4 && y < G.top + G.h + innerHeight * 3) {
+    scrollTo(0, lockY); lastY = lockY;
+    taskEl.classList.remove('nudge'); void taskEl.offsetWidth; taskEl.classList.add('nudge');
+  }
+}, { passive: true });
 
 /* pointer: pick, drag and drop in the 3D scene, when a scene asks for it */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
@@ -1258,8 +1337,12 @@ function placeMe(ch, p, c, pull, dt) {
     const pos = V(c.pos.x, 0, c.pos.z);
     if (ch.mePrev) { const d = Math.hypot(pos.x - ch.mePrev.x, pos.z - ch.mePrev.z); if (d < 1) ch.meWalked += d; }
     ch.mePrev = pos;
+    let face = Math.atan2(_fw.x, _fw.z);
+    if (ch.meLast) { const mx = pos.x - ch.meLast.x, mz = pos.z - ch.meLast.z, sp = Math.hypot(mx, mz);
+      if (sp > .004 && sp < 1 && (mx * _fw.x + mz * _fw.z) / sp < -.3) face = Math.atan2(mx, mz); }      // never moonwalk: face the way you walk
+    ch.meLast = pos.clone();
     me.walkTo(pos, null, ch.meWalked);
-    if (_fw.lengthSq() > 0) me.root.rotation.y = angLerp(me.root.rotation.y, Math.atan2(_fw.x, _fw.z), Math.min(1, dt * 6));
+    me.root.rotation.y = angLerp(me.root.rotation.y, face, Math.min(1, dt * 6));
   } else ch.mePrev = null;
   const y = ch.you.find(o => p >= o.a && p < o.b);
   const clip = (ch.meClip && ch.meClip(p)) || (y && y.clip) || (ov && ov.clip) || 'idle';
@@ -1327,6 +1410,13 @@ function frame(now) {
   if (!covered) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+
+/* FAQ tabs */
+$$('.tabs button').forEach(bt => bt.addEventListener('click', () => {
+  $$('.tabs button').forEach(x => x.classList.toggle('on', x === bt));
+  $$('.faqs details').forEach(d => { d.hidden = d.dataset.t !== bt.dataset.t; });
+}));
+$$('.faqs details').forEach(d => { d.hidden = d.dataset.t !== 'g'; });
 
 /* ------------------------------------------------------------ boot */
 async function boot() {
