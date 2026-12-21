@@ -249,6 +249,9 @@ const SFX = (() => {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ctx = new AC(); out = ctx.createGain(); out.gain.value = .4; out.connect(ctx.destination);
+      const L = Math.floor(ctx.sampleRate * 1.1), ir = ctx.createBuffer(2, L, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+      const verb = ctx.createConvolver(); verb.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .22; out.connect(verb); verb.connect(wet); wet.connect(ctx.destination);
       const n = ctx.sampleRate; noise = ctx.createBuffer(1, n, n); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ctx.state !== 'running') { startedAt = performance.now(); ctx.resume().then(label, label); }
@@ -262,24 +265,40 @@ const SFX = (() => {
     if (want) start(); else if (ctx) ctx.suspend().then(label, label);
     label();
   });
-  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+  function env(g, t, a, peak, dec) {
+    a = Math.max(a, .0008); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
   function tone(f, t, dur, type, vol, f2) {
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     env(g, t, .008, vol, dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05);
   }
-  function burst(t, dur, vol, type, freq, q, f2) {
+  function burst(t, dur, vol, type, freq, q, f2, att) {
     const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur); f.Q.value = q || 1;
-    const g = ctx.createGain(); env(g, t, .004, vol, dur); src.connect(f).connect(g).connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+    const g = ctx.createGain(); env(g, t, att || .004, vol, dur); src.connect(f).connect(g).connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
   }
-  function clap(t, vol) { for (let i = 0; i < 3; i++) burst(t + i * .011, i === 2 ? .1 : .03, vol * (i === 2 ? 1 : .6), 'bandpass', 1100 + Math.random() * 500, 1.2); }
+  function clap(t, vol, fc) {
+    fc = (fc || 1200) * (.94 + Math.random() * .12);
+    for (let i = 0; i < 3; i++) burst(t + i * .0065 + Math.random() * .002, .006, vol * (.55 + i * .15), 'bandpass', fc * (1 + i * .08), 1.4, 0, .0008);
+    burst(t + .019, .05 + Math.random() * .03, vol, 'bandpass', fc * 1.05, .9, fc * .8, .001);
+    burst(t, .012, vol * .35, 'highpass', 3500, .7, 0, .0008);
+  }
+  /* a crowd: each person claps at their own pace and pitch; it swells, then thins out */
+  function crowd(t, people, dur, vol) {
+    for (let k = 0; k < people; k++) {
+      const fc = 900 + Math.random() * 1300, rate = 3.6 + Math.random() * 2, start = t + Math.random() * .35, stop = t + dur * (.7 + Math.random() * .3);
+      for (let tt = start; tt < stop; tt += (1 / rate) * (.9 + Math.random() * .2)) {
+        const fade = Math.min(1, (tt - t) / .4) * Math.min(1, (stop - tt) / .6);
+        clap(tt, vol * fade * (.6 + Math.random() * .4), fc);
+      }
+    }
+  }
   // gentle on purpose: soft sine/triangle tones, low volume, no harsh buzzers
   const fx = {
     chime: t => { tone(784, t, .9, 'sine', .045); tone(1175, t + .09, 1.1, 'sine', .03); },
     door: t => burst(t, 1.2, .05, 'lowpass', 220, .6, 900),
-    claps: t => { for (let i = 0; i < 4; i++) clap(t + i * .38, .12); },
-    applause: t => { for (let i = 0; i < 40; i++) { const d = Math.random() * 2; clap(t + d, .04 + Math.random() * .05 * (1 - d / 2.4)); } },
+    claps: t => crowd(t, 3, 1.6, .09),
+    applause: t => crowd(t, 10, 2.6, .05),
     snap: t => tone(660, t, .12, 'sine', .05, 440),
     buzz: t => tone(247, t, .25, 'sine', .035, 220),
     click: t => tone(1046, t, .08, 'sine', .035),
@@ -1673,6 +1692,13 @@ function showState(st) {
 }
 $$('.utabs button').forEach(bt => bt.addEventListener('click', () => { $$('.utabs button').forEach(x => x.classList.toggle('on', x === bt)); showState(bt.dataset.s); }));
 showState('all');
+/* reels: play muted while on screen, pause when not; a thin bar shows progress */
+$$('.reel').forEach(fig => {
+  const v = fig.querySelector('video'), bar = fig.querySelector('.r-bar i');
+  v.muted = true;
+  v.addEventListener('timeupdate', () => { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100).toFixed(1) + '%'; });
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !RM) v.play().catch(() => {}); else v.pause(); }), { threshold: .35 }).observe(fig);
+});
 const uchat = $('.uchat');
 if (uchat) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { uchat.classList.add('on'); ob.disconnect(); } }), { threshold: .4 }).observe(uchat);
 

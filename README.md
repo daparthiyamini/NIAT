@@ -18,11 +18,13 @@ Whoever talks to you turns to face you, you turn to face them, and the camera ke
 
 The universities section opens with a short chat ("So where can I study with NIAT?") and lists the partner universities from niatindia.com/collabs with a state filter. Two partner institutions whose official names contain a word this page avoids are left out of the list.
 
+The "Hear it from them" section plays six short vertical clips, reel-style, muted and looping while on screen. They are sample clips recorded from this site's own 3D scenes (assets/reels), labelled "Sample clip · real video coming soon"; swap in the real student and parent videos with the same file names.
+
 Scrolling back rewinds everything.
 
 ## Sound
 
-Gentle sound effects only, no voices: a soft door whoosh, light claps and applause, a soft chime when a fact card appears, soft tones for the rover build, a bell when the hackathon clock runs out, and quiet VR shots. They are all generated in the browser with Web Audio, so there are no audio files. Browsers allow sound only after a tap or key press, so the button at the bottom right says "Tap for sound" until then; it also turns sound off.
+Gentle sound effects only, no voices: a soft door whoosh, claps and applause built from individual hand claps with a little room echo, a soft chime when a fact card appears, soft tones for the rover build, a bell when the hackathon clock runs out, and quiet VR shots. They are all generated in the browser with Web Audio, so there are no audio files. Browsers allow sound only after a tap or key press, so the button at the bottom right says "Tap for sound" until then; it also turns sound off.
 
 
 ## Open it
