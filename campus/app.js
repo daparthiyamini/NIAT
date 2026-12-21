@@ -70,16 +70,27 @@
   window.NIAT_CAMPUS_PROJECT = (id) => { const s = stops.find(x => x.id === id); const v = s.group.position.clone().setY(3).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
 
+  gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   const scene = new T.Scene();
-  const SKY = 0xcfe3e8;
-  scene.background = new T.Color(SKY);
-  scene.fog = new T.Fog(SKY, 110, 240);
+  // dusk: deep blue overhead, a crimson-violet glow at the horizon
+  const skyCv = document.createElement('canvas'); skyCv.width = 4; skyCv.height = 512;
+  const sk = skyCv.getContext('2d'), sg = sk.createLinearGradient(0, 0, 0, 512);
+  sg.addColorStop(0, '#05080f'); sg.addColorStop(0.5, '#0d1326'); sg.addColorStop(0.82, '#1a1c34'); sg.addColorStop(1, '#161b2e');
+  sk.fillStyle = sg; sk.fillRect(0, 0, 4, 512);
+  const skyT = new T.CanvasTexture(skyCv); skyT.colorSpace = T.SRGBColorSpace;
+  scene.background = skyT;
+  const FOG = 0x161b2e;
+  scene.fog = new T.Fog(FOG, 80, 250);
+  const pmrem = new T.PMREMGenerator(gl);
+  scene.environment = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.35;
   const camera = new T.PerspectiveCamera(50, 1, 0.5, 400);
-  scene.add(new T.HemisphereLight(0xf4f8ff, 0x6f8f4e, 1.55));
-  const sun = new T.DirectionalLight(0xfff1dc, 1.6);
+  scene.add(new T.HemisphereLight(0x7d93d6, 0x1a1420, 0.9));
+  const sun = new T.DirectionalLight(0xffc28a, 2.1);
   sun.castShadow = true; sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
   const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 140;
   sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04;
+  const rim = new T.DirectionalLight(0x6d8cff, 0.7); rim.position.set(-40, 30, -60); scene.add(rim);
   scene.add(sun, sun.target);
 
   /* ---------- loading ---------- */
@@ -87,7 +98,7 @@
   bar.style.width = '20%';
   let W, stops, player;
   const people = [];
-  const fontReady = document.fonts ? Promise.race([document.fonts.load('800 40px Overpass'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  const fontReady = document.fonts ? Promise.race([document.fonts.load('600 40px Geist'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   fontReady.then(() => {
     bar.style.width = '55%';
     requestAnimationFrame(() => setTimeout(build, 30));
@@ -98,9 +109,13 @@
     stops = W.stops;
     bar.style.width = '80%';
 
-    player = makePerson({ top: 0x991b1b, pants: 0x27324a, pack: 0xf4a322, skin: 0xb88259 });
+    player = makePerson({ top: 0xc0262d, pants: 0x1d2333, pack: 0x1d2333, skin: 0xb88259, shoes: 0xffffff });
     player.position.set(0, 0, 74); player.rotation.y = Math.PI;
     scene.add(player);
+    // a soft light that travels with the student, so they read clearly at dusk
+    const halo = new T.Mesh(new T.CircleGeometry(1.6, 40), new T.MeshBasicMaterial({ map: (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,200,140,.55)'); g.addColorStop(1, 'rgba(255,200,140,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return new T.CanvasTexture(cv); })(), transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = 0.04; player.add(halo);
+    const pl = new T.PointLight(0xffc89a, 6, 9, 1.6); pl.position.set(0, 2.6, 1); player.add(pl);
 
     // crowd placed by the buildings
     let k = 0;
@@ -246,6 +261,7 @@
     let len = 0, q = from.clone(); for (const p of path) { len += q.distanceTo(p); q = p; }
     speed = Math.min(18, Math.max(6, len / 6));
     destId = id; action = null; markNav();
+    W.route.set([from.clone()].concat(path));
     $('#travel-txt').textContent = `Walking to ${stopData(id).name}`;
     $('#travel').classList.toggle('on', len > 12);
     $('#hint').classList.remove('on');
@@ -261,7 +277,7 @@
   $('#skip').addEventListener('click', skip);
 
   function arrive(s) {
-    path = []; destId = null; $('#travel').classList.remove('on');
+    path = []; destId = null; W.route.clear(); $('#travel').classList.remove('on');
     currentId = s.id; seen.add(s.id);
     faceTo = Math.atan2(s.normal.x, s.normal.z);
     action = s.id === 'fest' ? 'dance' : s.id === 'arena' ? 'cheer' : 'wave'; actionT = s.id === 'fest' ? 1.6 : 0.9;
@@ -371,7 +387,7 @@
     const g = groundAt(e);
     if (g) { cancelTrip(); path = [g]; speed = 6; tapMark(g); }
   });
-  function cancelTrip() { if (destId) { destId = null; $('#travel').classList.remove('on'); markNav(); } path = []; }
+  function cancelTrip() { W.route.clear(); if (destId) { destId = null; $('#travel').classList.remove('on'); markNav(); } path = []; }
   addEventListener('keydown', (e) => {
     if (mode !== 'play' || e.target.closest && e.target.closest('input, textarea')) return;
     const k = e.key.toLowerCase();
@@ -386,7 +402,7 @@
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
   // little ring where you tapped
-  const tapRing = new T.Mesh(new T.RingGeometry(0.4, 0.62, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  const tapRing = new T.Mesh(new T.RingGeometry(0.4, 0.62, 24), new T.MeshBasicMaterial({ color: 0xf5b54a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
   tapRing.rotation.x = -Math.PI / 2; scene.add(tapRing);
   let tapT = 1;
   function tapMark(p) { tapRing.position.copy(p).setY(0.08); tapT = 0; }
@@ -400,6 +416,7 @@
   function resize() {
     const w = innerWidth, h = innerHeight;
     gl.setSize(w, h, false); camera.aspect = w / h; camera.fov = portrait() ? 58 : 46; camera.updateProjectionMatrix();
+    if (W) { const k = h * gl.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)); W.glowMat.uniforms.scale.value = k; W.moteMat.uniforms.scale.value = k; }
   }
   addEventListener('resize', resize);
 
@@ -456,7 +473,7 @@
       else camera.setViewOffset(w, h, 0, h * 0.25 * sheetShift, w, h);
     } else camera.clearViewOffset();
 
-    sun.position.set(pp.x + 30, 60, pp.z + 22); sun.target.position.set(pp.x, 0, pp.z);
+    sun.position.set(pp.x + 42, 34, pp.z + 18); sun.target.position.set(pp.x, 0, pp.z);
     stops.forEach(s => { s.mat.material.opacity = 0.55 + Math.sin(time * 3 + s.i) * 0.35; s.mat.scale.setScalar(s.id === destId ? 1.25 : 1); });
     if (tapT < 1) { tapT += dt * 1.6; tapRing.material.opacity = (1 - tapT) * 0.9; tapRing.scale.setScalar(1 + tapT); }
     if (screenVideo) { const near = stops.screen.pos.distanceTo(pp) < 30; if (near && screenVideo.paused) screenVideo.play().catch(() => {}); else if (!near && !screenVideo.paused) screenVideo.pause(); }

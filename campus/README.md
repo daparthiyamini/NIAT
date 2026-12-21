@@ -8,7 +8,9 @@ A new landing page, separate from the first-person walk-through in the repo root
 - **The stop strip at the top** lists all 15 places. Tap one to walk straight there. Long walks become a run, and **Skip** jumps you there.
 - A link to a stop (for example `index.html#projects`) walks you there right after Start.
 
-Phones come first: touch controls, a bottom sheet, a scrollable stop strip, capped pixel ratio and shadow size, and characters built from simple shapes instead of heavy models. A frame costs about 250–430 draw calls and 20k triangles.
+The look is a campus at dusk: dark graphite ground with a survey grid, glass buildings with lit windows, light strips along the paths, floating glass signs, and a light trail that runs ahead of the student along the route to the chosen stop. The interface is dark glass in Geist, with NIAT crimson and a warm amber accent.
+
+Phones come first: touch controls, a bottom sheet, a scrollable stop strip, capped pixel ratio and shadow size, and characters built from simple shapes instead of heavy models. All the light glows share one draw call. A frame costs about 260–390 draw calls and 20k triangles.
 
 ## The stops (content doc order)
 
@@ -41,5 +43,5 @@ Double-click `campus/index.html`. No server or build step needed. Served over ht
 - `world.js`: the campus layout, the buildings and the paths
 - `person.js`: the student and everyone else on campus
 - `app.js`: start, walking, routing, camera, detail sheet
-- `fonts.css`: Overpass (SIL Open Font License, `OVERPASS-LICENSE`), embedded
+- `fonts.css`: Geist (SIL Open Font License, `GEIST-LICENSE`), embedded
 - Shared from the repo: `../vendor/three-bundle.js` (three.js), `../assets/photos.js`, `../assets/reels/`

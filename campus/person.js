@@ -5,7 +5,7 @@
   const T = window.THREE;
   const mats = new Map();
   const M = (c) => {
-    if (!mats.has(c)) mats.set(c, new T.MeshLambertMaterial({ color: c, flatShading: true }));
+    if (!mats.has(c)) mats.set(c, new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.7, metalness: 0.05 }));
     return mats.get(c);
   };
   const G = {
@@ -25,7 +25,7 @@
   };
   G.limb.translate(0, -0.25, 0);
   G.arm.translate(0, -0.23, 0);
-  const shadowMat = new T.MeshBasicMaterial({ color: 0x1c2433, transparent: true, opacity: 0.18, depthWrite: false });
+  const shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false });
 
   function part(geo, color, x, y, z, parent) {
     const m = new T.Mesh(geo, M(color));
