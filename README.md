@@ -1,6 +1,6 @@
 # NIAT: first-person walk-through (prototype)
 
-You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. Every scene is told as a conversation: NIATians talk to you and to each other in speech bubbles, and what you say shows in a maroon YOU bubble. Lines are short, and the fact behind each line (a number, a photo of a NIATian) shows in a card at the top left while it is said. Every fact comes from the content doc. Scenes are long, so each line stays up long enough to read. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
+You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. Every scene is told as a conversation: NIATians talk to you and to each other in speech bubbles, and what you say shows in a maroon YOU bubble. Lines are short, and the fact behind each line (a number, a photo of a NIATian) shows in a card just above the speaker's bubble while it is said. Every fact comes from the content doc. Scenes are long, so each line stays up long enough to read. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
 
 1. **Arrival**: you walk up to the building and in through the doors. Someone waves, and a host inside points you to Studio 3.
    *Slide: who you can become.*
@@ -14,6 +14,11 @@ You scroll through one day at NIAT as a visitor (the student in the blue hoodie)
    *Slides: talk to a NIATian, student and parent voices (placeholders until the videos exist), why families trust NIAT, partner universities, FAQ, then apply.*
 
 Scrolling back rewinds everything.
+
+## Sound
+
+Sound effects only, no voices: doors sliding open, claps and applause, a soft chime when a fact card appears, clicks when rover parts snap in, the hackathon buzzer, VR shots. They are all generated in the browser with Web Audio, so there are no audio files. Browsers allow sound only after a tap or key press, so the button at the bottom right says "Tap for sound" until then; it also turns sound off.
+
 
 ## Open it
 

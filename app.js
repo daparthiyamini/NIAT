@@ -232,6 +232,85 @@ function chapter(def) {
 }
 function bubble(ch, person, text, a, b, cls = '', dy = .42) { const o = { person, text, a, b, cls, dy }; ch.bubbles.push(o); return o; }
 /* something you say: a bubble over your head (or a subtitle when the camera is your eyes). clip: what your body does meanwhile */
+/* ---------- sound effects. All made with Web Audio (no files, no voices). Browsers only allow sound
+   after a tap or key press, so the first interaction starts it; the button turns it off. */
+const SFX = (() => {
+  let ctx = null, out = null, noise = null, startedAt = 0; const last = {};
+  let want = true; try { want = localStorage.getItem('niat-sound') !== 'off'; } catch (e) {}
+  const btn = document.getElementById('snd');
+  const running = () => !!(ctx && ctx.state === 'running');
+  function label() {
+    if (!btn) return; const on = want && running();
+    btn.textContent = !want ? '🔇 Sound off' : on ? '🔊 Sound on' : '🔊 Tap for sound';
+    btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('wait', want && !on);
+  }
+  function start() {
+    if (!want) return;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC(); out = ctx.createGain(); out.gain.value = .55; out.connect(ctx.destination);
+      const n = ctx.sampleRate; noise = ctx.createBuffer(1, n, n); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state !== 'running') { startedAt = performance.now(); ctx.resume().then(label, label); }
+    label();
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, start, { passive: true }));
+  if (btn) btn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    if (want && performance.now() - startedAt < 700) { label(); return; }   // this tap just switched it on
+    want = !want; try { localStorage.setItem('niat-sound', want ? 'on' : 'off'); } catch (e) {}
+    if (want) start(); else if (ctx) ctx.suspend().then(label, label);
+    label();
+  });
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+  function tone(f, t, dur, type, vol, f2) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, .008, vol, dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05);
+  }
+  function burst(t, dur, vol, type, freq, q, f2) {
+    const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur); f.Q.value = q || 1;
+    const g = ctx.createGain(); env(g, t, .004, vol, dur); src.connect(f).connect(g).connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+  }
+  function clap(t, vol) { for (let i = 0; i < 3; i++) burst(t + i * .011, i === 2 ? .1 : .03, vol * (i === 2 ? 1 : .6), 'bandpass', 1100 + Math.random() * 500, 1.2); }
+  const fx = {
+    pop: t => tone(520, t, .07, 'sine', .04, 760),
+    chime: t => { tone(988, t, .5, 'sine', .08); tone(1480, t + .07, .6, 'sine', .05); },
+    door: t => { burst(t, 1.1, .12, 'lowpass', 260, .7, 1400); tone(70, t + .95, .25, 'sine', .22, 50); burst(t + .95, .08, .1, 'lowpass', 600, 1); },
+    claps: t => { for (let i = 0; i < 6; i++) clap(t + i * .32, .3); },
+    applause: t => { for (let i = 0; i < 90; i++) { const d = Math.random() * 2.6; clap(t + d, .1 + Math.random() * .12 * (1 - d / 3)); } },
+    snap: t => { burst(t, .03, .35, 'highpass', 2500, 1); tone(180, t, .08, 'square', .05, 90); },
+    buzz: t => tone(140, t, .22, 'sawtooth', .05, 120),
+    click: t => { burst(t, .02, .4, 'bandpass', 3000, 2); tone(90, t + .02, .35, 'sawtooth', .035, 60); },
+    beep: t => tone(880, t, .08, 'square', .035),
+    success: t => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .09, .35, 'triangle', .09)),
+    buzzer: t => { tone(220, t, .8, 'square', .06); tone(223, t, .8, 'square', .04); },
+    zap: t => { tone(1400, t, .12, 'square', .035, 180); burst(t, .05, .1, 'highpass', 1800, 1); },
+    boom: t => { burst(t, .4, .28, 'lowpass', 900, .8, 120); tone(110, t, .3, 'sine', .18, 45); },
+    pin: t => { burst(t, .025, .3, 'bandpass', 2200, 3); tone(1200, t, .05, 'sine', .04); },
+    whoosh: t => burst(t, .7, .12, 'bandpass', 400, 1.5, 2400)
+  };
+  function play(name) {
+    if (!want || !running() || !fx[name]) return;
+    const now = performance.now(); if (now - (last[name] || 0) < 90) return; last[name] = now;
+    try { fx[name](ctx.currentTime + .01); } catch (e) {}
+  }
+  label();
+  return { play };
+})();
+/* a sound at a point in a scene, played when you scroll forward past it */
+function cue(ch, p, name) { (ch.cues || (ch.cues = [])).push({ p, name }); }
+let sfxCh = null, sfxP = 0;
+function sfxTick(ch, p, show) {
+  if (!show || ch !== sfxCh) { sfxCh = show ? ch : null; sfxP = p; return; }
+  const a = sfxP, b = p; sfxP = p;
+  if (b <= a || b - a > .04) return;                 // only when moving forward, not on jumps
+  const hit = x => x > a && x <= b;
+  (ch.cues || []).forEach(c => { if (hit(c.p)) SFX.play(c.name); });
+  (ch.vis || []).forEach(o => { if (hit(o.a)) SFX.play('chime'); });
+  ch.bubbles.forEach(o => { if (hit(o.a) && o.cls !== 'mine') SFX.play('pop'); });
+}
 /* a fact card shown beside the conversation: { big, t, img } */
 function vis(ch, a, b, o) { (ch.vis || (ch.vis = [])).push(Object.assign({ a, b }, o)); }
 function you(ch, a, b, text, clip) { const o = { a, b, text, clip }; ch.you.push(o); o.bub = bubble(ch, ch.me, text, a, b, 'mine', .46); return o; }
@@ -290,7 +369,7 @@ function buildArrival() {
   const b = stand(g, L, 'Male_Adult_09', -3.5, 4.7, -2.3, 'nod');
   const c = stand(g, L, 'Female_Adult_03', 3.6, 1.4, -.9, 'phone');
   const d = stand(g, L, 'Male_Adult_06', 4.4, 3.0, -2.2, 'talk');
-  const host = stand(g, L, 'Female_Adult_17', -1.6, -10.4, .5, 'idle');      // inside, by the door
+  const host = stand(g, L, 'Female_Adult_17', -.6, -12.4, .1, 'idle');       // inside, waiting for you
   stand(g, L, 'Male_Adult_08', 2.6, -13.5, -.4, 'talk');
   stand(g, L, 'Male_Adult_12', 3.3, -12.8, -2.6, 'nod');
   const sign = V(-.4, 7.0, -8);
@@ -299,8 +378,8 @@ function buildArrival() {
     [.3, [.5, 6.5], [0, 3.0, -8]],
     [.5, [.3, -2.6], [-.2, 4.6, -8]],
     [.62, [.2, -4.6], [-.1, 2.2, -12]],
-    [.82, [.1, -8.4], [-1.3, 1.55, -10.6]],
-    [1, [.2, -10.4], [.4, 1.5, -21]]
+    [.8, [.1, -8.6], [-.6, 1.55, -12.4]],
+    [1, [.2, -9.7], [-.5, 1.5, -13.4]]
   ]);
   bubble(ch, c, 'Hi! First time here?', .24, .31, 'q');
   you(ch, .31, .37, 'Yes! Just visiting.', 'wave');
@@ -312,6 +391,7 @@ function buildArrival() {
   you(ch, .87, .91, 'What will I learn?', 'talk');
   bubble(ch, host, 'AI/ML, Robotics and Data Science.', .91, 1.01);
   vis(ch, .91, 1.01, { big: 'AI/ML · Robotics · Data Science', t: 'built hands-on, from day one' });
+  cue(ch, .55, 'door');
   ch.bounds = [-30, 30, -21, 40];
   ch.dist = p => mix(5.2, 2.3, easeIO(lin(p, .06, .3)));
   ch.shoulder = p => lin(p, .06, .3);
@@ -422,6 +502,7 @@ function buildClass() {
   you(ch, .945, .985, 'I built that!', 'cheer2');
   bubble(ch, crew, 'Next: a paid industry project.', .965, 1.01);
   vis(ch, .955, 1.01, { big: 'Min. ₹30,000', t: 'paid real-world industry project' });
+  cue(ch, .946, 'claps');
   ch.bounds = [-7.7, 8.2, -9.6, 4.2];
   ch.pull = p => 1 - lin(p, .62, .69) + lin(p, .94, .985);
   ch.meLook = p => p < .25 ? intro.headPos(V()) : p < .33 ? mentor.headPos(V()) : p < .38 ? s3.headPos(V()) : p < .6 ? solver.headPos(V()) : p < .7 ? crew.headPos(V()) : null;
@@ -559,8 +640,8 @@ function buildRover(g, BX, BY, BZ, laptop) {
       const pos = x.g.position;
       let best = null, bd = Infinity;
       for (const b of bays) { if (byKey[b.key].placed) continue; const w = bayW(b); const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = b; } }
-      if (best && best.key === x.key && bd < .17) { x.placed = true; S.hint = ''; }
-      else if (best && bd < .09) { S.hint = `That spot is for the ${best.name.toLowerCase()}. Try the other glowing spot.`; x.at.copy(x.home); }
+      if (best && best.key === x.key && bd < .17) { x.placed = true; S.hint = ''; SFX.play('snap'); }
+      else if (best && bd < .09) { S.hint = `That spot is for the ${best.name.toLowerCase()}. Try the other glowing spot.`; x.at.copy(x.home); SFX.play('buzz'); }
       else x.at.set(clamp(pos.x, BX - .4, BX + .4), x.home.y, clamp(pos.z, BZ - 1.15, BZ + 1.15));
       S.count = parts.filter(q => q.placed).length;
       if (S.count === parts.length && S.stage === 0) { S.stage = 1; S.hint = ''; }
@@ -578,7 +659,7 @@ function buildRover(g, BX, BY, BZ, laptop) {
       swRing.visible = S.stage === 1; swRing.material.opacity = .4 + .6 * pulse;
       lever.rotation.x = S.stage >= 2 ? .5 : -.5;
       laptop.glow = S.stage === 2 && !S.upload ? pulse : 0;
-      if (S.upload > 0 && !S.done) { S.upload += dt; if (S.upload > 1.6) { S.done = true; S.stage = 3; S.doneAt = p; } }
+      if (S.upload > 0 && !S.done) { S.upload += dt; if (S.upload > 1.6) { S.done = true; S.stage = 3; S.doneAt = p; SFX.play('success'); } }
       led.material = S.done ? glow(0x4ADE80, 3) : S.stage >= 2 ? glow(0xFFB218, 2) : glow(0x334155, 1);
       const on = S.done ? 1 : 0;
       spin.forEach(w => w.rotation.x += dt * 8 * on);
@@ -606,8 +687,8 @@ function buildRover(g, BX, BY, BZ, laptop) {
       return false;
     },
     down(ray, e) {
-      if (S.stage === 1) { if (ray.intersectObject(swHit, false).length) { S.stage = 2; return true; } return false; }
-      if (S.stage === 2) { if (!S.upload && ray.intersectObjects(laptop.hits, false).length) { S.upload = .001; return true; } return false; }
+      if (S.stage === 1) { if (ray.intersectObject(swHit, false).length) { S.stage = 2; SFX.play('click'); return true; } return false; }
+      if (S.stage === 2) { if (!S.upload && ray.intersectObjects(laptop.hits, false).length) { S.upload = .001; SFX.play('beep'); return true; } return false; }
       if (S.stage !== 0) return false;
       if (S.held) { place(S.held, ray); downAt = [e.clientX, e.clientY]; return true; }     // second tap: put it there
       const hit = ray.intersectObjects(pickables, false)[0];
@@ -780,6 +861,7 @@ function buildOffers() {
   you(ch, .655, .695, 'Congratulations!', 'clap');
   bubble(ch, hero, 'Your card’s next. See you here.', .8, .86);
   you(ch, .86, .92, 'I want MY card on this wall.', 'nod');
+  cue(ch, .5, 'success'); cue(ch, .505, 'applause'); cue(ch, .585, 'claps'); cue(ch, .74, 'pin');
   ch.bounds = [-8.7, 8.7, -8.6, 3.8];
   ch.meLook = p => p < .17 ? r1.headPos(V()) : p < .28 ? V(v.x, v.y, -8.9) : p < .36 ? V(vb.x, vb.y, -8.9) : p < .45 ? r2.headPos(V()) : p < .7 ? hero.headPos(V()) : p < .8 ? slot : hero.headPos(V());
   ch.meClip = p => inR(p, .5, .6) ? 'clap' : null;
@@ -845,8 +927,9 @@ function buildHack() {
   stand(g, L, 'Male_Adult_06', 5.9, -1.3, -.3, 'nod');
   ch.cam = walkRig([
     [0, [8.6, 4.4], [0, 1.6, -6]],
-    [.16, [4.0, .2], [.2, 1.0, -2.6]],
-    [.3, [1.6, -.4], [0, 1.05, -2.6]],
+    [.08, [6.6, 1.9], [5.2, 1.55, -.9]],
+    [.26, [6.4, 1.6], [5.0, 1.55, -.9]],
+    [.32, [1.6, -.4], [0, 1.05, -2.6]],
     [.44, [1.6, -.4], [0, 1.05, -2.6]],
     [.52, [1.3, -3.4], [0, 3.0, -14]],
     [.6, [.9, -5.2], [0, 2.7, -14]],
@@ -870,6 +953,7 @@ function buildHack() {
   vis(ch, .86, .93, { big: '₹3.5L', t: 'won at the OpenAI Academy × NxtWave Buildathon' });
   bubble(ch, win[2], 'And 1st prize at ITECHNO ’26!', .93, 1.01);
   vis(ch, .93, 1.01, { img: 'itechno', big: '1st Prize', t: 'ITECHNO ’26 · Takshashila University' });
+  cue(ch, .54, 'buzzer'); cue(ch, .66, 'success'); cue(ch, .68, 'applause'); cue(ch, .69, 'boom');
   ch.bounds = [-10.6, 10.6, -14.6, 5.6];
   ch.meLook = p => p < .27 ? host.headPos(V()) : p < .46 ? demo.headPos(V()) : V(0, 2.6, -13);
   ch.meClip = p => p > .68 && p < .8 ? 'clap' : null;
@@ -1046,6 +1130,7 @@ function buildFest() {
   bubble(ch, builder, 'Want the real story? Call a NIATian.', .93, .965);
   vis(ch, .93, 1.01, { big: '15-min call', t: 'unfiltered, 1-on-1, with a current NIATian' });
   you(ch, .965, 1.01, 'Best. Day. Ever.', 'dance');
+  cue(ch, .3, 'claps'); cue(ch, .445, 'claps'); cue(ch, .66, 'whoosh'); cue(ch, .893, 'success');
   ch.update = (p, dt, t) => {
     drive(friend, fPath, p, dt);
     friend.lookAt(inR(p, .26, .42) || inR(p, .45, .53) || p > .97 ? ME : null);
@@ -1182,13 +1267,13 @@ function buildVRWorld(parent, origin) {
     },
     shoot(ray) {
       if (reload > 0) return;
-      ammo--; recoil = 1; flashT = 1; tracerT = 1;
+      ammo--; recoil = 1; flashT = 1; tracerT = 1; SFX.play('zap');
       if (ammo <= 0) reload = 1.1;
       const hits = ray.intersectObjects(drones.filter(o => o.alive).map(o => o.hit), false);
       flash.getWorldPosition(_a);
       if (hits[0]) {
         const o = hits[0].object.userData.drone;
-        o.alive = false; o.die = 0; S.score++; scoreEl.textContent = S.score;
+        o.alive = false; o.die = 0; S.score++; scoreEl.textContent = S.score; SFX.play('boom');
         burst(o.d.getWorldPosition(_b), 0xFFB218); burst(_b, 0xFF3355);
         hitEl.classList.remove('on'); void hitEl.offsetWidth; hitEl.classList.add('on');
         _b.copy(hits[0].point);
@@ -1232,12 +1317,14 @@ function updateBubbles(ch, p, show) {
   for (const b of ch.bubbles) {
     const mine = b.cls === 'mine', meOn = ch.me.root.visible;
     const op = show && (!mine || meOn) ? (b.a <= 0 ? 1 : lin(p, b.a, b.a + .012)) * (1 - lin(p, b.b - .012, b.b)) : 0;
+    b.op = 0;
     if (op < .01) { b.el.style.opacity = 0; continue; }
     b.person.headPos(_v); _v.y += b.dy; _v.project(camera);
     if (_v.z > 1 || Math.abs(_v.x) > 1.15 || Math.abs(_v.y) > 1.2) { b.el.style.opacity = 0; continue; }
     const bw = b.el.offsetWidth / 2 + 12, bh = b.el.offsetHeight;
     let x = clamp((_v.x * .5 + .5) * W, bw, W - bw - (W > 820 ? 60 : 0)), y = clamp((-_v.y * .5 + .5) * H, 100 + bh, H - 20);
     if (capR && y > capR.top - 8 && y - bh < capR.bottom && x - bw < capR.right && x + bw > capR.left) y = capR.top - 14;
+    b.op = op; b.sx = x; b.sy = y; b.sh = bh;
     b.el.style.opacity = op;
     b.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${(.85 + .15 * op).toFixed(3)})`;
   }
@@ -1264,11 +1351,24 @@ function makeVisEls(ch) {
   });
 }
 function updateVis(ch, p, show) {
+  const W = innerWidth, H = innerHeight, top0 = W > 820 ? 96 : 76;
   CH.forEach(c => (c.vis || []).forEach(o => {
     const op = show && c === ch ? lin(p, o.a, o.a + .015) * (1 - lin(p, o.b - .015, o.b)) : 0;
-    if (o.op === op) return; o.op = op;
-    o.el.style.opacity = op; o.el.style.visibility = op < .01 ? 'hidden' : 'visible';
-    o.el.style.transform = `translateY(${((1 - op) * 16).toFixed(1)}px)`;
+    if (op < .01) { if (o.op !== 0) { o.op = 0; o.el.style.opacity = 0; o.el.style.visibility = 'hidden'; } o.has = false; return; }
+    o.op = op;
+    // sit just above the bubble of whoever is speaking (not your own), so the fact belongs to that person
+    let sp = null;
+    for (const b of c.bubbles) if (b.op > .3 && b.cls !== 'mine' && (!sp || b.a > sp.a)) sp = b;
+    const cw = o.el.offsetWidth, chh = o.el.offsetHeight;
+    if (sp) {
+      const tx = clamp(sp.sx - cw / 2, 12, W - cw - (W > 820 ? 72 : 12));
+      let ty = sp.sy - sp.sh - chh - 14;
+      if (ty < top0) ty = sp.sy + 16;
+      ty = clamp(ty, top0, H - chh - 12);
+      if (!o.has) { o.x = tx; o.y = ty; o.has = true; } else { o.x += (tx - o.x) * .4; o.y += (ty - o.y) * .4; }
+    } else if (!o.has) { o.x = W > 820 ? 40 : 12; o.y = top0 + 14; o.has = true; }
+    o.el.style.opacity = op; o.el.style.visibility = 'visible';
+    o.el.style.transform = `translate(${o.x.toFixed(1)}px, ${(o.y + (1 - op) * 12).toFixed(1)}px)`;
   }));
 }
 const youEl = $('#youline'), youTxt = $('#youline span');
@@ -1424,6 +1524,7 @@ function frame(now) {
   updateBubbles(ch, p, inside && !covered);
   updateYou(ch, p, inside && !covered);
   updateVis(ch, p, inside && !covered);
+  sfxTick(ch, p, inside && !covered);
   updateTask(ch, p, inside && !covered);
   const iris = ch.iris ? ch.iris(p) : 0;
   irisEl.style.opacity = iris.toFixed(3);
