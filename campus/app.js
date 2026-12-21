@@ -1,4 +1,4 @@
-/* NIAT campus walk: intro, the student, walking, routing, the detail sheet. */
+/* NIAT campus walk: intro, the student, walking, routing, the full page for each stop and its campus map. */
 (function () {
   const T = window.THREE;
   const STOPS = window.NIAT_STOPS;
@@ -32,7 +32,7 @@
       e.preventDefault();
       const id = b.dataset.go;
       if (inList) { document.getElementById('list-' + id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
-      closeSheet(); goTo(id);
+      closePage(true); goTo(id);
     }));
     root.querySelectorAll('.filter').forEach(f => f.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -115,7 +115,7 @@
   const bar = $('#startbar'), startBtn = $('#start');
   const setLoad = (p) => { bar.style.width = p + '%'; const e = $('#pct'); if (e) e.textContent = p + '%'; };
   setLoad(20);
-  let W, stops, player;
+  let W, stops, player, beam;
   const people = [];
   const fontReady = document.fonts ? Promise.race([document.fonts.load('600 40px Geist'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   fontReady.then(() => {
@@ -151,6 +151,15 @@
       people.push({ p, walker: true, at: (i / 6) * W.ringN + 20, dir: i % 2 ? 1 : -1, speed: 2.2 + (i % 3) * 0.4, side: i % 2 ? 1.1 : -1.1 });
     }
     screenTexture();
+    // where each building's name tag sits: just above its roof
+    stops.forEach(s => {
+      const b = new T.Box3().setFromObject(s.group), c = b.getCenter(new T.Vector3());
+      s.top = new T.Vector3(c.x, Math.min(b.max.y, 14) + 0.8, c.z);
+    });
+    // a light beam over the student, seen only on the campus map
+    beam = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 26, 16, 1, true), new T.MeshBasicMaterial({ color: 0xff5a5f, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    beam.position.y = 13; beam.visible = false; player.add(beam);
+    buildTags();
     buildNav();
     resize();
     // first frame compiles shaders; then enable start
@@ -197,10 +206,10 @@
     $('#stops').innerHTML = STOPS.map((s, i) => `<li><button type="button" data-id="${s.id}"><i>${i + 1}</i>${s.name}</button></li>`).join('');
     $('#stops').querySelectorAll('button').forEach(b => {
       navBtns[b.dataset.id] = b;
-      b.addEventListener('click', () => { closeSheet(true); goTo(b.dataset.id); });
+      b.addEventListener('click', () => { closePage(true); goTo(b.dataset.id); });
     });
-    document.querySelectorAll('.top [data-go]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); closeSheet(true); goTo(a.dataset.go); }));
-    $('#logo').addEventListener('click', (e) => { e.preventDefault(); closeSheet(true); goTo('gate'); });
+    document.querySelectorAll('.top [data-go]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); closePage(true); goTo(a.dataset.go); }));
+    $('#logo').addEventListener('click', (e) => { e.preventDefault(); closePage(true); goTo('gate'); });
   }
   function markNav() {
     for (const id in navBtns) {
@@ -222,7 +231,7 @@
   let action = null, actionT = 0; // short one-off pose: wave / cheer
   let steer = null;             // held pointer target
   const keys = {};
-  let sheetOpen = false;
+  let pageOpen = false;
   let speed = 6;
 
   /* ---------- start ---------- */
@@ -230,14 +239,14 @@
   function start() {
     if (mode !== 'intro') return;
     mode = 'play'; body.classList.remove('is-intro');
-    introBlend = 0;
+    introBlend = 0; blendDur = 2.4; fromPos.copy(camPos); fromLook.copy(camLook);
     // walk in through the gate
     path = [new T.Vector3(0, 0, 66)]; speed = 4.5;
     destId = null; currentId = 'gate'; seen.add('gate'); markNav();
     const deep = location.hash.slice(1);
     setTimeout(() => {
       if (deep && stops.find(s => s.id === deep) && deep !== 'gate') goTo(deep);
-      else hint(coarse ? 'Tap the ground to walk. Tap a building or a stop above to go there.' : 'Click the ground or use WASD to walk. Click a building or a stop above to go there.', 6000);
+      else hint(coarse ? 'Tap a name tag or a building to walk there. Tap the ground to stroll.' : 'Click a name tag or a building to walk there. Click the ground or use WASD to stroll.', 6000);
     }, reduced ? 0 : 1600);
   }
   let hintTimer;
@@ -302,58 +311,189 @@
     faceTo = Math.atan2(s.normal.x, s.normal.z);
     action = s.id === 'fest' ? 'dance' : s.id === 'arena' ? 'cheer' : 'wave'; actionT = s.id === 'fest' ? 1.6 : 0.9;
     markNav();
-    setTimeout(() => { if (!destId && currentId === s.id) openSheet(s.id); }, reduced ? 0 : 650);
+    setTimeout(() => { if (!destId && currentId === s.id) openPage(s.id); }, reduced ? 0 : 650);
   }
   let faceTo = null, tripLen = 0;
 
-  /* ---------- sheet ---------- */
-  const sheet = $('#sheet');
+  /* ---------- the full page for a stop ---------- */
+  const page = $('#page');
   let lastFocus = null;
-  function openSheet(id) {
+  function openPage(id) {
     const d = stopData(id), i = STOPS.indexOf(d);
-    $('#sheet-num').textContent = i + 1;
-    $('#sheet-place').textContent = d.name;
-    $('#sheet-code').textContent = `${String(i + 1).padStart(2, '0')}/${STOPS.length}`;
-    $('#sheet-h').textContent = d.title;
-    $('#sheet-lede').textContent = d.lede;
-    $('#sheet-content').innerHTML = d.body();
-    wireContent($('#sheet-content'), false);
-    const nx = STOPS[i + 1];
-    const nb = $('#sheet-next');
-    if (nx) { nb.innerHTML = `Next stop: ${nx.name}`; nb.dataset.go = nx.id; }
-    else { nb.innerHTML = 'Back to the main gate'; nb.dataset.go = 'gate'; }
-    sheet.hidden = false; lastFocus = document.activeElement;
-    requestAnimationFrame(() => { sheet.classList.add('on'); body.classList.add('sheet-open'); });
-    sheetOpen = true;
-    $('#sheet-body').scrollTop = 0;
-    setTimeout(() => $('#sheet-body').focus({ preventScroll: true }), 60);
+    $('#page-num').textContent = i + 1;
+    $('#page-place').textContent = d.name;
+    $('#page-code').textContent = `${String(i + 1).padStart(2, '0')}/${STOPS.length}`;
+    $('#page-h').textContent = d.title;
+    $('#page-lede').textContent = d.lede;
+    $('#page-content').innerHTML = d.body();
+    wireContent($('#page-content'), false);
+    const nx = STOPS[i + 1] || STOPS[0];
+    const nb = $('#page-next');
+    nb.dataset.go = nx.id;
+    nb.innerHTML = `<span class="nc-top"><i>${STOPS.indexOf(nx) + 1}</i>${nx.name}<span class="nc-code">${String(STOPS.indexOf(nx) + 1).padStart(2, '0')}/${STOPS.length}</span></span>
+      <span class="nc-title">${nx.title}</span>
+      <span class="nc-go">${STOPS[i + 1] ? 'Walk there' : 'Walk back to the main gate'}<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    $('#map-sub').innerHTML = `You’re at <b>${d.name}</b>. Tap any place on the map and your student walks there.`;
+    page.hidden = false; lastFocus = document.activeElement;
+    page.scrollTop = 0;
+    pageOpen = true; mapDirty = true;
+    requestAnimationFrame(() => { page.classList.add('on'); body.classList.add('page-open'); });
+    setTimeout(() => page.focus({ preventScroll: true }), 60);
     history.replaceState(null, '', '#' + id);
   }
-  function closeSheet(quick) {
-    if (!sheetOpen) return;
-    sheetOpen = false;
-    sheet.classList.remove('on'); body.classList.remove('sheet-open');
-    sheet.querySelectorAll('video').forEach(v => v.pause());
-    setTimeout(() => { if (!sheetOpen) sheet.hidden = true; }, quick ? 0 : 500);
+  // fromMap: the camera starts from the map view and swoops down to the student
+  function closePage(quick, fromMap) {
+    if (!pageOpen) return;
+    pageOpen = false;
+    page.classList.remove('on'); body.classList.remove('page-open');
+    page.querySelectorAll('video').forEach(v => v.pause());
+    setTimeout(() => { if (!pageOpen) page.hidden = true; }, quick ? 0 : 450);
+    if (fromMap && !reduced) { camPos.copy(mapCam.position); camLook.copy(mapLook); fromPos.copy(camPos); fromLook.copy(camLook); introBlend = 0; blendDur = 2; }
     if (lastFocus && lastFocus.focus && !quick) lastFocus.focus({ preventScroll: true });
   }
-  $('#sheet-x').addEventListener('click', () => closeSheet());
-  $('#sheet-back').addEventListener('click', () => closeSheet());
-  $('#sheet-next').addEventListener('click', (e) => { const id = e.currentTarget.dataset.go; closeSheet(true); goTo(id); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-  // swipe the sheet down to close (mobile)
-  (() => {
-    let y0 = null;
-    $('#grip').parentElement.addEventListener('touchstart', (e) => { if ($('#sheet-body').scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
-    sheet.addEventListener('touchmove', (e) => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) sheet.style.transform = `translateY(${dy}px)`; }, { passive: true });
-    sheet.addEventListener('touchend', (e) => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; sheet.style.transform = ''; y0 = null; if (dy > 110) closeSheet(); });
-  })();
+  $('#page-back').addEventListener('click', () => closePage());
+  $('#page-close').addEventListener('click', () => closePage());
+  $('#page-next').addEventListener('click', (e) => { const id = e.currentTarget.dataset.go; closePage(true, true); goTo(id); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closePage(); });
+
+  /* ---------- the campus map at the end of every page ---------- */
+  const mapBox = $('#page-map'), mapCv = $('#map-cv'), mapCtx = mapCv.getContext('2d');
+  const mapPins = $('#map-pins'), mapLines = $('#map-lines');
+  const mapCam = new T.PerspectiveCamera(36, 1, 1, 1400), mapLook = new T.Vector3();
+  let mapDirty = true, mapW = 0, mapH = 0, mapT = 1;
+  function fitMap(w, h) {
+    const aspect = w / h;
+    mapCam.aspect = aspect; mapCam.fov = aspect < 0.9 ? 40 : 34; mapCam.updateProjectionMatrix();
+    const box = new T.Box3(); stops.forEach(s => { box.expandByPoint(s.top); box.expandByPoint(s.door); });
+    box.expandByPoint(new T.Vector3(0, 0, 76));
+    mapLook.copy(box.getCenter(new T.Vector3())).setY(0);
+    const pitch = 60 * Math.PI / 180, dir = new T.Vector3(0, Math.sin(pitch), Math.cos(pitch));
+    const pts = []; stops.forEach(s => { pts.push(s.top, s.door); });
+    let d = 220;
+    for (let k = 0; k < 6; k++) {
+      mapCam.position.copy(mapLook).addScaledVector(dir, d); mapCam.lookAt(mapLook); mapCam.updateMatrixWorld();
+      let m = 0;
+      for (const p of pts) { const v = p.clone().project(mapCam); m = Math.max(m, Math.abs(v.x) / 0.9, v.y > 0 ? v.y / 0.66 : -v.y / 0.8); }
+      d *= 0.35 + 0.65 * m;
+    }
+    // nudge the picture down a little: the names sit above the roofs
+    mapCam.position.copy(mapLook).addScaledVector(dir, d); mapCam.lookAt(mapLook); mapCam.updateMatrixWorld();
+  }
+  function mapXY(p) { const v = p.clone().project(mapCam); return [(v.x + 1) / 2 * mapW, (1 - v.y) / 2 * mapH]; }
+  function layoutPins() {
+    const i = STOPS.findIndex(s => s.id === currentId), nextId = (STOPS[i + 1] || STOPS[0]).id;
+    mapPins.innerHTML = stops.map(s => {
+      const n = STOPS.findIndex(x => x.id === s.id) + 1, d = stopData(s.id);
+      if (s.id === currentId) return `<span class="pin is-you" data-id="${s.id}"><b>You</b>${d.name}</span>`;
+      const cls = s.id === nextId ? 'is-next' : seen.has(s.id) ? 'is-seen' : '';
+      return `<button type="button" class="pin ${cls}" data-id="${s.id}" aria-label="Walk to ${d.name}${s.id === nextId ? ' (up next)' : ''}"><i>${n}</i>${d.name}</button>`;
+    }).join('');
+    // place each name above its building, moving it if it would cover another
+    const placed = [], lines = [];
+    const els = [...mapPins.children];
+    const order = els.map(el => {
+      const s = stopById(el.dataset.id), you = el.classList.contains('is-you');
+      const [ax, ay] = mapXY(you ? player.position.clone().setY(2.2) : s.top);
+      return { el, ax, ay, w: el.offsetWidth, h: el.offsetHeight, rank: you ? 0 : el.classList.contains('is-next') ? 1 : 2 };
+    }).sort((a, b) => a.rank - b.rank || a.ay - b.ay);
+    const hit = (r) => placed.reduce((s, q) => s + Math.max(0, Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x) + 3) * Math.max(0, Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y) + 3), 0);
+    for (const o of order) {
+      const gap = 10, cands = [];
+      for (let k = 0; k < 4; k++) cands.push(o.ay - gap - o.h - k * (o.h + 4));
+      for (let k = 0; k < 3; k++) cands.push(o.ay + gap + k * (o.h + 4));
+      let best = null, bs = Infinity;
+      for (const y of cands) {
+        for (const dx of [0, -0.35, 0.35, -0.7, 0.7]) {
+          let x = o.ax - o.w / 2 + dx * o.w;
+          x = Math.max(6, Math.min(mapW - o.w - 6, x));
+          const yy = Math.max(6, Math.min(mapH - o.h - 34, y));
+          const r = { x, y: yy, w: o.w, h: o.h };
+          const sc = hit(r) * 10 + Math.abs(yy - (o.ay - gap - o.h)) + Math.abs(dx) * 30;
+          if (sc < bs) { bs = sc; best = r; }
+        }
+        if (bs < 40) break;
+      }
+      placed.push(best);
+      o.el.style.transform = `translate(${best.x}px, ${best.y}px)`;
+      const ly = best.y + o.h / 2 < o.ay ? best.y + o.h : best.y;
+      lines.push(`<line x1="${o.ax}" y1="${o.ay}" x2="${Math.max(best.x + 8, Math.min(best.x + o.w - 8, o.ax))}" y2="${ly}"/>`);
+      lines.push(o.rank === 0 ? `<circle class="you-ring" cx="${o.ax}" cy="${o.ay}" r="7"/><circle class="you-dot" cx="${o.ax}" cy="${o.ay}" r="3.5"/>` : `<circle cx="${o.ax}" cy="${o.ay}" r="2.6"/>`);
+      o.el.classList.toggle('below', ly === best.y);
+    }
+    mapLines.setAttribute('viewBox', `0 0 ${mapW} ${mapH}`);
+    mapLines.innerHTML = lines.join('');
+  }
+  mapPins.addEventListener('click', (e) => {
+    const b = e.target.closest('button.pin'); if (!b) return;
+    const id = b.dataset.id; closePage(true, true); goTo(id);
+  });
+  // a tap on a building in the map works too
+  mapBox.addEventListener('click', (e) => {
+    if (e.target.closest('.pin')) return;
+    const r = mapBox.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, mapCam);
+    const h = ray.intersectObjects(W.pickables, true).find(x => x.object.userData.stop);
+    if (h && h.object.userData.stop !== currentId) { const id = h.object.userData.stop; closePage(true, true); goTo(id); }
+  });
+  // render the map into a corner of the main canvas, then copy it into the page
+  function drawMap(dt) {
+    const r = mapBox.getBoundingClientRect();
+    if (r.bottom < -40 || r.top > innerHeight + 40) return;
+    mapT += dt; if (mapT < 1 / 20 && !mapDirty) return; mapT = 0;
+    const pr = gl.getPixelRatio(), w = Math.round(r.width), h = Math.min(Math.round(r.height), innerHeight);
+    if (w !== mapW || h !== mapH || mapDirty) {
+      mapW = w; mapH = h; mapCv.width = Math.round(w * pr); mapCv.height = Math.round(h * pr);
+      fitMap(w, h); layoutPins(); mapDirty = false;
+    }
+    const kGlow = h * pr / (2 * Math.tan(mapCam.fov * Math.PI / 360));
+    W.glowMat.uniforms.scale.value = kGlow; W.moteMat.uniforms.scale.value = kGlow;
+    setFog(mapCam.position.distanceTo(mapLook));
+    beam.visible = true; beam.material.opacity = 0.4 + Math.sin(time * 4) * 0.15;
+    gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true);
+    gl.render(scene, mapCam);
+    mapCtx.drawImage(gl.domElement, 0, gl.domElement.height - mapCv.height, mapCv.width, mapCv.height, 0, 0, mapCv.width, mapCv.height);
+    gl.setScissorTest(false); gl.setViewport(0, 0, innerWidth, innerHeight);
+    beam.visible = false;
+    resize(true);
+  }
+  function setFog(d) { const x = Math.max(0, d - 170) * 1.3; scene.fog.near = 80 + x; scene.fog.far = 250 + x; }
+
+  /* ---------- name tags over the buildings ---------- */
+  const tagsEl = $('#tags'), tags = {};
+  function buildTags() {
+    tagsEl.innerHTML = STOPS.map((s, i) => `<button type="button" class="tag" data-id="${s.id}" tabindex="-1"><i>${i + 1}</i>${s.name}</button>`).join('');
+    tagsEl.querySelectorAll('.tag').forEach(b => { tags[b.dataset.id] = b; b.addEventListener('click', () => goTo(b.dataset.id)); });
+  }
+  let hotId = null;
+  function tagTick() {
+    const show = mode === 'play' && !pageOpen;
+    tagsEl.classList.toggle('on', show || (mode === 'intro' && innerWidth >= 900));
+    tagsEl.classList.toggle('dim', mode === 'intro');
+    if (!show && mode !== 'intro') return;
+    const pp = player.position, w = innerWidth, h = innerHeight;
+    for (const s of stops) {
+      const el = tags[s.id];
+      const v = s.top.clone().project(camera);
+      const d = mode === 'intro' ? 0 : s.door.distanceTo(pp);
+      const atIt = s.id === currentId && !destId && d < 4;
+      const vis = v.z < 1 && Math.abs(v.x) < 1.05 && v.y < 1.05 && v.y > -1 && d < 70 && !atIt && (mode === 'intro' || d > 9 || s.id === destId);
+      if (!vis) { if (el.style.opacity !== '0') { el.style.opacity = '0'; el.style.pointerEvents = 'none'; } continue; }
+      const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.style.opacity = mode === 'intro' ? '.85' : String(Math.max(0.35, Math.min(1, 1.6 - d / 45)));
+      el.style.pointerEvents = mode === 'intro' ? 'none' : 'auto';
+      el.classList.toggle('going', s.id === destId);
+      el.classList.toggle('seen', seen.has(s.id));
+      el.classList.toggle('hot', s.id === hotId);
+    }
+  }
 
   /* ---------- the prompt at the bottom ---------- */
   const prompt = $('#prompt');
   let promptFor = null, promptKind = null;
   function updatePrompt() {
-    if (mode !== 'play' || sheetOpen || destId) { prompt.hidden = true; if (W) W.setBeacon(sheetOpen ? stopById(currentId).door : null); return; }
+    if (mode !== 'play' || pageOpen || destId) { prompt.hidden = true; if (W) W.setBeacon(pageOpen ? stopById(currentId).door : null); return; }
     let near = null, nd = 3.4;
     for (const s of stops) { const d = s.door.distanceTo(player.position); if (d < nd) { nd = d; near = s; } }
     let kind, id;
@@ -374,7 +514,7 @@
     prompt.hidden = false;
   }
   prompt.addEventListener('click', () => {
-    if (promptKind === 'enter') { const s = stopById(promptFor); faceTo = Math.atan2(s.normal.x, s.normal.z); currentId = s.id; seen.add(s.id); markNav(); openSheet(s.id); }
+    if (promptKind === 'enter') { const s = stopById(promptFor); faceTo = Math.atan2(s.normal.x, s.normal.z); currentId = s.id; seen.add(s.id); markNav(); openPage(s.id); }
     else goTo(promptFor);
   });
 
@@ -385,11 +525,16 @@
   let down = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (mode !== 'play') return;
-    if (sheetOpen) { closeSheet(); return; }
     down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, held: false };
     canvas.setPointerCapture(e.pointerId);
   });
+  let hoverT = 0;
   canvas.addEventListener('pointermove', (e) => {
+    if (!down && mode === 'play' && e.pointerType === 'mouse' && performance.now() - hoverT > 60) {
+      hoverT = performance.now(); toNdc(e);
+      const h = ray.intersectObjects(W.pickables, true).find(x => x.object.userData.stop);
+      hotId = h ? h.object.userData.stop : null; canvas.style.cursor = hotId ? 'pointer' : '';
+    }
     if (!down || e.pointerId !== down.id) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     if (down.held || moved > 14 || performance.now() - down.t > 260) {
@@ -414,11 +559,11 @@
     if (mode !== 'play' || e.target.closest && e.target.closest('input, textarea')) return;
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
-      if (sheetOpen && k.startsWith('arrow')) return; // let the sheet scroll
-      keys[k] = true; cancelTrip(); if (sheetOpen) closeSheet(true);
+      if (pageOpen) return; // the page scrolls
+      keys[k] = true; cancelTrip();
       if (k.startsWith('arrow')) e.preventDefault();
     }
-    if (k === 'enter' && !sheetOpen && promptKind === 'enter' && document.activeElement === document.body) prompt.click();
+    if (k === 'enter' && !pageOpen && promptKind === 'enter' && document.activeElement === document.body) prompt.click();
   });
   addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -431,13 +576,15 @@
 
   /* ---------- camera ---------- */
   const camPos = new T.Vector3(), camLook = new T.Vector3();
-  let introBlend = 1, sheetShift = 0, focusK = 0;
+  let introBlend = 1, blendDur = 2.4, sheetShift = 0, focusK = 0;
+  const fromPos = new T.Vector3(), fromLook = new T.Vector3();
   const focusAt = new T.Vector3();
   function portrait() { return innerHeight > innerWidth * 1.1; }
   function camOffset() { return portrait() ? new T.Vector3(0, 17, 19) : new T.Vector3(0, 13, 16); }
-  function resize() {
+  function resize(uniformsOnly) {
     const w = innerWidth, h = innerHeight;
-    gl.setSize(w, h, false); camera.aspect = w / h; camera.fov = portrait() ? 58 : 46; camera.updateProjectionMatrix();
+    if (uniformsOnly !== true) { gl.setSize(w, h, false); mapDirty = true; }
+    camera.aspect = w / h; camera.fov = portrait() ? 58 : 46; camera.updateProjectionMatrix();
     if (W) { const k = h * gl.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)); W.glowMat.uniforms.scale.value = k; W.moteMat.uniforms.scale.value = k; }
   }
   addEventListener('resize', resize);
@@ -469,7 +616,7 @@
     // frame the building when you're at its door or reading about it
     const here = stopById(currentId);
     const atDoor = here && !destId && !path.length && here.door.distanceTo(pp) < 4;
-    focusK += ((sheetOpen ? 1 : atDoor ? 0.45 : 0) - focusK) * (1 - Math.exp(-dt * 3));
+    focusK += ((pageOpen ? 1 : atDoor ? 0.45 : 0) - focusK) * (1 - Math.exp(-dt * 3));
     if (here) focusAt.copy(here.group.position).setY(2.6);
     lead.lerp(path.length || steer ? tmp.set(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y)).multiplyScalar(2.5) : tmp.set(0, 0, 0), 1 - Math.exp(-dt * 2));
     const followLook = new T.Vector3(pp.x + lead.x, 1.4, pp.z + lead.z - 2);
@@ -480,21 +627,24 @@
       camPos.set(Math.sin(a) * R, portrait() ? 92 : 70, Math.cos(a) * R + 10);
       camLook.set(0, 0, portrait() ? 12 : 4);
     } else {
-      introBlend = Math.min(1, introBlend + dt / (reduced ? 0.01 : 2.4));
-      const e = 1 - Math.pow(1 - introBlend, 3);
-      const k = introBlend < 1 ? e : 1 - Math.exp(-dt * 4);
-      camPos.lerp(new T.Vector3().copy(followLook).setY(0).add(off).add(new T.Vector3(0, 0, 2 + focusK * 3)), k);
-      camLook.lerp(followLook, introBlend < 1 ? e : 1 - Math.exp(-dt * 5));
+      introBlend = Math.min(1, introBlend + dt / (reduced ? 0.01 : blendDur));
+      const camTo = new T.Vector3().copy(followLook).setY(0).add(off).add(new T.Vector3(0, 0, 2 + focusK * 3));
+      if (introBlend < 1) {
+        // glide from where the camera was (the overview or the map) down to the student
+        const e = introBlend < 0.5 ? 4 * introBlend ** 3 : 1 - Math.pow(-2 * introBlend + 2, 3) / 2;
+        camPos.copy(fromPos).lerp(camTo, e); camLook.copy(fromLook).lerp(followLook, e);
+      } else {
+        camPos.lerp(camTo, 1 - Math.exp(-dt * 4));
+        camLook.lerp(followLook, 1 - Math.exp(-dt * 5));
+      }
     }
     camera.position.copy(camPos); camera.lookAt(camLook);
-    // when the sheet covers part of the screen, slide the picture so the student stays visible
-    const target = sheetOpen ? 1 : 0; sheetShift += (target - sheetShift) * (1 - Math.exp(-dt * 6));
+    // with a page open, the building shows through the window at the top of the page
+    const target = pageOpen ? 1 : 0; sheetShift += (target - sheetShift) * (1 - Math.exp(-dt * 6));
     if (sheetShift > 0.001) {
-      const w = innerWidth, h = innerHeight;
-      if (w >= 900) camera.setViewOffset(w, h, 230 * sheetShift, 0, w, h);
-      else camera.setViewOffset(w, h, 0, h * 0.25 * sheetShift, w, h);
+      const w = innerWidth, h = innerHeight, topH = $('#top').offsetHeight;
+      camera.setViewOffset(w, h, 0, (h * 0.5 - (topH + h * 0.15)) * sheetShift, w, h);
     } else camera.clearViewOffset();
-
     sun.position.set(pp.x + 42, 34, pp.z + 18); sun.target.position.set(pp.x, 0, pp.z);
     stops.forEach(s => { s.mat.material.opacity = 0.55 + Math.sin(time * 3 + s.i) * 0.35; s.mat.scale.setScalar(s.id === destId ? 1.25 : 1); });
     if (tapT < 1) { tapT += dt * 1.6; tapRing.material.opacity = (1 - tapT) * 0.9; tapRing.scale.setScalar(1 + tapT); }
@@ -502,7 +652,12 @@
 
     updatePrompt();
     hudTick(dt);
-    gl.render(scene, camera);
+    tagTick();
+    if (pageOpen) {
+      drawMap(dt);
+      // the window at the top of the page: only draw while it's on screen
+      if (page.scrollTop < innerHeight * 0.4) { setFog(camPos.distanceTo(camLook)); gl.render(scene, camera); }
+    } else { setFog(camPos.distanceTo(camLook)); gl.render(scene, camera); }
     requestAnimationFrame(loop);
   }
 
@@ -553,7 +708,7 @@
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     let best = null, bd = 22;
     for (const s of stops) { const [sx, sy] = toR(s.door.x, s.door.z), d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = s; } }
-    if (best) { closeSheet(true); goTo(best.id); }
+    if (best) { closePage(true); goTo(best.id); }
   });
 
   function movePlayer(dt) {

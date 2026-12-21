@@ -53,25 +53,41 @@
   <button id="prompt" type="button"></button>
 </div>
 
-<!-- Detail view for a stop -->
-<aside id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-h" hidden>
-  <div class="sheet-grip" id="grip" aria-hidden="true"></div>
-  <header class="sheet-head">
-    <span class="sheet-num" id="sheet-num"></span>
-    <p class="sheet-place" id="sheet-place"></p>
-    <span class="sheet-code" id="sheet-code" aria-hidden="true"></span>
-    <button class="sheet-x" id="sheet-x" type="button" aria-label="Back to campus"></button>
-  </header>
-  <div class="sheet-body" id="sheet-body" tabindex="-1">
-    <h2 id="sheet-h"></h2>
-    <p class="lede" id="sheet-lede"></p>
-    <div id="sheet-content"></div>
+<!-- Name tags over the buildings: tap one to walk there -->
+<div id="tags" aria-label="Places you can walk to"></div>
+
+<!-- Full page for a stop. It ends with "up next" and the campus map. -->
+<article id="page" aria-labelledby="page-h" hidden tabindex="-1">
+  <div class="page-window">
+    <button class="page-back" id="page-back" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Campus</button>
   </div>
-  <footer class="sheet-foot">
-    <button class="btn btn--line" id="sheet-back" type="button">Back to campus</button>
-    <button class="btn" id="sheet-next" type="button"></button>
-  </footer>
-</aside>
+  <div class="page-paper">
+    <header class="page-hero">
+      <p class="page-place"><i id="page-num"></i><span id="page-place"></span><span class="page-code" id="page-code"></span></p>
+      <h1 id="page-h"></h1>
+      <p class="lede" id="page-lede"></p>
+    </header>
+    <div class="page-body" id="page-content"></div>
+    <section class="page-next" aria-labelledby="next-h">
+      <p class="eyebrow" id="next-h">Up next</p>
+      <button class="next-card" id="page-next" type="button"></button>
+    </section>
+    <header class="map-head">
+      <p class="eyebrow">Campus map</p>
+      <h2 id="map-h">Where to next?</h2>
+      <p id="map-sub"></p>
+    </header>
+  </div>
+  <div class="page-map" id="page-map">
+    <canvas id="map-cv" aria-hidden="true"></canvas>
+    <svg id="map-lines" aria-hidden="true"></svg>
+    <div id="map-pins" role="group" aria-labelledby="map-h"></div>
+    <ul class="map-key" aria-hidden="true"><li class="k-you">You</li><li class="k-next">Up next</li><li class="k-seen">Visited</li></ul>
+  </div>
+  <div class="page-paper page-end">
+    <button class="btn btn--line" id="page-close" type="button">Keep walking from here</button>
+  </div>
+</article>
 
 <!-- The same content as a plain page: for no-WebGL, screen readers who prefer it, and search engines -->
 <main id="list" hidden>
