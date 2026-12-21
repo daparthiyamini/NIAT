@@ -12,12 +12,13 @@
 <body class="is-intro">
 
 <canvas id="gl" aria-hidden="true"></canvas>
+<div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><p id="coords"></p></div>
 
 <!-- Intro: the first thing you see. The campus sits behind it. -->
 <section id="intro" aria-labelledby="intro-h">
   <div class="intro-in">
-    <p class="brand">NIAT</p>
-    <h1 id="intro-h">Two years in, NIATians are already earning.</h1>
+    <p class="brand">NIAT <span class="sys">campus.live</span></p>
+    <h1 id="intro-h" data-decode>Two years in, NIATians are already earning.</h1>
     <p class="intro-sub">AI/ML, Robotics and Data Science, alongside your UGC-approved B.Tech at 35+ partner universities. Walk the campus to see how.</p>
     <ul class="plates" aria-label="NIATian results">
       <li><b>₹2.92 Cr+</b> in stipends</li>
@@ -26,7 +27,7 @@
     </ul>
     <button id="start" class="start" disabled>
       <span class="start-bar" aria-hidden="true"><i id="startbar"></i></span>
-      <span id="start-txt">Building the campus…</span>
+      <span id="start-txt">Loading campus <span class="pct" id="pct">0%</span></span>
     </button>
     <button class="textlink" id="to-list">Read it as a page instead</button>
   </div>
@@ -46,6 +47,8 @@
 <p id="travel" role="status" aria-live="polite"><span id="travel-txt"></span><button id="skip" type="button">Skip</button></p>
 <p id="hint" role="status"></p>
 
+<button id="radar" type="button" aria-label="Campus map: tap a dot to go there"><canvas id="radar-cv" width="200" height="200"></canvas></button>
+
 <div class="dock" id="dock">
   <button id="prompt" type="button"></button>
 </div>
@@ -56,6 +59,7 @@
   <header class="sheet-head">
     <span class="sheet-num" id="sheet-num"></span>
     <p class="sheet-place" id="sheet-place"></p>
+    <span class="sheet-code" id="sheet-code" aria-hidden="true"></span>
     <button class="sheet-x" id="sheet-x" type="button" aria-label="Back to campus"></button>
   </header>
   <div class="sheet-body" id="sheet-body" tabindex="-1">

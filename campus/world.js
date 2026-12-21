@@ -6,7 +6,7 @@
     lawn: 0x16211f, lawnD: 0x1b2a27, path: 0x2a3140, plaza: 0x313a4c,
     brick: 0x4a2427, roof: 0x232838, stone: 0xb9b6b0, white: 0xd8d6d1, glass: 0x22344c,
     marigold: 0xf5b54a, ink: 0x10141f, maroon: 0xb4232a, wood: 0x4a3328, water: 0x0f2a40, blue: 0x2f6db5, leaf: 0x264a3a, leaf2: 0x2f5a46,
-    edge: 0x8fa8ff, crimson: 0xe5484d, warm: 0xffcf8a
+    edge: 0x8fa8ff, crimson: 0xe5484d, warm: 0xffcf8a, cyan: 0x4fd8ff
   };
   const mats = new Map();
   const M = (c, o) => {
@@ -21,6 +21,8 @@
     return mats.get(k);
   };
   const BOX = new T.BoxGeometry(1, 1, 1);
+  const BOX_EDGES = new T.EdgesGeometry(BOX);
+  const LINE_MAT = new T.LineBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
   const CYL = new T.CylinderGeometry(1, 1, 1, 12);
   function box(p, w, h, d, c, x, y, z, o) {
     const m = new T.Mesh(BOX, M(c, o)); m.scale.set(w, h, d); m.position.set(x, y + h / 2, z);
@@ -208,7 +210,7 @@
     for (let i = 0; i < 3; i++) { const sk = box(g, 2.2, 0.5, 4.6, C.glass, -3.2 + i * 3.2, 5.5, -1.4); sk.rotation.z = 0.35; light(g, ctx, 1.6, 0.04, 4, 0xffb877, -3.2 + i * 3.2, 5.62, -1.4, false); }
     for (const x of [-5, 5]) box(g, 0.3, 5.2, 0.3, C.ink, x, 0, 2.5);
     light(g, ctx, 6, 3.4, 0.05, 0xffb877, 0, 0, 2.48, 1.6);           // warm light inside
-    const door = box(g, 6.2, 1.9, 0.16, 0x2b303b, 0, 1.7, 2.62);
+    const door = box(g, 6.2, 1.9, 0.16, 0x2b303b, 0, 1.7, 2.62); door.userData.anim = true;
     const t = label('100+ startups', { w: 460, h: 110, size: 54, weight: 700, bg: '#0C101C', fg: '#F5B54A' });
     const neon = plane(g, 5, 1.2, t, 0, 4.4, 2.64);
     ctx.glows.push([0, 4.4, 2.8, C.marigold, 2]);
@@ -434,8 +436,9 @@
     }
     // ribbons
     const ribbon = (pts, width, closed, color, y, mat) => {
-      const pos = [], idx = [];
+      const pos = [], idx = [], uv = []; let run = 0;
       for (let i = 0; i < pts.length; i++) {
+        if (i) run += pts[i].distanceTo(pts[i - 1]); uv.push(run / 6, 0, run / 6, 1);
         const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length];
         const dir = closed || (i > 0 && i < pts.length - 1) ? b.clone().sub(a) : (i === 0 ? pts[1].clone().sub(pts[0]) : pts[i].clone().sub(pts[i - 1]));
         dir.y = 0; dir.normalize(); const n = new T.Vector3(-dir.z, 0, dir.x).multiplyScalar(width / 2);
@@ -443,19 +446,56 @@
       }
       const L = closed ? pts.length : pts.length - 1;
       for (let i = 0; i < L; i++) { const j = (i + 1) % pts.length; idx.push(i * 2, j * 2, i * 2 + 1, i * 2 + 1, j * 2, j * 2 + 1); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       const m = new T.Mesh(g, mat || M(color)); m.receiveShadow = !mat; if (!mat) m.material.side = T.DoubleSide; world.add(m); return m;
     };
     const offsetPts = (pts, d, closed) => pts.map((p, i) => {
       const a = pts[closed ? (i - 1 + pts.length) % pts.length : Math.max(0, i - 1)], b = pts[closed ? (i + 1) % pts.length : Math.min(pts.length - 1, i + 1)];
       const dir = b.clone().sub(a).normalize(); return p.clone().add(new T.Vector3(-dir.z, 0, dir.x).multiplyScalar(d));
     });
-    const edgeMat = new T.MeshBasicMaterial({ color: C.edge, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    // edge lines carry packets of light, like data along a bus
+    const packetT = canvasTex(256, 4, (c, w, h) => {
+      c.fillStyle = 'rgba(143,168,255,0.35)'; c.fillRect(0, 0, w, h);
+      const g = c.createLinearGradient(150, 0, 256, 0); g.addColorStop(0, 'rgba(79,216,255,0)'); g.addColorStop(0.85, 'rgba(79,216,255,1)'); g.addColorStop(1, 'rgba(230,250,255,1)');
+      c.fillStyle = g; c.fillRect(150, 0, 106, h);
+    });
+    packetT.wrapS = T.RepeatWrapping;
+    const edgeMat = new T.MeshBasicMaterial({ map: packetT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const packetB = packetT.clone(); packetB.needsUpdate = true;
+    const edgeMatB = edgeMat.clone(); edgeMatB.map = packetB;
+    anim.push((t) => { packetT.offset.x = -t * 0.9; packetB.offset.x = t * 0.6; });
     const ring = nodes.slice(0, N), spurPts = [nodes[junction]].concat(nodes.slice(N));
     ribbon(ring, 4.6, true, C.path, 0.03);
     ribbon(spurPts, 4.6, false, C.path, 0.03);
-    for (const d of [-2.2, 2.2]) { ribbon(offsetPts(ring, d, true), 0.09, true, 0, 0.05, edgeMat); }
-    for (const d of [-2.2, 2.2]) { const sp = offsetPts(spurPts, d, false); ribbon(sp.slice(3), 0.09, false, 0, 0.05, edgeMat); }
+    ribbon(offsetPts(ring, -2.2, true), 0.1, true, 0, 0.05, edgeMat); ribbon(offsetPts(ring, 2.2, true), 0.1, true, 0, 0.05, edgeMatB);
+    for (const d of [-2.2, 2.2]) { const sp = offsetPts(spurPts, d, false); ribbon(sp.slice(3), 0.1, false, 0, 0.05, edgeMat); }
+
+    // the central lawn is a circuit board: traces, vias and chips, faintly lit
+    const pcb = canvasTex(1024, 1024, (c, w, h) => {
+      let r = 17; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      c.clearRect(0, 0, w, h); c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let k = 0; k < 140; k++) {
+        let x = Math.round(rnd() * 32) * 32, y = Math.round(rnd() * 32) * 32;
+        c.strokeStyle = rnd() > 0.85 ? 'rgba(245,181,74,0.55)' : 'rgba(79,216,255,0.42)'; c.lineWidth = rnd() > 0.7 ? 3 : 1.6;
+        c.beginPath(); c.moveTo(x, y);
+        for (let s2 = 0; s2 < 4; s2++) {
+          const dir = Math.floor(rnd() * 8), L = 32 * (1 + Math.floor(rnd() * 4));
+          const dx = [1, 1, 0, -1, -1, -1, 0, 1][dir], dy = [0, 1, 1, 1, 0, -1, -1, -1][dir];
+          x += dx * L; y += dy * L; c.lineTo(x, y);
+        }
+        c.stroke();
+        c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+      }
+      for (let k = 0; k < 10; k++) { const x = 64 + rnd() * (w - 160), y = 64 + rnd() * (h - 160), s2 = 40 + rnd() * 50; c.strokeStyle = 'rgba(79,216,255,0.5)'; c.lineWidth = 2; c.strokeRect(x, y, s2, s2); c.fillStyle = 'rgba(79,216,255,0.07)'; c.fillRect(x, y, s2, s2); }
+    });
+    const pcbM = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshBasicMaterial({ map: pcb, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+    pcbM.rotation.x = -Math.PI / 2; pcbM.scale.set(RX * 0.62, RZ * 0.6, 1); pcbM.position.y = 0.02; world.add(pcbM);
+    anim.push((t) => { pcbM.material.opacity = 0.75 + Math.sin(t * 0.8) * 0.25; });
+
+    // radar ping from the clock tower, sweeping across the campus
+    const pingM = new T.Mesh(new T.RingGeometry(0.97, 1, 96), new T.MeshBasicMaterial({ color: C.cyan, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+    pingM.rotation.x = -Math.PI / 2; pingM.position.y = 0.08; world.add(pingM);
+    anim.push((t) => { const k = (t / 7) % 1; pingM.scale.setScalar(4 + k * 95); pingM.material.opacity = (1 - k) * 0.6; });
 
     // stops
     const stops = [];
@@ -478,6 +518,18 @@
       const ctx = { anim: [], crowd: [], r: 6, glows: [] };
       (B[s.id] || B.goals)(g, ctx);
       g.updateMatrixWorld(true);
+      // blueprint outlines: one line draw per building
+      const inv = new T.Matrix4().copy(g.matrixWorld).invert(), segs = [], ep = BOX_EDGES.attributes.position, v = new T.Vector3(), mm = new T.Matrix4();
+      g.children.forEach(o => {
+        if (!o.isMesh || o.geometry !== BOX || o.userData.anim || o.material.isMeshBasicMaterial) return;
+        if (Math.max(o.scale.x, o.scale.y, o.scale.z) < 2) return;
+        mm.multiplyMatrices(inv, o.matrixWorld);
+        for (let k = 0; k < ep.count; k++) { v.fromBufferAttribute(ep, k).applyMatrix4(mm); segs.push(v.x, v.y, v.z); }
+      });
+      if (segs.length) {
+        const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(segs, 3));
+        g.add(new T.LineSegments(lg, LINE_MAT));
+      }
       ctx.glows.forEach(([x, y, z, c, sz]) => glows.push([new T.Vector3(x, y, z).applyMatrix4(g.matrixWorld), c, sz]));
       ctx.anim.forEach(f => anim.push(f));
       ctx.crowd.forEach(c => crowd.push(Object.assign({ group: c.parent || g }, c)));
@@ -592,7 +644,7 @@
     const glowPts = mkPoints(glows, glowMat);
 
     // floating light motes, drifting up
-    const motes = []; for (let i = 0; i < 260; i++) motes.push([new T.Vector3((rnd() - 0.5) * 150, 1.5 + rnd() * 9, (rnd() - 0.5) * 130), rnd() > 0.92 ? C.crimson : C.warm, 0.1 + rnd() * 0.14]);
+    const motes = []; for (let i = 0; i < 260; i++) motes.push([new T.Vector3((rnd() - 0.5) * 150, 1.5 + rnd() * 9, (rnd() - 0.5) * 130), rnd() > 0.92 ? C.crimson : rnd() > 0.5 ? C.cyan : C.warm, 0.1 + rnd() * 0.14]);
     const motePts = mkPoints(motes, glowMat.clone());
     const mp = motePts.geometry.attributes.position;
     anim.push((t, dt) => { for (let i = 0; i < mp.count; i++) { let y = mp.array[i * 3 + 1] + dt * (0.25 + (i % 7) * 0.05); if (y > 10.5) y = 1.5; mp.array[i * 3 + 1] = y; mp.array[i * 3] += Math.sin(t * 0.5 + i) * dt * 0.1; } mp.needsUpdate = true; });
@@ -621,6 +673,24 @@
     };
     anim.push((t) => { trailT.offset.x = -t * 1.6; });
 
-    return { world, stops, nodes, adj, colliders, pickables, crowd, anim, ringN: N, junction, route, glowMat, moteMat: motePts.material };
+    // hologram beacon over the stop you're standing at
+    const beamT = canvasTex(64, 256, (c, w, h) => {
+      const g = c.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(79,216,255,0.55)'); g.addColorStop(1, 'rgba(79,216,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(200,245,255,0.35)'; for (let y = 0; y < h; y += 16) c.fillRect(0, y, w, 2);
+    });
+    beamT.wrapT = T.RepeatWrapping;
+    const beacon = new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 4, 32, 1, true), new T.MeshBasicMaterial({ map: beamT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    beacon.position.y = 2; const beaconG = new T.Group(); beaconG.add(beacon); beaconG.visible = false; world.add(beaconG);
+    const hex = new T.Mesh(new T.RingGeometry(1.5, 1.62, 6), new T.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false }));
+    hex.rotation.x = -Math.PI / 2; hex.position.y = 0.07; beaconG.add(hex);
+    let beaconK = 0, beaconOn = false;
+    anim.push((t, dt) => {
+      beaconK += ((beaconOn ? 1 : 0) - beaconK) * Math.min(1, dt * 5);
+      beaconG.visible = beaconK > 0.02; beacon.scale.set(1, beaconK, 1); beacon.position.y = 2 * beaconK;
+      beamT.offset.y = -t * 0.5; hex.rotation.z = t * 0.6; hex.scale.setScalar(0.9 + beaconK * 0.1);
+    });
+    const setBeacon = (pos) => { beaconOn = !!pos; if (pos) beaconG.position.set(pos.x, 0, pos.z); };
+
+    return { setBeacon, world, stops, nodes, adj, colliders, pickables, crowd, anim, ringN: N, junction, route, glowMat, moteMat: motePts.material };
   };
 })();

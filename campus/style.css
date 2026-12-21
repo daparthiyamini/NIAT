@@ -2,7 +2,8 @@
   --bg: #0A0E1A; --panel: rgba(13, 18, 32, .78); --panel-solid: #0F1424; --raise: rgba(255, 255, 255, .045);
   --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
   --text: #F2F4F8; --muted: #9AA3B8; --dim: #6B7590;
-  --crimson: #E5484D; --maroon: #B4232A; --amber: #F5B54A; --edge: #8FA8FF;
+  --crimson: #E5484D; --maroon: #B4232A; --amber: #F5B54A; --edge: #8FA8FF; --cyan: #4FD8FF;
+  --mono: "Geist Mono", ui-monospace, monospace;
   --font: "Geist", system-ui, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --top-h: 104px;
@@ -18,6 +19,34 @@ a { color: inherit }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 8px }
 
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none }
+
+/* ---------- HUD: corner brackets, readout, radar ---------- */
+.hud { position: fixed; inset: calc(var(--top-h) + env(safe-area-inset-top, 0px) + 8px) 10px calc(10px + var(--safe-b)); z-index: 5; pointer-events: none; opacity: 0; transition: opacity .8s .6s }
+body:not(.is-intro):not(.is-list) .hud { opacity: 1 }
+.hud i { position: absolute; width: 18px; height: 18px; border-color: rgba(79, 216, 255, .55); border-style: solid; border-width: 0 }
+.hud i:nth-child(1) { left: 0; top: 0; border-left-width: 1.5px; border-top-width: 1.5px }
+.hud i:nth-child(2) { right: 0; top: 0; border-right-width: 1.5px; border-top-width: 1.5px }
+.hud i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px }
+.hud i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px }
+#coords { display: none; position: absolute; right: 26px; bottom: 6px; font: 500 11px/1 var(--mono); color: rgba(79, 216, 255, .75); white-space: pre; letter-spacing: .04em }
+#radar {
+  position: fixed; left: 16px; bottom: calc(88px + var(--safe-b)); z-index: 9; width: 84px; height: 84px; border-radius: 50%; padding: 0;
+  box-shadow: 0 0 0 1px rgba(79, 216, 255, .25), 0 0 24px rgba(79, 216, 255, .15), 0 10px 30px rgba(0, 0, 0, .5);
+  opacity: 0; transform: scale(.8); transition: opacity .5s .8s, transform .6s var(--ease) .8s
+}
+#radar canvas { width: 100%; height: 100%; display: block; border-radius: 50% }
+body:not(.is-intro):not(.is-list) #radar { opacity: 1; transform: none }
+body.sheet-open #radar { opacity: 0; pointer-events: none; transition-delay: 0s }
+.mono, .pct, .sys, .sheet-code { font-family: var(--mono); font-weight: 500; letter-spacing: .02em }
+.sys { font-size: 12px; color: var(--cyan); font-weight: 500; margin-left: 4px; opacity: .85 }
+.pct { color: var(--cyan) }
+#travel .mono { color: var(--cyan); font-size: 12px; margin-left: 4px }
+.sheet-code { font-size: 12px; color: var(--cyan); opacity: .8 }
+@media (min-width: 900px) {
+  #coords { display: block }
+  #radar { width: 150px; height: 150px; left: 24px; bottom: 24px }
+  body.sheet-open #radar { opacity: 1; pointer-events: auto }
+}
 
 /* ---------- intro ---------- */
 #intro {
@@ -168,6 +197,7 @@ body.is-intro .dock, body.is-intro #travel, body.is-intro #hint, body.sheet-open
 .stat span { font-size: 13px; color: var(--muted); line-height: 1.35; display: block; margin-top: 5px }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px }
 .card { background: var(--raise); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 0 1px var(--line) inset }
+.card { position: relative }
 .card img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; display: block; background: #151b2c }
 .card-glyph { aspect-ratio: 4 / 5; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 24px; letter-spacing: -.03em; padding: 8px; text-align: center;
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tint, #333) 75%, transparent), transparent 70%), #121828 }

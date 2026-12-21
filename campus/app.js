@@ -57,6 +57,24 @@
     });
   }
 
+  /* ---------- headline decodes in, once ---------- */
+  (function decode() {
+    const h = document.querySelector('[data-decode]'); if (!h || reduced) return;
+    const final = h.textContent, glyphs = '01<>/{}[]#$%&*+=ABCDEFXYZ';
+    h.setAttribute('aria-label', final);
+    const t0 = performance.now(), dur = 1300;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      let out = '';
+      for (let i = 0; i < final.length; i++) {
+        const c = final[i], at = i / final.length;
+        out += c === ' ' || c === ',' || c === '.' || k > at * 0.8 + 0.2 ? c : glyphs[(Math.random() * glyphs.length) | 0];
+      }
+      h.textContent = out;
+      if (k < 1) requestAnimationFrame(step); else h.textContent = final;
+    })(t0);
+  })();
+
   /* ---------- renderer ---------- */
   let gl = null;
   const canvas = $('#gl');
@@ -95,19 +113,20 @@
 
   /* ---------- loading ---------- */
   const bar = $('#startbar'), startBtn = $('#start');
-  bar.style.width = '20%';
+  const setLoad = (p) => { bar.style.width = p + '%'; const e = $('#pct'); if (e) e.textContent = p + '%'; };
+  setLoad(20);
   let W, stops, player;
   const people = [];
   const fontReady = document.fonts ? Promise.race([document.fonts.load('600 40px Geist'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   fontReady.then(() => {
-    bar.style.width = '55%';
+    setLoad(55);
     requestAnimationFrame(() => setTimeout(build, 30));
   });
 
   function build() {
     W = buildWorld(scene, STOPS);
     stops = W.stops;
-    bar.style.width = '80%';
+    setLoad(80);
 
     player = makePerson({ top: 0xc0262d, pants: 0x1d2333, pack: 0x1d2333, skin: 0xb88259, shoes: 0xffffff });
     player.position.set(0, 0, 74); player.rotation.y = Math.PI;
@@ -136,7 +155,7 @@
     resize();
     // first frame compiles shaders; then enable start
     gl.compile(scene, camera);
-    bar.style.width = '100%';
+    setLoad(100);
     setTimeout(() => {
       startBtn.disabled = false; $('#start-txt').textContent = 'Start the campus walk';
     }, 250);
@@ -262,7 +281,8 @@
     speed = Math.min(18, Math.max(6, len / 6));
     destId = id; action = null; markNav();
     W.route.set([from.clone()].concat(path));
-    $('#travel-txt').textContent = `Walking to ${stopData(id).name}`;
+    $('#travel-txt').innerHTML = `Walking to ${stopData(id).name} <span class="mono" id="eta"></span>`;
+    tripLen = len;
     $('#travel').classList.toggle('on', len > 12);
     $('#hint').classList.remove('on');
     if (reduced) skip();
@@ -284,7 +304,7 @@
     markNav();
     setTimeout(() => { if (!destId && currentId === s.id) openSheet(s.id); }, reduced ? 0 : 650);
   }
-  let faceTo = null;
+  let faceTo = null, tripLen = 0;
 
   /* ---------- sheet ---------- */
   const sheet = $('#sheet');
@@ -293,6 +313,7 @@
     const d = stopData(id), i = STOPS.indexOf(d);
     $('#sheet-num').textContent = i + 1;
     $('#sheet-place').textContent = d.name;
+    $('#sheet-code').textContent = `${String(i + 1).padStart(2, '0')}/${STOPS.length}`;
     $('#sheet-h').textContent = d.title;
     $('#sheet-lede').textContent = d.lede;
     $('#sheet-content').innerHTML = d.body();
@@ -332,10 +353,11 @@
   const prompt = $('#prompt');
   let promptFor = null, promptKind = null;
   function updatePrompt() {
-    if (mode !== 'play' || sheetOpen || destId) { prompt.hidden = true; return; }
+    if (mode !== 'play' || sheetOpen || destId) { prompt.hidden = true; if (W) W.setBeacon(sheetOpen ? stopById(currentId).door : null); return; }
     let near = null, nd = 3.4;
     for (const s of stops) { const d = s.door.distanceTo(player.position); if (d < nd) { nd = d; near = s; } }
     let kind, id;
+    W.setBeacon(near ? near.door : null);
     if (near) { kind = 'enter'; id = near.id; }
     else {
       const i = STOPS.findIndex(s => s.id === currentId);
@@ -479,9 +501,60 @@
     if (screenVideo) { const near = stops.screen.pos.distanceTo(pp) < 30; if (near && screenVideo.paused) screenVideo.play().catch(() => {}); else if (!near && !screenVideo.paused) screenVideo.pause(); }
 
     updatePrompt();
+    hudTick(dt);
     gl.render(scene, camera);
     requestAnimationFrame(loop);
   }
+
+  /* ---------- HUD: radar minimap, coordinates, distance left ---------- */
+  const radar = $('#radar'), rc = $('#radar-cv').getContext('2d');
+  let hudT = 0, sweep = 0;
+  const toR = (x, z) => [100 + x * 1.28, 100 + (z - 13) * 1.28];
+  function hudTick(dt) {
+    sweep += dt * 1.6; hudT += dt;
+    if (mode !== 'play') return;
+    if (hudT < 1 / 30) return; hudT = 0;
+    const c = rc; c.clearRect(0, 0, 200, 200);
+    c.save(); c.beginPath(); c.arc(100, 100, 98, 0, 7); c.clip();
+    c.fillStyle = 'rgba(8,12,22,.82)'; c.fillRect(0, 0, 200, 200);
+    c.strokeStyle = 'rgba(79,216,255,.14)'; c.lineWidth = 1;
+    for (const r of [30, 60, 90]) { c.beginPath(); c.arc(100, 100, r, 0, 7); c.stroke(); }
+    c.beginPath(); c.moveTo(100, 0); c.lineTo(100, 200); c.moveTo(0, 100); c.lineTo(200, 100); c.stroke();
+    // the paths
+    c.strokeStyle = 'rgba(143,168,255,.55)'; c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i <= W.ringN; i++) { const n = W.nodes[i % W.ringN], [x, y] = toR(n.x, n.z); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    const s0 = toR(W.nodes[0].x, W.nodes[0].z), s1 = toR(W.nodes[W.nodes.length - 1].x, W.nodes[W.nodes.length - 1].z);
+    c.moveTo(...s0); c.lineTo(...s1); c.stroke();
+    // sweep
+    const g = c.createConicGradient ? c.createConicGradient(sweep, 100, 100) : null;
+    if (g) { g.addColorStop(0, 'rgba(79,216,255,.28)'); g.addColorStop(0.12, 'rgba(79,216,255,0)'); g.addColorStop(1, 'rgba(79,216,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 200, 200); }
+    // stops
+    for (const s of stops) {
+      const [x, y] = toR(s.door.x, s.door.z), cur = s.id === currentId, dst = s.id === destId;
+      c.fillStyle = dst ? '#F5B54A' : cur ? '#E5484D' : seen.has(s.id) ? 'rgba(245,181,74,.75)' : 'rgba(230,236,250,.6)';
+      c.beginPath(); c.arc(x, y, cur || dst ? 6 : 4, 0, 7); c.fill();
+    }
+    // you
+    const [px, py] = toR(player.position.x, player.position.z);
+    c.fillStyle = '#4FD8FF'; c.shadowColor = '#4FD8FF'; c.shadowBlur = 10;
+    c.beginPath(); const a = player.rotation.y;
+    c.moveTo(px + Math.sin(a) * 9, py + Math.cos(a) * 9); c.lineTo(px + Math.sin(a + 2.5) * 6, py + Math.cos(a + 2.5) * 6); c.lineTo(px + Math.sin(a - 2.5) * 6, py + Math.cos(a - 2.5) * 6); c.fill();
+    c.shadowBlur = 0; c.restore();
+    c.strokeStyle = 'rgba(79,216,255,.45)'; c.lineWidth = 2; c.beginPath(); c.arc(100, 100, 98, 0, 7); c.stroke();
+    // readouts
+    const p = player.position;
+    coords.textContent = `X ${p.x.toFixed(1).padStart(6, ' ')}  Z ${p.z.toFixed(1).padStart(6, ' ')}  ${String(STOPS.findIndex(s => s.id === currentId) + 1).padStart(2, '0')}/${STOPS.length}`;
+    const eta = document.getElementById('eta');
+    if (eta && destId) { let L = 0, q = p; for (const n of path) { L += q.distanceTo(n); q = n; } eta.textContent = `${Math.round(L)} m`; }
+  }
+  const coords = $('#coords');
+  radar.addEventListener('click', (e) => {
+    const r = radar.getBoundingClientRect(), k = 200 / r.width;
+    const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    let best = null, bd = 22;
+    for (const s of stops) { const [sx, sy] = toR(s.door.x, s.door.z), d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = s; } }
+    if (best) { closeSheet(true); goTo(best.id); }
+  });
 
   function movePlayer(dt) {
     const p = player.position;

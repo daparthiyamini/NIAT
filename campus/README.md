@@ -10,6 +10,17 @@ A new landing page, separate from the first-person walk-through in the repo root
 
 The look is a campus at dusk: dark graphite ground with a survey grid, glass buildings with lit windows, light strips along the paths, floating glass signs, and a light trail that runs ahead of the student along the route to the chosen stop. The interface is dark glass in Geist, with NIAT crimson and a warm amber accent.
 
+The tech layer works like a digital twin of the campus:
+
+- Cyan blueprint outlines trace every building.
+- The central lawn is a circuit board.
+- Light packets run along the path edges like data on a bus.
+- A radar ping sweeps out from the clock tower.
+- A hologram beacon rises at the stop you're standing at.
+- A radar minimap (bottom left) shows every stop and your position. Tap a dot to go there.
+- HUD corner brackets frame the view, and mono readouts show the distance left on a walk, the stop number (`06/15`) and, on desktop, your coordinates.
+- The intro headline decodes in once on load.
+
 Phones come first: touch controls, a bottom sheet, a scrollable stop strip, capped pixel ratio and shadow size, and characters built from simple shapes instead of heavy models. All the light glows share one draw call. A frame costs about 260–390 draw calls and 20k triangles.
 
 ## The stops (content doc order)
@@ -43,5 +54,5 @@ Double-click `campus/index.html`. No server or build step needed. Served over ht
 - `world.js`: the campus layout, the buildings and the paths
 - `person.js`: the student and everyone else on campus
 - `app.js`: start, walking, routing, camera, detail sheet
-- `fonts.css`: Geist (SIL Open Font License, `GEIST-LICENSE`), embedded
+- `fonts.css`: Geist and Geist Mono (SIL Open Font License, `GEIST-LICENSE`), embedded
 - Shared from the repo: `../vendor/three-bundle.js` (three.js), `../assets/photos.js`, `../assets/reels/`
