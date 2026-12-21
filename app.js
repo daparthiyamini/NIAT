@@ -248,7 +248,7 @@ const SFX = (() => {
     if (!want) return;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); out = ctx.createGain(); out.gain.value = .55; out.connect(ctx.destination);
+      ctx = new AC(); out = ctx.createGain(); out.gain.value = .4; out.connect(ctx.destination);
       const n = ctx.sampleRate; noise = ctx.createBuffer(1, n, n); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ctx.state !== 'running') { startedAt = performance.now(); ctx.resume().then(label, label); }
@@ -274,26 +274,26 @@ const SFX = (() => {
     const g = ctx.createGain(); env(g, t, .004, vol, dur); src.connect(f).connect(g).connect(out); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
   }
   function clap(t, vol) { for (let i = 0; i < 3; i++) burst(t + i * .011, i === 2 ? .1 : .03, vol * (i === 2 ? 1 : .6), 'bandpass', 1100 + Math.random() * 500, 1.2); }
+  // gentle on purpose: soft sine/triangle tones, low volume, no harsh buzzers
   const fx = {
-    pop: t => tone(520, t, .07, 'sine', .04, 760),
-    chime: t => { tone(988, t, .5, 'sine', .08); tone(1480, t + .07, .6, 'sine', .05); },
-    door: t => { burst(t, 1.1, .12, 'lowpass', 260, .7, 1400); tone(70, t + .95, .25, 'sine', .22, 50); burst(t + .95, .08, .1, 'lowpass', 600, 1); },
-    claps: t => { for (let i = 0; i < 6; i++) clap(t + i * .32, .3); },
-    applause: t => { for (let i = 0; i < 90; i++) { const d = Math.random() * 2.6; clap(t + d, .1 + Math.random() * .12 * (1 - d / 3)); } },
-    snap: t => { burst(t, .03, .35, 'highpass', 2500, 1); tone(180, t, .08, 'square', .05, 90); },
-    buzz: t => tone(140, t, .22, 'sawtooth', .05, 120),
-    click: t => { burst(t, .02, .4, 'bandpass', 3000, 2); tone(90, t + .02, .35, 'sawtooth', .035, 60); },
-    beep: t => tone(880, t, .08, 'square', .035),
-    success: t => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .09, .35, 'triangle', .09)),
-    buzzer: t => { tone(220, t, .8, 'square', .06); tone(223, t, .8, 'square', .04); },
-    zap: t => { tone(1400, t, .12, 'square', .035, 180); burst(t, .05, .1, 'highpass', 1800, 1); },
-    boom: t => { burst(t, .4, .28, 'lowpass', 900, .8, 120); tone(110, t, .3, 'sine', .18, 45); },
-    pin: t => { burst(t, .025, .3, 'bandpass', 2200, 3); tone(1200, t, .05, 'sine', .04); },
-    whoosh: t => burst(t, .7, .12, 'bandpass', 400, 1.5, 2400)
+    chime: t => { tone(784, t, .9, 'sine', .045); tone(1175, t + .09, 1.1, 'sine', .03); },
+    door: t => burst(t, 1.2, .05, 'lowpass', 220, .6, 900),
+    claps: t => { for (let i = 0; i < 4; i++) clap(t + i * .38, .12); },
+    applause: t => { for (let i = 0; i < 40; i++) { const d = Math.random() * 2; clap(t + d, .04 + Math.random() * .05 * (1 - d / 2.4)); } },
+    snap: t => tone(660, t, .12, 'sine', .05, 440),
+    buzz: t => tone(247, t, .25, 'sine', .035, 220),
+    click: t => tone(1046, t, .08, 'sine', .035),
+    beep: t => tone(880, t, .12, 'sine', .03),
+    success: t => [523, 659, 784].forEach((f, i) => tone(f, t + i * .12, .6, 'triangle', .045)),
+    bell: t => { tone(523, t, 1.4, 'sine', .05); tone(659, t + .02, 1.4, 'sine', .035); },
+    zap: t => tone(880, t, .1, 'sine', .02, 440),
+    boom: t => burst(t, .3, .06, 'lowpass', 500, .7, 150),
+    pin: t => tone(1318, t, .15, 'sine', .03),
+    whoosh: t => burst(t, .8, .04, 'bandpass', 500, 1.2, 1600)
   };
   function play(name) {
     if (!want || !running() || !fx[name]) return;
-    const now = performance.now(); if (now - (last[name] || 0) < 90) return; last[name] = now;
+    const now = performance.now(); if (now - (last[name] || 0) < (name === 'chime' ? 600 : 90)) return; last[name] = now;
     try { fx[name](ctx.currentTime + .01); } catch (e) {}
   }
   label();
@@ -309,7 +309,39 @@ function sfxTick(ch, p, show) {
   const hit = x => x > a && x <= b;
   (ch.cues || []).forEach(c => { if (hit(c.p)) SFX.play(c.name); });
   (ch.vis || []).forEach(o => { if (hit(o.a)) SFX.play('chime'); });
-  ch.bubbles.forEach(o => { if (hit(o.a) && o.cls !== 'mine') SFX.play('pop'); });
+}
+/* the people who talk TO you: while they speak (and while you answer) they turn to you and you turn to them */
+function toMe(ch, ...people) { ch.bubbles.forEach(b => { if (people.includes(b.person)) b.toMe = true; }); }
+const _fp = V();
+function partner(ch, p) {
+  let sp = null;
+  for (const b of ch.bubbles) if (b.toMe && p >= b.a - .04 && p < b.b + .04 && (!sp || b.a > sp.a)) sp = b;
+  return sp ? sp.person : null;
+}
+/* the camera turns a little toward whoever is talking to you, so both of you are in the shot */
+let camW = 0; const _cf = V();
+function camToPartner(ch, p, c, dt) {
+  const who = c.portrait || (ch.vrOn && ch.vrOn(p)) ? null : partner(ch, p);
+  let front = false;
+  if (who) { who.headPos(_cf); front = (_cf.x - _cp.x) * (_ct.x - _cp.x) + (_cf.z - _cp.z) * (_ct.z - _cp.z) > 0; }
+  camW += ((who && front ? 1 : 0) - camW) * Math.min(1, dt * 2.5);
+  if (camW > .01 && who) { _cf.y = Math.min(_cf.y, _ct.y + .4); _ct.lerp(_cf, .5 * camW); }
+}
+function faceTalk(ch, p, dt) {
+  const who = partner(ch, p), k = Math.min(1, dt * 3);
+  for (const per of ch.people) {
+    if (per.isMe) continue;
+    const pos = per.root.position, moving = per._lp ? Math.hypot(pos.x - per._lp.x, pos.z - per._lp.z) > .002 : false;
+    if (!per._lp) per._lp = pos.clone(); else per._lp.copy(pos);
+    per.faceW = (per.faceW || 0) + ((per === who && !moving ? 1 : 0) - (per.faceW || 0)) * k;
+    if (per.faceW < .01 || (per.cur && per.cur.key.startsWith('sit'))) continue;
+    per.root.rotation.y = angLerp(per.root.rotation.y, Math.atan2(ME.x - pos.x, ME.z - pos.z), per.faceW);
+  }
+  const me = ch.me, mp = me.root.position;
+  const mMoving = me._lp ? Math.hypot(mp.x - me._lp.x, mp.z - me._lp.z) > .002 : false;
+  if (!me._lp) me._lp = mp.clone(); else me._lp.copy(mp);
+  me.faceW = (me.faceW || 0) + ((who && me.root.visible && !mMoving ? 1 : 0) - (me.faceW || 0)) * k;
+  if (who && me.faceW > .01) { who.headPos(_fp); me.root.rotation.y = angLerp(me.root.rotation.y, Math.atan2(_fp.x - mp.x, _fp.z - mp.z), me.faceW); }
 }
 /* a fact card shown beside the conversation: { big, t, img } */
 function vis(ch, a, b, o) { (ch.vis || (ch.vis = [])).push(Object.assign({ a, b }, o)); }
@@ -392,6 +424,7 @@ function buildArrival() {
   bubble(ch, host, 'AI/ML, Robotics and Data Science.', .91, 1.01);
   vis(ch, .91, 1.01, { big: 'AI/ML · Robotics · Data Science', t: 'built hands-on, from day one' });
   cue(ch, .55, 'door');
+  toMe(ch, c, host);
   ch.bounds = [-30, 30, -21, 40];
   ch.dist = p => mix(5.2, 2.3, easeIO(lin(p, .06, .3)));
   ch.shoulder = p => lin(p, .06, .3);
@@ -405,6 +438,84 @@ function buildArrival() {
     host.lookAt(p > .6 ? ME : null); host.play(inR(p, .62, .67) ? 'wave' : p > .7 ? 'talk' : 'idle');
     const open = easeIO(lin(p, .55, .68));
     doors.forEach(dd => dd.position.x = dd.userData.x0 + dd.userData.s * open * 1.15);
+  };
+  return ch;
+}
+
+/* ===== 1b · HALL OF ACHIEVERS: an exhibition you walk through, one poster at a time ===== */
+const POSTERS = [
+  { photo: 'aastha', tag: '2ND YEAR → ISRO', big: 'BAH 2026', sub: 'Finalist', name: 'Aastha Gawas', cap: 'Selected by ISRO for the Bharatiya Antariksh Hackathon.' },
+  { photo: 'vedant', tag: '2ND YEAR → OPENTELEMETRY', big: '₹1.2L', sub: 'US stipend', name: 'Vedant Malode', cap: 'SDE intern at OpenTelemetry.' },
+  { glyph: 'ICPC', tint: '#1D4ED8', tag: 'COMPETITIVE PROGRAMMING', big: '12 · 4', sub: 'NIATians · teams', name: 'ICPC Regionals', cap: '12 NIATians in 4 teams qualified.' },
+  { photo: 'vaibhavi', tag: '2ND YEAR → DECCAN AI', big: '₹50,000', sub: 'stipend', name: 'Vaibhavi', cap: 'SDE intern at Deccan AI.' },
+  { glyph: 'GSoC', tint: '#0F766E', tag: 'OPEN SOURCE', big: 'Selected', sub: 'Google Summer of Code', name: 'Sonika Chowdary Gutha', cap: 'Selected for Google Summer of Code.' },
+  { glyph: 'EditCo', tint: '#7F1D1D', tag: '2ND YEAR → FOUNDERS', big: '₹30L+', sub: 'revenue', name: 'EditCo', cap: 'A startup built by 2nd-year NIATians.' },
+  { glyph: 'OpenAI', tint: '#111827', tag: 'BUILDATHON', big: '₹3.5L', sub: 'won by NIATians', name: 'OpenAI Academy × NxtWave', cap: 'Buildathon winners.' },
+  { photo: 'ieeeWin', tag: 'HACKATHON', big: '₹45,000', sub: 'Winner + Runner-up', name: 'IEEE Ignite Hackathon', cap: 'Jaipur.' },
+  { photo: 'itechno', tag: 'INNOVATION', big: '1st Prize', sub: 'ITECHNO ’26', name: 'ITECHNO ’26', cap: 'At Takshashila University.' },
+  { photo: 'hacktober', tag: 'OPEN SOURCE', big: '2nd Prize', sub: 'Hacktoberfest', name: 'Varshini Pandi', cap: 'Hacktoberfest.' }
+];
+function drawPoster(o) {
+  return (c, w, h) => {
+    c.fillStyle = '#0F172A'; c.fillRect(0, 0, w, h);
+    const ph = h * .62, img = o.photo && PHOTO[o.photo];
+    if (img) drawCover(c, img, 0, 0, w, ph, .2);
+    else {
+      const gr = c.createLinearGradient(0, 0, w, ph); gr.addColorStop(0, o.tint); gr.addColorStop(1, '#0F172A'); c.fillStyle = gr; c.fillRect(0, 0, w, ph);
+      c.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(w * (.1 + i * .22), ph * (.3 + (i % 2) * .35), 150, 0, 7); c.fill(); }
+      txt(c, o.glyph, w / 2, ph * .55, F(900, o.glyph.length > 5 ? 150 : 200), '#FFFFFF', 'center', -2);
+    }
+    c.fillStyle = '#FFB218'; c.fillRect(0, ph, w, 10);
+    txt(c, o.tag, 56, ph + 82, F(800, 34), '#FFB218', 'left', 3);
+    txt(c, o.big, 52, ph + 230, F(900, o.big.length > 8 ? 120 : 150), '#FFFFFF', 'left', -3);
+    txt(c, o.sub, 56, ph + 330, F(600, 44), '#CBD5E1', 'left');
+  };
+}
+function buildHall() {
+  const ch = chapter({ id: 'ch-hall', light: { bg: 0x1C1714, fog: [22, 60], fogC: 0x1C1714, sun: [3, 12, 8], sunI: .7, sunC: 0xFFE7C2, hemiI: .55, hemiC: [0xFFF1DE, 0x2A211C], env: .45, exp: 1.08 } });
+  const g = ch.group;
+  room(g, { x0: -4, x1: 4, z0: -44, z1: 7, h: 4.2, floor: 0x5B4636, wall: 0x3A2F2F, ceiling: true, lightsCol: 0xFFE9C7 });
+  box(g, 2.2, .02, 50, 0x7F1D1D, 0, .005, -18.5, { r: .9 }).castShadow = false;            // a red runner down the middle
+  label(g, ['HALL OF ACHIEVERS'], 6.4, .62, -.4, 3.1, -43.88, 0, '#FFB218', 900);
+  label(g, ['NIATIANS · AND COUNTING'], 6.4, .26, -.4, 2.55, -43.88, 0, '#FFFFFF', 700);
+  const poolTex = canvasTex(256, 256, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,214,150,.55)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const poolM = new T.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, toneMapped: false });
+  const posters = POSTERS.map((o, i) => {
+    const side = i % 2 ? 1 : -1, z = -2 - i * 4, x = side * 3.93;
+    const scr = screen(g, canvasTex(900, 1260, drawPoster(o)), 1.5, 2.1, x, 1.75, z, -side * Math.PI / 2, 0x0B0B0B, .5);
+    const lamp = box(g, .5, .06, .16, glow(0xFFE2B0, 2.2), side * 3.4, 4.05, z); lamp.castShadow = false;
+    const pool = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), poolM); pool.rotation.x = -Math.PI / 2; pool.position.set(side * 3.1, .02, z); g.add(pool);
+    return { o, side, z, at: V(x - side * .02, .55, z), look: V(x, 1.75, z), mat: scr.children[1].material };
+  });
+  // a NIATian meets you at the door; a few others are looking around
+  const L = ch.people;
+  const guide = stand(g, L, 'Female_Adult_07', -1.3, .6, .8, 'talk');
+  stand(g, L, 'Male_Adult_04', 2.9, -8.3, Math.PI * .6, 'look');
+  stand(g, L, 'Female_Adult_08', -2.9, -16.2, -Math.PI * .6, 'photo');
+  stand(g, L, 'Male_Adult_10', 2.8, -24.4, Math.PI * .55, 'nod');
+  stand(g, L, 'Female_Adult_03', -2.8, -32.3, -Math.PI * .55, 'look');
+  const S0 = .14, STEP = .082, HOLD = .056;
+  const keys = [[0, [0, 6.0], [0, 1.8, -10]], [.06, [.2, 3.0], [-1.3, 1.6, .6]], [.12, [.2, 2.8], [-1.3, 1.6, .6]]];
+  posters.forEach((q, i) => {
+    const s0 = S0 + i * STEP, eye = [q.side * 1.45, q.z], tgt = [q.look.x, 1.75, q.z];
+    keys.push([s0, eye, tgt], [s0 + HOLD, eye, tgt]);
+    q.a = s0 - .006; q.b = s0 + HOLD + .004;
+  });
+  keys.push([.975, [0, -39.5], [0, 2.4, -44]], [1, [0, -39.8], [0, 2.4, -44]]);
+  ch.cam = walkRig(keys);
+  const viewing = p => p > .13 && p < .97;
+  ch.dist = p => viewing(p) ? 1.8 : 2.3;
+  ch.shoulder = p => viewing(p) ? 1.45 : 1;
+  bubble(ch, guide, 'Welcome to the Hall of Achievers!', .02, .065);
+  you(ch, .065, .095, 'Are these all NIATians?', 'talk');
+  bubble(ch, guide, 'Yes. Take a walk, one by one.', .095, .135);
+  toMe(ch, guide);
+  posters.forEach(q => vis(ch, q.a, q.b, { at: q.at, big: q.o.name, t: q.o.cap }));
+  you(ch, .972, 1.01, 'One day, my poster goes here.', 'nod');
+  ch.bounds = [-3.8, 3.8, -43.6, 8];
+  ch.meLook = p => { if (p < .135) return guide.headPos(V()); const q = posters.find(q => p >= q.a - .012 && p < q.b + .012); return q ? q.look : V(0, 2.6, -44); };
+  ch.update = (p, dt, t) => {
+    posters.forEach(q => { const on = inR(p, q.a, q.b) ? 1 : 0; q.k = (q.k || 0) + (on - (q.k || 0)) * Math.min(1, dt * 5); q.mat.emissiveIntensity = .45 + .5 * q.k; });
   };
   return ch;
 }
@@ -498,6 +609,7 @@ function buildClass() {
   bubble(ch, mentor, 'Go for it. Then show it on Demo Day.', .51, .58);
   bubble(ch, crew, 'Hey! Help us finish the rover?', .6, .655, 'q');
   you(ch, .65, .69, 'Sure! Show me.', 'nod');
+  toMe(ch, intro, crew);
   const crewB = bubble(ch, crew, 'Drag each part onto its glowing spot.', .7, .965);
   you(ch, .945, .985, 'I built that!', 'cheer2');
   bubble(ch, crew, 'Next: a paid industry project.', .965, 1.01);
@@ -861,6 +973,7 @@ function buildOffers() {
   you(ch, .655, .695, 'Congratulations!', 'clap');
   bubble(ch, hero, 'Your card’s next. See you here.', .8, .86);
   you(ch, .86, .92, 'I want MY card on this wall.', 'nod');
+  toMe(ch, r1, r2); ch.bubbles.forEach(b => { if (b.person === hero && b.a >= .8) b.toMe = true; });
   cue(ch, .5, 'success'); cue(ch, .505, 'applause'); cue(ch, .585, 'claps'); cue(ch, .74, 'pin');
   ch.bounds = [-8.7, 8.7, -8.6, 3.8];
   ch.meLook = p => p < .17 ? r1.headPos(V()) : p < .28 ? V(v.x, v.y, -8.9) : p < .36 ? V(vb.x, vb.y, -8.9) : p < .45 ? r2.headPos(V()) : p < .7 ? hero.headPos(V()) : p < .8 ? slot : hero.headPos(V());
@@ -953,7 +1066,8 @@ function buildHack() {
   vis(ch, .86, .93, { big: '₹3.5L', t: 'won at the OpenAI Academy × NxtWave Buildathon' });
   bubble(ch, win[2], 'And 1st prize at ITECHNO ’26!', .93, 1.01);
   vis(ch, .93, 1.01, { img: 'itechno', big: '1st Prize', t: 'ITECHNO ’26 · Takshashila University' });
-  cue(ch, .54, 'buzzer'); cue(ch, .66, 'success'); cue(ch, .68, 'applause'); cue(ch, .69, 'boom');
+  toMe(ch, host, demo);
+  cue(ch, .54, 'bell'); cue(ch, .66, 'success'); cue(ch, .68, 'applause'); 
   ch.bounds = [-10.6, 10.6, -14.6, 5.6];
   ch.meLook = p => p < .27 ? host.headPos(V()) : p < .46 ? demo.headPos(V()) : V(0, 2.6, -13);
   ch.meClip = p => p > .68 && p < .8 ? 'clap' : null;
@@ -1130,6 +1244,7 @@ function buildFest() {
   bubble(ch, builder, 'Want the real story? Call a NIATian.', .93, .965);
   vis(ch, .93, 1.01, { big: '15-min call', t: 'unfiltered, 1-on-1, with a current NIATian' });
   you(ch, .965, 1.01, 'Best. Day. Ever.', 'dance');
+  toMe(ch, friend, builder);
   cue(ch, .3, 'claps'); cue(ch, .445, 'claps'); cue(ch, .66, 'whoosh'); cue(ch, .893, 'success');
   ch.update = (p, dt, t) => {
     drive(friend, fPath, p, dt);
@@ -1358,9 +1473,13 @@ function updateVis(ch, p, show) {
     o.op = op;
     // sit just above the bubble of whoever is speaking (not your own), so the fact belongs to that person
     let sp = null;
-    for (const b of c.bubbles) if (b.op > .3 && b.cls !== 'mine' && (!sp || b.a > sp.a)) sp = b;
+    if (!o.at) for (const b of c.bubbles) if (b.op > .3 && b.cls !== 'mine' && (!sp || b.a > sp.a)) sp = b;
     const cw = o.el.offsetWidth, chh = o.el.offsetHeight;
-    if (sp) {
+    if (o.at) {
+      _v.copy(o.at).project(camera);
+      const tx = clamp((_v.x * .5 + .5) * W - cw / 2, 12, W - cw - (W > 820 ? 72 : 12)), ty = clamp((-_v.y * .5 + .5) * H + 10, top0, H - chh - 12);
+      if (!o.has) { o.x = tx; o.y = ty; o.has = true; } else { o.x += (tx - o.x) * .4; o.y += (ty - o.y) * .4; }
+    } else if (sp) {
       const tx = clamp(sp.sx - cw / 2, 12, W - cw - (W > 820 ? 72 : 12));
       let ty = sp.sy - sp.sh - chh - 14;
       if (ty < top0) ty = sp.sy + 16;
@@ -1512,10 +1631,12 @@ function frame(now) {
   if (camera.aspect < .8 && !c.portrait) { const y = _cp.y; _cp.sub(_ct).multiplyScalar(1.08).add(_ct); _cp.y = y; }
   if (!RM) { _cp.x += Math.sin(t * .5) * .012; _cp.y += Math.sin(t * .7) * .008; }
   if (ch.look) ch.look(_ct, _rt, dt);
+  camToPartner(ch, p, c, dt);
   camera.position.copy(_cp); camera.lookAt(_ct);
   placeMe(ch, p, c, pull, dt);
   // world
   ch.update(p, dt, t);
+  faceTalk(ch, p, dt);
   ch.fx.forEach(f => f(t));
   ch.people.forEach(per => per.update(dt));
   if (ch.late) ch.late(p);
@@ -1543,6 +1664,17 @@ $$('.tabs button').forEach(bt => bt.addEventListener('click', () => {
   $$('.faqs details').forEach(d => { d.hidden = d.dataset.t !== bt.dataset.t; });
 }));
 $$('.faqs details').forEach(d => { d.hidden = d.dataset.t !== 'g'; });
+/* universities: state filter, and the little chat that leads into it */
+const uniCount = $('.ucount');
+function showState(st) {
+  let n = 0;
+  $$('.unis li').forEach(li => { const on = st === 'all' || li.dataset.s === st; li.hidden = !on; if (on) n++; });
+  if (uniCount) uniCount.textContent = st === 'all' ? `Showing all ${n} partner universities.` : `${n} partner universit${n === 1 ? 'y' : 'ies'} in ${st}.`;
+}
+$$('.utabs button').forEach(bt => bt.addEventListener('click', () => { $$('.utabs button').forEach(x => x.classList.toggle('on', x === bt)); showState(bt.dataset.s); }));
+showState('all');
+const uchat = $('.uchat');
+if (uchat) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { uchat.classList.add('on'); ob.disconnect(); } }), { threshold: .4 }).observe(uchat);
 
 /* ------------------------------------------------------------ boot */
 async function boot() {
@@ -1552,7 +1684,7 @@ async function boot() {
   $$('img[data-photo]').forEach(im => { const o = ph[im.dataset.photo]; if (o) im.src = o.src; });
   await Promise.race([Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(600, 40)), document.fonts.load(F(900, 40))]), new Promise(r => setTimeout(r, 1500))]);
   await People.load(f => { bar.style.width = (f * 80) + '%'; });
-  [buildArrival, buildClass, buildOffers, buildHack, buildFest].forEach(b => b());
+  [buildArrival, buildHall, buildClass, buildOffers, buildHack, buildFest].forEach(b => b());
   CH.forEach(makeBubbleEls); CH.forEach(makeVisEls);
   bar.style.width = '95%';
   resize();
