@@ -1,5 +1,7 @@
 # NIAT: first-person walk-through (prototype)
 
+> A newer landing page lives in [`campus/`](campus/README.md): a walkable campus where you pick a stop, walk there and read about it.
+
 You scroll through one day at NIAT as a visitor (the student in the blue hoodie), seen from over your shoulder. Every scene is told as a conversation: NIATians talk to you and to each other in speech bubbles, and what you say shows in a maroon YOU bubble. Lines are short, and the fact behind each line (a number, a photo of a NIATian) shows in a card just above the speaker's bubble while it is said. Every fact comes from the content doc. Scenes are long, so each line stays up long enough to read. Each 3D scene is followed by a full-screen info slide with the key facts from the content doc.
 
 1. **Arrival**: you walk up to the building and in through the doors. Someone waves, and a host inside points you to Studio 3.
