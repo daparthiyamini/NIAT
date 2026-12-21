@@ -22,12 +22,13 @@ const angLerp = (a, b, t) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.c
 /* ------------------------------------------------------------ renderer */
 const canvas = $('#gl');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const COARSE = matchMedia('(pointer: coarse)').matches;           // phones and tablets
+renderer.setPixelRatio(Math.min(devicePixelRatio, COARSE ? 1.25 : 1.5));
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = COARSE ? T.PCFShadowMap : T.PCFSoftShadowMap;
 
 const scene = new T.Scene();
 const pmrem = new T.PMREMGenerator(renderer);
@@ -36,7 +37,7 @@ const camera = new T.PerspectiveCamera(42, 1, .05, 200);
 const hemi = new T.HemisphereLight(0xffffff, 0xcbb9a6, 1);
 const sun = new T.DirectionalLight(0xffffff, 2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: .5, far: 60 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
 scene.add(hemi, sun, sun.target);
@@ -762,8 +763,8 @@ function buildRover(g, BX, BY, BZ, laptop) {
     status() {
       const n = S.count;
       if (S.done) return { h: 'Rover online. You built that.', s: 'Six parts, power, code. That’s a real build, start to finish.', step: 3 };
-      if (S.stage === 2) return { h: 'Step 3 · Upload the code', s: S.upload > 0 ? 'Uploading rover.py…' : 'Click or tap the laptop to send the code to the rover.', step: 2 };
-      if (S.stage === 1) return { h: 'Step 2 · Power it on', s: 'Click or tap the glowing switch at the back of the rover.', step: 1 };
+      if (S.stage === 2) return { h: 'Step 3 · Upload the code', s: S.upload > 0 ? 'Uploading rover.py…' : (COARSE ? 'Tap' : 'Click') + ' the laptop to send the code to the rover.', step: 2 };
+      if (S.stage === 1) return { h: 'Step 2 · Power it on', s: (COARSE ? 'Tap' : 'Click') + ' the glowing switch at the back of the rover.', step: 1 };
       if (S.held) return { h: `Holding: ${S.held.name}`, s: S.hint || (S.snap ? 'That’s the spot. Let go!' : `Drag it to its glowing spot on the rover.`), step: 0 };
       return { h: `Step 1 · Fit the parts (${n}/6)`, s: S.hint || 'Drag a part from the tray onto its glowing spot. Or tap a part, then tap the spot.', step: 0 };
     },
@@ -771,7 +772,7 @@ function buildRover(g, BX, BY, BZ, laptop) {
       const pos = x.g.position;
       let best = null, bd = Infinity;
       for (const b of bays) { if (byKey[b.key].placed) continue; const w = bayW(b); const d = Math.hypot(w.x - pos.x, w.z - pos.z); if (d < bd) { bd = d; best = b; } }
-      if (best && best.key === x.key && bd < .17) { x.placed = true; S.hint = ''; SFX.play('snap'); }
+      if (best && best.key === x.key && bd < (COARSE ? .22 : .17)) { x.placed = true; S.hint = ''; SFX.play('snap'); }
       else if (best && bd < .09) { S.hint = `That spot is for the ${best.name.toLowerCase()}. Try the other glowing spot.`; x.at.copy(x.home); SFX.play('buzz'); }
       else x.at.set(clamp(pos.x, BX - .4, BX + .4), x.home.y, clamp(pos.z, BZ - 1.15, BZ + 1.15));
       S.count = parts.filter(q => q.placed).length;
@@ -798,7 +799,12 @@ function buildRover(g, BX, BY, BZ, laptop) {
       rover.position.z = BZ + .1 + (on ? Math.sin(t * 1.4) * .08 : 0);
     }
   };
-  // pointer: drag (mouse, pen, touch) or tap-tap
+  // pointer: drag (mouse, pen, touch) or tap-tap. A finger only has to land near a part, the switch or the laptop.
+  const _sp = V();
+  const scr = o => { o.getWorldPosition(_sp); _sp.project(camera); return [(_sp.x * .5 + .5) * innerWidth, (-_sp.y * .5 + .5) * innerHeight]; };
+  const tolOf = e => e.pointerType === 'mouse' ? 18 : 46;
+  const nearPart = e => { let best = null, bd = tolOf(e); parts.forEach(x => { if (x.placed) return; const q = scr(x.g), d = Math.hypot(q[0] - e.clientX, q[1] - e.clientY); if (d < bd) { bd = d; best = x; } }); return best; };
+  const nearObj = (o, e) => { const q = scr(o); return Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < tolOf(e) + 10; };
   const plane = new T.Plane(V(0, 1, 0), -(T0 + .14)), hitP = V();
   const pickables = []; parts.forEach(x => x.g.traverse(o => { if (o.isMesh) pickables.push(o); }));
   let downAt = null, dragMoved = false, clickHold = false;
@@ -818,14 +824,13 @@ function buildRover(g, BX, BY, BZ, laptop) {
       return false;
     },
     down(ray, e) {
-      if (S.stage === 1) { if (ray.intersectObject(swHit, false).length) { S.stage = 2; SFX.play('click'); return true; } return false; }
-      if (S.stage === 2) { if (!S.upload && ray.intersectObjects(laptop.hits, false).length) { S.upload = .001; SFX.play('beep'); return true; } return false; }
+      if (S.stage === 1) { if (ray.intersectObject(swHit, false).length || nearObj(swHit, e)) { S.stage = 2; SFX.play('click'); return true; } return false; }
+      if (S.stage === 2) { if (!S.upload && (ray.intersectObjects(laptop.hits, false).length || nearObj(laptop.hits[0], e))) { S.upload = .001; SFX.play('beep'); return true; } return false; }
       if (S.stage !== 0) return false;
       if (S.held) { place(S.held, ray); downAt = [e.clientX, e.clientY]; return true; }     // second tap: put it there
-      const hit = ray.intersectObjects(pickables, false)[0];
-      if (!hit) return false;
-      const x = byKey[hit.object.userData.part];
-      if (x.placed) return false;
+      const hit = ray.intersectObjects(pickables.filter(o => !byKey[o.userData.part].placed), false)[0];
+      const x = hit ? byKey[hit.object.userData.part] : nearPart(e);
+      if (!x || x.placed) return false;
       S.held = x; downAt = [e.clientX, e.clientY]; dragMoved = false; clickHold = false; S.hint = '';
       place(x, ray);
       return true;
@@ -835,6 +840,15 @@ function buildRover(g, BX, BY, BZ, laptop) {
       if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) dragMoved = true;
       place(S.held, ray);
     },
+    // would a press here grab something? (lets a finger drag without scrolling the page)
+    wants(ray, e) {
+      if (S.stage === 0) return !!S.held || ray.intersectObjects(pickables.filter(o => !byKey[o.userData.part].placed), false).length > 0 || !!nearPart(e);
+      if (S.stage === 1) return ray.intersectObject(swHit, false).length > 0 || nearObj(swHit, e);
+      if (S.stage === 2) return !S.upload && (ray.intersectObjects(laptop.hits, false).length > 0 || nearObj(laptop.hits[0], e));
+      return false;
+    },
+    holding: () => !!S.held,
+    cancel() { if (S.held && dragMoved) { const x = S.held; S.held = null; clickHold = false; downAt = null; S.snap = false; S.tryDrop(x); } },
     up() {
       if (!S.held) return;
       if (!dragMoved && !clickHold) { clickHold = true; downAt = null; return; }   // it was a tap: keep holding until the next tap
@@ -1366,7 +1380,7 @@ function buildVRWorld(parent, origin) {
       chute.visible = drop > 0 && drop < 1; chute.position.set(0, mix(34, 1.7, easeIO(drop)), 3 * (1 - drop)); canopy.rotation.y = t;
       const zr = mix(34, 14, lin(p, .715, .885)); zone.scale.set(zr, 1, zr);
       zoneM.opacity = .18 + .06 * Math.sin(t * 3);
-      setMsg(drop < 1 ? 'Dropping in…' : reload > 0 ? 'Reloading…' : p > .84 ? 'Zone closing! Last shots!' : 'Click or tap the drones to shoot');
+      setMsg(drop < 1 ? 'Dropping in…' : reload > 0 ? 'Reloading…' : p > .84 ? 'Zone closing! Last shots!' : (COARSE ? 'Tap' : 'Click') + ' the drones to shoot');
       for (const o of drones) {
         if (o.alive) {
           o.d.position.set(o.base.x + Math.sin(t * .8 + o.ph) * 2.2, o.base.y + Math.sin(t * 1.7 + o.ph) * .25, o.base.z + Math.cos(t * .5 + o.ph) * .8);
@@ -1447,7 +1461,7 @@ function updateBubbles(ch, p, show) {
   const W = innerWidth, H = innerHeight;
   CH.forEach(c => { if (c !== ch) c.bubbles.forEach(b => { if (b.el.style.opacity !== '0') b.el.style.opacity = 0; }); });
   if (!ch) return;
-  const capR = capRect;
+  const capR = capRect, taskR = taskEl.classList.contains('on') ? taskEl.getBoundingClientRect() : null;
   for (const b of ch.bubbles) {
     const mine = b.cls === 'mine', meOn = ch.me.root.visible;
     const op = show && (!mine || meOn) ? (b.a <= 0 ? 1 : lin(p, b.a, b.a + .012)) * (1 - lin(p, b.b - .012, b.b)) : 0;
@@ -1458,6 +1472,7 @@ function updateBubbles(ch, p, show) {
     const bw = b.el.offsetWidth / 2 + 12, bh = b.el.offsetHeight;
     let x = clamp((_v.x * .5 + .5) * W, bw, W - bw - (W > 820 ? 60 : 0)), y = clamp((-_v.y * .5 + .5) * H, 100 + bh, H - 20);
     if (capR && y > capR.top - 8 && y - bh < capR.bottom && x - bw < capR.right && x + bw > capR.left) y = capR.top - 14;
+    if (taskR && y > taskR.top - 8 && y - bh < taskR.bottom + 8 && x - bw < taskR.right && x + bw > taskR.left) y = taskR.bottom + bh + 18;
     b.op = op; b.sx = x; b.sy = y; b.sh = bh;
     b.el.style.opacity = op;
     b.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${(.85 + .15 * op).toFixed(3)})`;
@@ -1534,16 +1549,21 @@ function updateTask(ch, p, show) {
 /* the page waits for you at the bench: you can't scroll past until the rover runs (scrolling back is fine) */
 let navJump = 0, lastY = scrollY;
 addEventListener('click', e => { if (e.target.closest('a[href^="#"], #rail button')) navJump = performance.now(); }, true);
-addEventListener('scroll', () => {
+function lockInfo() {
   const ci = CH.findIndex(c => c.id === 'ch-class'), b = ci >= 0 && CH[ci].task;
+  if (!b || b.done || NOLOCK || performance.now() - navJump < 2000 || !geo[ci]) return null;
+  const G = geo[ci];
+  return { y: G.top + .92 * (G.h - innerHeight), start: G.top + .66 * (G.h - innerHeight), end: G.top + G.h + innerHeight * 3 };
+}
+let nudgeAt = 0;
+function nudge() { const n = performance.now(); if (n - nudgeAt < 600) return; nudgeAt = n; taskEl.classList.remove('nudge'); void taskEl.offsetWidth; taskEl.classList.add('nudge'); }
+addEventListener('scroll', () => {
   const y = scrollY, prev = lastY; lastY = y;
-  if (!b || b.done || NOLOCK || performance.now() - navJump < 2000 || !geo[ci]) return;
-  const G = geo[ci], lockY = G.top + .92 * (G.h - innerHeight), startY = G.top + .66 * (G.h - innerHeight);
-  if (y > lockY && prev >= startY - 4 && y < G.top + G.h + innerHeight * 3) {
-    scrollTo(0, lockY); lastY = lockY;
-    taskEl.classList.remove('nudge'); void taskEl.offsetWidth; taskEl.classList.add('nudge');
-  }
+  const L = lockInfo(); if (!L) return;
+  if (y > L.y && prev >= L.start - 4 && y < L.end) { scrollTo(0, L.y); lastY = L.y; nudge(); }
 }, { passive: true });
+// mouse wheel / trackpad: simply don't go further at the lock, instead of jumping back
+addEventListener('wheel', e => { const L = lockInfo(); if (L && e.deltaY > 0 && scrollY >= L.y - 2 && scrollY < L.end) { e.preventDefault(); nudge(); } }, { passive: false });
 
 /* pointer: pick, drag and drop in the 3D scene, when a scene asks for it */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
@@ -1564,6 +1584,22 @@ addEventListener('pointermove', e => {
   document.body.classList.toggle('canpick', !held && hot.hover(ray));
 });
 addEventListener('pointerup', e => { if (!hot) return; aim(e); hot.up(ray, e); grabbing = false; });
+addEventListener('pointercancel', () => { if (hot && hot.cancel) hot.cancel(); grabbing = false; });
+/* touch: a finger that lands on a part (or the switch, or the laptop) drags it instead of scrolling the page.
+   Everywhere else the page scrolls as usual, except past the lock at the bench. */
+let touchY0 = 0;
+addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) return;
+  const t = e.touches[0]; touchY0 = t.clientY;
+  if (!hot || !hot.wants || e.target.closest('a,button,.nav,#task')) return;
+  aim(t);
+  if (hot.wants(ray, t)) e.preventDefault();
+}, { passive: false, capture: true });
+addEventListener('touchmove', e => {
+  if (grabbing || (hot && hot.holding && hot.holding())) { if (e.cancelable) e.preventDefault(); return; }
+  const L = lockInfo();
+  if (L && e.touches.length === 1 && touchY0 - e.touches[0].clientY > 0 && scrollY >= L.y - 2 && scrollY < L.end && e.cancelable) { e.preventDefault(); nudge(); }
+}, { passive: false });
 
 /* ------------------------------------------------------------ lighting per scene */
 let litFor = null;
@@ -1716,7 +1752,8 @@ async function boot() {
   resize();
   CH.forEach(ch => { ch.group.visible = true; ch.update(0, .016, 0); ch.people.forEach(x => x.update(.016)); applyLight(ch); const c = ch.cam(0); camera.position.copy(c.pos); camera.lookAt(c.tgt); renderer.compile(scene, camera); ch.group.visible = false; });
   litFor = null;
-  addEventListener('resize', resize);
+  let rzT = 0, rzW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rzT); if (COARSE && innerWidth === rzW) rzT = setTimeout(resize, 180); else { rzW = innerWidth; resize(); } });
   $('#loader').classList.add('done');
   bar.style.width = '100%';
   window.__niat = { CH, camera };
