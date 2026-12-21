@@ -232,6 +232,8 @@ function chapter(def) {
 }
 function bubble(ch, person, text, a, b, cls = '', dy = .42) { const o = { person, text, a, b, cls, dy }; ch.bubbles.push(o); return o; }
 /* something you say: a bubble over your head (or a subtitle when the camera is your eyes). clip: what your body does meanwhile */
+/* a fact card shown beside the conversation: { big, t, img } */
+function vis(ch, a, b, o) { (ch.vis || (ch.vis = [])).push(Object.assign({ a, b }, o)); }
 function you(ch, a, b, text, clip) { const o = { a, b, text, clip }; ch.you.push(o); o.bub = bubble(ch, ch.me, text, a, b, 'mine', .46); return o; }
 /* first-person keys: [p, [x,z] or [x,y,z], look-at [x,y,z]] */
 function walkRig(keys) { return camRig(keys.map(([p, pos, tgt]) => [p, pos.length === 2 ? [pos[0], EYE, pos[1]] : pos, tgt])); }
@@ -300,18 +302,16 @@ function buildArrival() {
     [.82, [.1, -8.4], [-1.3, 1.55, -10.6]],
     [1, [.2, -10.4], [.4, 1.5, -21]]
   ]);
-  bubble(ch, c, 'Hi! First day visiting?', .24, .3, 'q');
-  you(ch, .295, .335, 'Yes! First time here.', 'wave');
-  bubble(ch, d, 'Wait till you see the Offer Wall inside.', .33, .385);
-  you(ch, .45, .52, 'So this is NIAT…', 'look');
-  bubble(ch, host, 'Hey! I’m a 2nd-year here. Welcome to NIAT!', .62, .675);
-  you(ch, .67, .71, 'Hi! Is NIAT my university?', 'talk');
-  bubble(ch, host, 'No. Your B.Tech comes from one of 35+ UGC-approved partner universities.', .705, .765);
-  bubble(ch, host, 'NIAT is the upskilling you do alongside it.', .76, .805);
-  you(ch, .8, .84, 'What do you learn here?', 'talk');
-  bubble(ch, host, 'AI/ML, Robotics and Data Science. By building, from day one.', .835, .895);
-  you(ch, .89, .925, 'Can you show me around?', 'talk');
-  bubble(ch, host, 'Sure! Studio 3 first.', .92, 1.01);
+  bubble(ch, c, 'Hi! First time here?', .24, .31, 'q');
+  you(ch, .31, .37, 'Yes! Just visiting.', 'wave');
+  bubble(ch, host, 'Hey! Welcome to NIAT.', .6, .66);
+  you(ch, .66, .71, 'Is NIAT my university?', 'talk');
+  bubble(ch, host, 'No. Your B.Tech is from a partner university.', .71, .79);
+  vis(ch, .71, .87, { big: '35+', t: 'UGC-approved partner universities' });
+  bubble(ch, host, 'NIAT is the upskilling alongside it.', .79, .87);
+  you(ch, .87, .91, 'What will I learn?', 'talk');
+  bubble(ch, host, 'AI/ML, Robotics and Data Science.', .91, 1.01);
+  vis(ch, .91, 1.01, { big: 'AI/ML · Robotics · Data Science', t: 'built hands-on, from day one' });
   ch.bounds = [-30, 30, -21, 40];
   ch.dist = p => mix(5.2, 2.3, easeIO(lin(p, .06, .3)));
   ch.shoulder = p => lin(p, .06, .3);
@@ -406,26 +406,22 @@ function buildClass() {
     if (camera.aspect < .8) { const k = easeIO(Math.min(lin(p, .64, .7), 1 - lin(p, .94, 1))); if (k > 0) { c.pos.lerp(PP, k); c.tgt.lerp(PT, k); c.portrait = true; } }
     return c;
   };
-  bubble(ch, intro, 'Welcome to Studio 3! No lectures here.', .02, .07);
-  you(ch, .065, .1, 'Wait… no lectures?', 'talk');
-  bubble(ch, intro, 'Nope. Mentors walk the floor while we build.', .095, .14);
-  you(ch, .135, .17, 'What do 1st-years build?', 'talk');
-  bubble(ch, intro, 'Year 1 is Decode: AI foundations, built from week one.', .165, .21);
-  bubble(ch, intro, 'Year 2 is Develop: AI systems, and your first stipend.', .205, .25);
-  bubble(ch, mentor, 'Good. Now plot the test loss too.', .25, .29);
-  bubble(ch, checked, 'On it.', .28, .31, 'q');
-  bubble(ch, s1, 'Why is my model overfitting?', .3, .36, 'q', .55);
-  bubble(ch, s3, 'Can we test it on real data?', .34, .39, 'q', .55);
-  bubble(ch, solver, 'I think I’ve got it. Can I show?', .38, .44, 'q', .55);
-  bubble(ch, mentor, 'Go for it. Walk us through it.', .43, .48);
-  you(ch, .47, .51, 'First-years are doing this?', 'talk');
-  bubble(ch, solver, 'Dropout + more data → loss 0.08', .51, .555);
-  bubble(ch, mentor, 'That’s the build. Show it on Demo Day.', .55, .6);
-  bubble(ch, crew, 'Hey, you! Help us finish the rover?', .6, .655, 'q');
+  bubble(ch, intro, 'Welcome to Studio 3!', .02, .08);
+  you(ch, .08, .13, 'What happens here?', 'talk');
+  bubble(ch, intro, 'We build. Mentors walk the floor.', .13, .2);
+  bubble(ch, intro, 'Year 1 is Decode. Year 2 is Develop.', .2, .27);
+  vis(ch, .2, .33, { big: 'Decode → Develop → Architect → Launch', t: 'the 4-year path, alongside your B.Tech' });
+  you(ch, .27, .33, 'And when do I earn?', 'talk');
+  bubble(ch, intro, 'Your first stipend comes in Develop.', .33, .39);
+  bubble(ch, s1, 'Why is my model overfitting?', .39, .45, 'q', .55);
+  bubble(ch, solver, 'I think I’ve got it. Can I show?', .45, .51, 'q', .55);
+  bubble(ch, mentor, 'Go for it. Then show it on Demo Day.', .51, .58);
+  bubble(ch, crew, 'Hey! Help us finish the rover?', .6, .655, 'q');
   you(ch, .65, .69, 'Sure! Show me.', 'nod');
   const crewB = bubble(ch, crew, 'Drag each part onto its glowing spot.', .7, .965);
   you(ch, .945, .985, 'I built that!', 'cheer2');
-  bubble(ch, crew, 'Next for you: a paid ₹30,000+ industry project.', .965, 1.01);
+  bubble(ch, crew, 'Next: a paid industry project.', .965, 1.01);
+  vis(ch, .955, 1.01, { big: 'Min. ₹30,000', t: 'paid real-world industry project' });
   ch.bounds = [-7.7, 8.2, -9.6, 4.2];
   ch.pull = p => 1 - lin(p, .62, .69) + lin(p, .94, .985);
   ch.meLook = p => p < .25 ? intro.headPos(V()) : p < .33 ? mentor.headPos(V()) : p < .38 ? s3.headPos(V()) : p < .6 ? solver.headPos(V()) : p < .7 ? crew.headPos(V()) : null;
@@ -671,9 +667,9 @@ function buildOffers() {
   const g = ch.group;
   room(g, { x0: -9, x1: 9, z0: -9, z1: 4, h: 3.6, floor: 0xC9A98A });
   box(g, 18, 3.6, .05, 0xFBF5EE, 0, 0, -8.97);
-  label(g, ['THE OFFER WALL'], 6.4, .62, -6.9, 3.15, -8.9, 0, '#991B1B', 900);
-  label(g, ['PAID INTERNSHIPS IN 1ST & 2ND YEAR'], 6.4, .3, -6.9, 2.68, -8.9, 0, '#B45309', 900);
-  label(g, ['+ GRIT AWARDS 2026 · PINNED BY NIATIANS'], 6.4, .18, -6.9, 2.3, -8.9, 0, '#475569', 700);
+  label(g, ['THE OFFER WALL'], 6.4, .62, -5.5, 3.15, -8.9, 0, '#991B1B', 900);
+  label(g, ['PAID INTERNSHIPS · STARTUPS · WINS'], 6.4, .3, -5.5, 2.68, -8.9, 0, '#B45309', 900);
+  label(g, ['+ GRIT AWARDS 2026 · PINNED BY NIATIANS'], 6.4, .18, -5.5, 2.3, -8.9, 0, '#475569', 700);
   const tints = ['#1E293B', '#7F1D1D', '#0F766E', '#1D4ED8', '#9A3412', '#4C1D95', '#334155', '#B45309'];
   const companies = ['Pavaman Aviation', 'Digantara', 'Decentro', 'Shopflo', 'Blurgs AI', 'Kushi Baby', 'Mage Data', 'Fresh Bus', 'Neurosensum',
     'Platform Commons', 'Wendor', 'Indrones', 'Capserv', '2care.ai', 'Param AI', 'Donatekart', 'Saleassist', 'Zudu.Ai', 'Phosphene AI', 'Vadoo', 'Eventbee', 'Leher', 'TynyBay'];
@@ -701,7 +697,7 @@ function buildOffers() {
     box(g, .04, .04, .02, 0x991B1B, x, y + chh / 2 - .07, -8.88);
     cardsAt[r + ',' + cI] = V(x, y, -8.9);
   }
-  const newCard = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: offerCard({ isNew: true, year: '2ND YEAR', company: 'SDE Intern', title: 'SDE Intern', sub: 'Paid · offer accepted' }), roughness: .6, emissive: 0xFFB218, emissiveIntensity: .12 }));
+  const newCard = new T.Mesh(new T.PlaneGeometry(cw, chh), new T.MeshStandardMaterial({ map: offerCard({ isNew: true, company: 'SDE Intern', title: 'SDE Intern', sub: 'Paid · offer accepted' }), roughness: .6, emissive: 0xFFB218, emissiveIntensity: .12 }));
   newCard.position.copy(slot).add(V(0, 0, .02)); g.add(newCard);
   // highlight: the card you are looking at steps out of the wall and glows, with an amber frame behind it
   const halo = new T.Mesh(new T.PlaneGeometry(cw + .12, chh + .12), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
@@ -732,7 +728,7 @@ function buildOffers() {
     txt(c, 'STIPENDS EARNED BY NIATIANS', 60, 90, F(800, 44), '#FFB218', 'left', 3);
     txt(c, '₹2.92 Cr', 60, 280, F(900, 210), '#FFFFFF', 'left', -4);
     txt(c, '200+ NIATians in paid internships', 60, 470, F(600, 56), '#E2E8F0');
-    txt(c, 'during the 1st and 2nd year', 60, 560, F(500, 48), '#94A3B8');
+    txt(c, '100+ startups launched', 60, 560, F(500, 48), '#94A3B8');
   });
   screen(g, stats, 3.4, 1.95, -8.85, 1.25, -4.2, Math.PI / 2);
   const sofa = (x, z, ry) => { const s = new T.Group(); s.position.set(x, 0, z); s.rotation.y = ry; g.add(s); box(s, 2.2, .42, .9, 0x7F1D1D, 0, 0, 0, { r: .9 }); box(s, 2.2, .5, .22, 0x7F1D1D, 0, .42, -.34, { r: .9 }); box(s, .2, .3, .9, 0x7F1D1D, -1.1, .42, 0, { r: .9 }); box(s, .2, .3, .9, 0x7F1D1D, 1.1, .42, 0, { r: .9 }); };
@@ -755,30 +751,35 @@ function buildOffers() {
     [.26, [v.x + .1, -6.6], [v.x, v.y - .05, -8.9]],
     [.3, [vb.x + .2, -6.8], [vb.x, vb.y, -8.9]],
     [.36, [vb.x + .2, -6.8], [vb.x, vb.y, -8.9]],
-    [.41, [-3.4, -5.6], [-6.3, 1.5, -7.4]],
-    [.47, [-1.2, -5.9], [2.4, 1.45, -4.6]],
+    [.41, [-.2, -1.4], [-7.0, 1.7, -6.3]],
+    [.47, [-.6, -3.4], [2.4, 1.45, -4.6]],
     [.6, [-.6, -6.0], [2.6, 1.45, -4.4]],
     [.71, [.2, -6.3], [slot.x, 1.55, -8.9]],
     [.79, [.4, -6.4], [slot.x, 1.45, -8.9]],
     [.86, [.5, -6.2], [slot.x + .6, 1.5, -7.4]],
     [1, [.3, -6.6], [-.6, 1.7, -8.9]]
   ]);
-  bubble(ch, r1, 'Welcome to our Offer Wall!', .02, .06);
-  you(ch, .055, .09, 'Whoa. All of these are NIATians?', 'talk');
-  bubble(ch, r1, 'Yep! 200+ of us in paid internships, in 1st and 2nd year.', .085, .13);
-  bubble(ch, r1, '₹2.92 Cr in stipends so far.', .125, .17);
-  bubble(ch, r1, 'That’s Vedant. ₹1.2L US stipend at OpenTelemetry, in 2nd year!', .18, .25);
-  you(ch, .245, .28, 'In 2nd year?!', 'talk');
-  bubble(ch, r1, 'And Vaibhavi: ₹50,000 at Deccan AI. Also 2nd year.', .285, .34);
-  bubble(ch, r2, 'Not just internships. 100+ NIATian startups too.', .37, .41);
-  bubble(ch, r2, 'EditCo, built by 2nd-years, made ₹30L+.', .405, .445);
+  bubble(ch, r1, 'Welcome to the Offer Wall!', .02, .07);
+  you(ch, .07, .11, 'All of these are NIATians?', 'talk');
+  bubble(ch, r1, 'Yes! 200+ in paid internships.', .11, .17);
+  vis(ch, .11, .17, { big: '200+', t: 'NIATians in paid internships' });
+  bubble(ch, r1, '₹2.92 Cr in stipends so far.', .17, .22);
+  vis(ch, .17, .22, { big: '₹2.92 Cr', t: 'earned in stipends by NIATians' });
+  bubble(ch, r1, 'That’s Vedant, at OpenTelemetry.', .22, .27);
+  vis(ch, .22, .3, { img: 'vedant', big: '₹1.2L US stipend', t: 'Vedant Malode · OpenTelemetry · 2nd year' });
+  you(ch, .27, .3, 'In 2nd year?!', 'talk');
+  bubble(ch, r1, 'And Vaibhavi, at Deccan AI.', .3, .36);
+  vis(ch, .3, .36, { img: 'vaibhavi', big: '₹50,000 stipend', t: 'Vaibhavi · SDE intern · Deccan AI' });
+  bubble(ch, r2, '100+ NIATian startups, too.', .37, .41);
+  vis(ch, .37, .45, { big: '100+ startups', t: 'EditCo · Nyronix · Let Make It Happen · Innfill' });
+  bubble(ch, r2, 'EditCo made ₹30L+.', .41, .45);
   bubble(ch, hero, 'Wait… WAIT.', .455, .5, 'q');
-  bubble(ch, hero, 'I got a paid internship! In my 1st year!', .5, .58, 'win');
-  bubble(ch, f1, 'Congrats!! 1st year and already paid!', .58, .63);
+  bubble(ch, hero, 'I got a paid internship!', .5, .58, 'win');
+  bubble(ch, f1, 'Congrats!! That’s huge!', .58, .63);
   bubble(ch, f2, 'Go pin it on the wall!', .625, .66, 'q');
-  you(ch, .655, .695, 'Congrats! That’s huge.', 'clap');
+  you(ch, .655, .695, 'Congratulations!', 'clap');
   bubble(ch, hero, 'Your card’s next. See you here.', .8, .86);
-  you(ch, .86, .92, 'Okay. I want MY card on this wall.', 'nod');
+  you(ch, .86, .92, 'I want MY card on this wall.', 'nod');
   ch.bounds = [-8.7, 8.7, -8.6, 3.8];
   ch.meLook = p => p < .17 ? r1.headPos(V()) : p < .28 ? V(v.x, v.y, -8.9) : p < .36 ? V(vb.x, vb.y, -8.9) : p < .45 ? r2.headPos(V()) : p < .7 ? hero.headPos(V()) : p < .8 ? slot : hero.headPos(V());
   ch.meClip = p => inR(p, .5, .6) ? 'clap' : null;
@@ -846,32 +847,37 @@ function buildHack() {
     [0, [8.6, 4.4], [0, 1.6, -6]],
     [.16, [4.0, .2], [.2, 1.0, -2.6]],
     [.3, [1.6, -.4], [0, 1.05, -2.6]],
-    [.42, [1.3, -3.4], [0, 3.0, -14]],
+    [.44, [1.6, -.4], [0, 1.05, -2.6]],
+    [.52, [1.3, -3.4], [0, 3.0, -14]],
     [.6, [.9, -5.2], [0, 2.7, -14]],
     [.8, [.9, -6.9], [.3, 1.8, -12]],
     [1, [.6, -8.3], [.3, 1.9, -13]]
   ]);
-  bubble(ch, host, 'Welcome to the 24-hour hackathon!', .02, .06);
-  you(ch, .055, .09, 'Everyone’s still coding?', 'talk');
-  bubble(ch, host, 'Since last night! This is how we train for ICPC.', .085, .13);
-  bubble(ch, host, '12 NIATians in 4 teams made ICPC Regionals.', .125, .17);
-  bubble(ch, host, 'Go say hi to Team 2!', .165, .2);
-  bubble(ch, teams[0][2], 'Push it, push it, we’re live!', .19, .23, 'q');
-  bubble(ch, demo, 'Hey! Want to see? It triages patients from a voice note.', .22, .28);
-  you(ch, .275, .31, 'That’s actually useful!', 'nod');
-  bubble(ch, demo, 'NIATians have shipped 2,080+ projects. This one’s ours.', .305, .36);
-  bubble(ch, teams[2][1], 'Ten minutes! TEN!', .4, .46, 'q');
-  bubble(ch, win[1], 'WE WON!!!', .76, .83, 'win');
-  you(ch, .825, .87, 'Team 5!! Let’s gooo!', 'cheer2');
-  bubble(ch, win[0], 'NIATians won ₹3.5L at the OpenAI Academy × NxtWave Buildathon too!', .87, .95);
+  bubble(ch, host, 'Welcome to the 24-hour hackathon!', .02, .08);
+  vis(ch, .02, .12, { big: '24 hours', t: 'build culture: hackathons, robotics labs, demo days' });
+  you(ch, .08, .12, 'Everyone’s still coding?', 'talk');
+  bubble(ch, host, 'Yes! We train for ICPC too.', .12, .18);
+  bubble(ch, host, '4 of our teams made ICPC Regionals.', .18, .25);
+  vis(ch, .18, .25, { big: '12 NIATians · 4 teams', t: 'qualified for ICPC Regionals' });
+  bubble(ch, host, 'Go see Team 2’s build!', .25, .29);
+  bubble(ch, demo, 'Hi! Want to see what we shipped?', .29, .34);
+  you(ch, .34, .38, 'Yes, show me!', 'nod');
+  bubble(ch, demo, 'NIATians have shipped 2,080+ projects.', .38, .45);
+  vis(ch, .38, .45, { big: '2,080+ projects', t: 'NeuroNexas AI · AI Health Companion · Smart Helmet SOS' });
+  bubble(ch, win[1], 'WE WON!!!', .76, .82, 'win');
+  you(ch, .82, .86, 'Team 5!! Let’s go!', 'cheer2');
+  bubble(ch, win[0], 'NIATians won the OpenAI Buildathon too!', .86, .93);
+  vis(ch, .86, .93, { big: '₹3.5L', t: 'won at the OpenAI Academy × NxtWave Buildathon' });
+  bubble(ch, win[2], 'And 1st prize at ITECHNO ’26!', .93, 1.01);
+  vis(ch, .93, 1.01, { img: 'itechno', big: '1st Prize', t: 'ITECHNO ’26 · Takshashila University' });
   ch.bounds = [-10.6, 10.6, -14.6, 5.6];
-  ch.meLook = p => p < .2 ? host.headPos(V()) : p < .38 ? demo.headPos(V()) : V(0, 2.6, -13);
+  ch.meLook = p => p < .27 ? host.headPos(V()) : p < .46 ? demo.headPos(V()) : V(0, 2.6, -13);
   ch.meClip = p => p > .68 && p < .8 ? 'clap' : null;
   let lastLabel = '';
   ch.update = (p, dt, t) => {
-    demo.lookAt(inR(p, .16, .38) ? ME : null);
-    host.lookAt(p < .22 ? ME : null);
-    teams[1].forEach((s, i) => { if (i) s.lookAt(inR(p, .18, .34) ? ME : null); });
+    demo.lookAt(inR(p, .26, .46) ? ME : null);
+    host.lookAt(p < .29 ? ME : null);
+    teams[1].forEach((s, i) => { if (i) s.lookAt(inR(p, .28, .45) ? ME : null); });
     const left = Math.round((1 - lin(p, .08, .54)) * 3599);
     const lbl = p < .54 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : p < .62 ? 'TIME' : 'WIN';
     if (lbl !== lastLabel) { lastLabel = lbl; clock.userData.redraw(drawClock(lbl, p)); }
@@ -895,12 +901,11 @@ function drawClock(label) {
     if (label === 'WIN') {
       txt(g, 'WINNER', w / 2, 300, F(800, 90), '#FFB218', 'center', 10);
       txt(g, 'TEAM 5', w / 2, 510, F(900, 230), '#FFFFFF', 'center', -4);
-      txt(g, 'AI triage for rural clinics', w / 2, 730, F(500, 64), '#CBD5E1', 'center');
     } else if (label === 'TIME') {
       txt(g, "TIME'S UP", w / 2, 520, F(900, 280), '#FFB218', 'center', -4);
     } else {
       txt(g, '23:' + label, w / 2, 520, F(800, 330), '#FFB218', 'center', 4);
-      txt(g, 'LEFT TO SHIP  ·  42 TEAMS  ·  1 STAGE', w / 2, 790, F(600, 58), '#94A3B8', 'center', 6);
+      txt(g, 'LEFT TO SHIP', w / 2, 790, F(600, 58), '#94A3B8', 'center', 6);
     }
   };
 }
@@ -949,12 +954,12 @@ function buildFest() {
   box(g, 3.4, .03, 3.4, glow(0x0E7490, .5), VX, .01, VZ).receiveShadow = true;
   for (const s of [-1, 1]) box(g, .14, 3, .14, 0x111827, VX + s * 1.7, 0, VZ + 1.7);
   box(g, 3.54, .5, .14, 0x0F172A, VX, 3, VZ + 1.7);
-  label(g, ['VR ZONE · BUILT BY 2ND YEARS'], 3.2, .24, VX - 1.6, 3.25, VZ + 1.78, 0, '#7DF9FF', 800);
+  label(g, ['VR ZONE'], 3.2, .24, VX - 1.6, 3.25, VZ + 1.78, 0, '#7DF9FF', 800);
   const vrScr = canvasTex(1400, 800, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1E1B4B'); gr.addColorStop(1, '#0E7490'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(125,249,255,.5)'; c.lineWidth = 3; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(w / 2, h * .55); c.lineTo(i / 13 * w * 2 - w / 2, h); c.stroke(); }
     [[.3, .3, '#F0ABFC'], [.6, .22, '#7DF9FF'], [.75, .42, '#FFB218'], [.45, .45, '#7DF9FF']].forEach(([x, y, col]) => { c.fillStyle = col; c.beginPath(); c.arc(x * w, y * h, 34, 0, 7); c.fill(); });
-    txt(c, 'NEON DROP · BUILT BY 2ND YEARS', 50, 60, F(800, 44), '#FFB218', 'left', 2);
+    txt(c, 'NEON DROP', 50, 60, F(800, 44), '#FFB218', 'left', 2);
   });
   screen(g, vrScr, 3.2, 1.8, VX + 2.1, 1.3, VZ - .2, -Math.PI / 2, 0x020617, 1);
   const cyan = new T.PointLight(0x38BDF8, 16, 8, 2); cyan.position.set(VX, 2.6, VZ); g.add(cyan);
@@ -973,7 +978,7 @@ function buildFest() {
     { p: .28, x: 4.4, z: .4, clip: 'wave', ry: .9 }, { p: .33, x: 4.4, z: .4, clip: 'talk', ry: .9 }, { p: .38, x: 4.4, z: .4, clip: 'talk', ry: .9 },
     { p: .44, x: .1, z: -5.0, clip: 'dance', ry: .9 }, { p: 1, x: .1, z: -5.0, clip: 'dance', ry: .9 }
   ]);
-  // a 2nd-year from the VR booth comes over to invite you
+  // a NIATian from the VR booth comes over to invite you
   const builder = stand(g, L, 'Male_Adult_08', VX - 1.4, VZ + 1.2, -2, 'idle');
   const bPath = makePath([
     { p: 0, x: VX - 1.4, z: VZ + 1.2, clip: 'idle', ry: -2 }, { p: .49, x: VX - 1.4, z: VZ + 1.2 },
@@ -1033,11 +1038,13 @@ function buildFest() {
   you(ch, .32, .355, 'Me? I can’t dance!', 'talk');
   bubble(ch, friend, 'Everyone can. Come!', .35, .4);
   you(ch, .44, .48, 'Okay… this is FUN!', 'dance');
-  bubble(ch, friend, 'Clubs, sports, fests. Life here isn’t only code.', .475, .52);
-  bubble(ch, builder, 'Hey! Try the VR battle game we built?', .52, .565, 'q');
-  you(ch, .56, .6, 'A battle game? I’m in!', 'nod');
+  bubble(ch, friend, 'Life here isn’t only code.', .475, .52);
+  vis(ch, .475, .56, { big: 'Clubs · Fests · Sports', t: 'AI, Robotics, ICPC, Startup Cell · Dandiya · live stage' });
+  bubble(ch, builder, 'Hey! Try the VR game?', .52, .565, 'q');
+  you(ch, .56, .6, 'I’m in!', 'nod');
   const result = bubble(ch, builder, 'Not bad for day one!', .893, .93, 'win');
-  bubble(ch, builder, 'Want the real story? Book a 15-min call with a NIATian.', .93, .965);
+  bubble(ch, builder, 'Want the real story? Call a NIATian.', .93, .965);
+  vis(ch, .93, 1.01, { big: '15-min call', t: 'unfiltered, 1-on-1, with a current NIATian' });
   you(ch, .965, 1.01, 'Best. Day. Ever.', 'dance');
   ch.update = (p, dt, t) => {
     drive(friend, fPath, p, dt);
@@ -1058,7 +1065,7 @@ function buildFest() {
   };
   return ch;
 }
-/* NEON DROP: an original VR arena shooter, built by the 2nd-years in the story.
+/* NEON DROP: an original VR arena shooter made for this page.
    You drop in from the sky, the zone closes in, hover-drones strafe between cover. Click or tap to shoot. */
 function buildVRWorld(parent, origin) {
   const g = new T.Group(); g.position.copy(origin); parent.add(g); g.visible = false;
@@ -1247,6 +1254,23 @@ function updateBeats(i, p) {
   }));
   beats[i].forEach(bt => { if (bt.op > .3 && bt.el.classList.contains('cap')) capRect = bt.el.getBoundingClientRect(); });
 }
+const visLayer = $('#vis');
+function makeVisEls(ch) {
+  (ch.vis || []).forEach(o => {
+    o.el = document.createElement('div'); o.el.className = 'vcard' + (o.img ? ' ph' : '');
+    if (o.img) { const im = new Image(); const src = (window.NIAT_PHOTOS || {})[o.img]; if (src) im.src = src.src; im.alt = ''; o.el.appendChild(im); }
+    const d = document.createElement('div'); d.innerHTML = `<b></b><span></span>`; d.querySelector('b').textContent = o.big; d.querySelector('span').textContent = o.t;
+    o.el.appendChild(d); visLayer.appendChild(o.el);
+  });
+}
+function updateVis(ch, p, show) {
+  CH.forEach(c => (c.vis || []).forEach(o => {
+    const op = show && c === ch ? lin(p, o.a, o.a + .015) * (1 - lin(p, o.b - .015, o.b)) : 0;
+    if (o.op === op) return; o.op = op;
+    o.el.style.opacity = op; o.el.style.visibility = op < .01 ? 'hidden' : 'visible';
+    o.el.style.transform = `translateY(${((1 - op) * 16).toFixed(1)}px)`;
+  }));
+}
 const youEl = $('#youline'), youTxt = $('#youline span');
 let youCur = null;
 function updateYou(ch, p, show) {
@@ -1399,6 +1423,7 @@ function frame(now) {
   updateBeats(active, p);
   updateBubbles(ch, p, inside && !covered);
   updateYou(ch, p, inside && !covered);
+  updateVis(ch, p, inside && !covered);
   updateTask(ch, p, inside && !covered);
   const iris = ch.iris ? ch.iris(p) : 0;
   irisEl.style.opacity = iris.toFixed(3);
@@ -1427,7 +1452,7 @@ async function boot() {
   await Promise.race([Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(600, 40)), document.fonts.load(F(900, 40))]), new Promise(r => setTimeout(r, 1500))]);
   await People.load(f => { bar.style.width = (f * 80) + '%'; });
   [buildArrival, buildClass, buildOffers, buildHack, buildFest].forEach(b => b());
-  CH.forEach(makeBubbleEls);
+  CH.forEach(makeBubbleEls); CH.forEach(makeVisEls);
   bar.style.width = '95%';
   resize();
   CH.forEach(ch => { ch.group.visible = true; ch.update(0, .016, 0); ch.people.forEach(x => x.update(.016)); applyLight(ch); const c = ch.cam(0); camera.position.copy(c.pos); camera.lookAt(c.tgt); renderer.compile(scene, camera); ch.group.visible = false; });
