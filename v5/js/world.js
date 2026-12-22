@@ -489,9 +489,9 @@ function buildClimb(logo) {
   });
   trace.wrapS = trace.wrapT = T.RepeatWrapping; trace.repeat.set(3, 1);
   spire = new T.Mesh(new T.CylinderGeometry(1.1, 1.8, SPIRE_H, 48, 1, true), new T.MeshStandardMaterial({ color: 0x2a1013, roughness: .5, metalness: .4, emissive: 0xffffff, emissiveMap: trace, emissiveIntensity: 1.2, map: trace }));
-  spire.position.y = SPIRE_H / 2; sceneC.add(spire);
+  spire.position.y = SPIRE_H / 2; spire.visible = false; sceneC.add(spire);   // no pillar: the crest floats on black
   const base = new T.Mesh(new T.CylinderGeometry(9, 11, 1, 64), new T.MeshStandardMaterial({ color: 0x2a1416, roughness: .8 }));
-  base.position.y = -.5; sceneC.add(base);
+  base.position.y = -.5; base.visible = false; sceneC.add(base);
   if (false) RING_Y.forEach((y, i) => {
     const r = new T.Mesh(new T.TorusGeometry(4.2, .06, 8, 128), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: .25 }));
     r.rotation.x = Math.PI / 2; r.position.y = y; sceneC.add(r);
@@ -658,14 +658,17 @@ function frame() {
       const on = clamp((rv - b.at * .9) * 6);
       b.sp.material.opacity = on * (.8 + .2 * Math.sin(time * 3 + b.x)) * (1 + (World.mapPulse || 0) * .5);
       b.bm.scale.y = Math.max(.001, on) * (b.big ? 14 : 9);
-      b.bm.material.uniforms.op.value = on * (b.name === 'Hyderabad' ? 1 + seg(k, .6, 1) * .8 : 1) * (1 + (World.mapPulse || 0) * .5);
-      b.bm.userData.pool.material.opacity = on * (.4 + .2 * Math.sin(time * 2 + b.x)) * (1 + (World.mapPulse || 0) * .6);
+      const lightsOut = 1 - seg(k, .42, .6);   // the shafts of light belong to the overview: gone once you scroll in
+      b.bm.material.uniforms.op.value = on * lightsOut * (1 + (World.mapPulse || 0) * .5);
+      b.bm.visible = lightsOut > .001;
+      b.bm.userData.pool.material.opacity = on * (.4 + .2 * Math.sin(time * 2 + b.x)) * (1 + (World.mapPulse || 0) * .6) * lightsOut;
+      b.sp.material.opacity *= .35 + .65 * lightsOut;
       if (b.big && on > .5) {
         v3a.set(b.x, .4, b.z).project(cam);
         if (v3a.z < 1) World.labels.push({ name: b.name, x: (v3a.x * .5 + .5) * innerWidth, y: (-v3a.y * .5 + .5) * innerHeight, o: on });
       }
     });
-    const rr = (time * 4) % 12; ringB.scale.setScalar(rr); ringB.material.opacity = .5 * (1 - rr / 12) * seg(k, .55, .7);
+    const rr = (time * 4) % 12; ringB.scale.setScalar(rr); ringB.material.opacity = 0;
     ringB.position.set(HYD[0], .02, HYD[1]);
     present(sceneB, k < .2 ? ease(seg(k, 0, .16)) * 1.6 : 9);
   } else {                                       // ---------- set C: the summit (the curriculum sheet covers 6.1 to 9.1)
