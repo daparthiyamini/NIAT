@@ -14,7 +14,7 @@ const mobile = () => innerWidth < 760;
 
 /* ---------- smooth scroll ---------- */
 gsap.registerPlugin(ScrollTrigger);
-const lenis = new Lenis({ lerp: .09, smoothWheel: !still });
+const lenis = new Lenis({ lerp: .065, wheelMultiplier: .8, touchMultiplier: 1.4, smoothWheel: !still });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 window.Site = { lenis, refresh: () => ScrollTrigger.refresh() };
@@ -39,7 +39,7 @@ const story = $('#story'), beats = $$('[data-t]', story).map(el => {
 const W = () => window.World;
 const labelsEl = $('#labels'), pinPool = [];
 const canvas = $('#world');
-let storyT = 0;
+let storyT = 0, storyS = 0;   // storyS eases after storyT, so nothing in the intro ever jumps
 ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: s => { storyT = s.progress * 10.3; } });
 
 // rotating domains in the hero
@@ -47,23 +47,28 @@ const rot = $$('#rot b'); let ri = 0;
 rot[0].classList.add('on');
 setInterval(() => { rot[ri].classList.remove('on'); rot[ri].classList.add('off'); const o = rot[ri]; setTimeout(() => o.classList.remove('off'), 700); ri = (ri + 1) % rot.length; rot[ri].classList.add('on'); }, 2200);
 
-// the hero cover: the words first, a lens onto the rooftop on the right that opens as you scroll
-const cover = $('#cover'), coverIn = $('.cover-in'), ring = $('#lensring');
+// the hero cover: the words alone first; scrolling opens a lens from the centre, straight through them
+const cover = $('#cover'), coverIn = $('#coverin'), cue = $('#cue'), stageEl = $('.stage');
 function coverTick(t) {
-  const k = ease(seg(t, .1, .62)), Wd = innerWidth, H = innerHeight, m = mobile();
-  const cx0 = m ? .5 : .755, cy0 = m ? .86 : .52;
-  const r0 = m ? 56 : Math.min(Wd * .19, H * .33);
-  const cx = lerp(cx0, .5, k), cy = lerp(cy0, .5, k), r = lerp(r0, Math.hypot(Wd, H) * .62, k);
-  cover.style.setProperty('--cx', (cx * 100).toFixed(2) + '%');
-  cover.style.setProperty('--cy', (cy * 100).toFixed(2) + '%');
+  const k = ease(seg(t, .22, .7)), Wd = innerWidth, H = innerHeight;
+  const r = k * Math.hypot(Wd, H) * .56;
+  cover.style.setProperty('--cx', '50%'); cover.style.setProperty('--cy', '50%');
   cover.style.setProperty('--r', r.toFixed(1) + 'px');
-  const fade = seg(t, .06, .36);
-  coverIn.style.opacity = (1 - fade).toFixed(3);
-  coverIn.style.translate = `0 ${(-fade * 60).toFixed(1)}px`;
-  ring.style.opacity = (1 - seg(k, .3, .7)).toFixed(3);
+  const f = ease(seg(t, .04, .42));
+  coverIn.style.opacity = (1 - f).toFixed(3);
+  coverIn.style.transform = `translate(-50%,-50%) scale(${(1 + f * .18).toFixed(4)})`;
+  coverIn.style.filter = f > .01 ? `blur(${(f * 10).toFixed(1)}px)` : '';
+  cue.style.opacity = (1 - seg(t, .02, .15)).toFixed(3);
   cover.classList.toggle('gone', k >= .999);
-  // keep the students in the middle of the lens until it opens
-  const w = W(); if (w) w.view = { x: (cx - .5) * Wd, y: (cy - .5) * H };
+  const w = W(); if (w) w.view = { x: 0, y: 0 };
+}
+// a number counts up the moment its chapter arrives
+function countIn(el) {
+  const n = +el.dataset.n, pre = el.dataset.pre || '', suf = el.dataset.suf || '', dec = String(n).includes('.') ? 2 : 0;
+  if (still) return;
+  const t0 = performance.now();
+  const step = () => { const e = clamp((performance.now() - t0) / 1100); el.textContent = pre + (n * (1 - Math.pow(1 - e, 3))).toFixed(dec) + suf; if (e < 1) requestAnimationFrame(step); };
+  step();
 }
 
 // four facts over the map, one at a time
@@ -88,9 +93,9 @@ function stopAnims() { animTimers.forEach(id => { clearTimeout(id); clearInterva
 function showPhase(i) {
   if (i === shownPhase) return; shownPhase = i;
   const p = D.phases[i];
-  ci.y.textContent = `Year ${i + 1} · Phase ${p.n}`; ci.n.textContent = p.name; ci.t.textContent = p.title;
+  ci.y.textContent = `Year ${i + 1} of 4`; ci.n.textContent = p.name; ci.t.textContent = p.title;
   ci.m.innerHTML = p.modules.map(m => `<li>${esc(m)}</li>`).join('');
-  ci.b.innerHTML = p.builds.map(m => `<span>${esc(m)}</span>`).join('');
+  ci.b.innerHTML = p.builds.map((m, j) => `<span style="--d:${j * .08 + .25}s">${esc(m)}</span>`).join('');
   ci.tech.textContent = p.tech.join(' · ');
   ci.box.classList.remove('swap'); void ci.box.offsetWidth; ci.box.classList.add('swap');
   years.forEach((y, j) => { y.classList.toggle('on', j === i); y.classList.toggle('done', j < i); });
@@ -177,26 +182,35 @@ function shipAnim() {
   run();
 }
 function curTick(t) {
-  const inK = ease(seg(t, 5.92, 6.15)), outK = ease(seg(t, 9.05, 9.32));
+  // the sheet glides up over the map, holds for four years, then glides away
+  const inK = ease(seg(t, 5.72, 6.3)), outK = ease(seg(t, 9.0, 9.45));
   const on = inK > 0 && outK < 1;
   cur.classList.toggle('on', on);
-  cur.style.transform = `translateY(${((1 - inK) * 100 - outK * 100).toFixed(2)}%)`;
-  const k = seg(t, 6.15, 9.05);
-  yearsFill.style.transform = `scaleX(${k.toFixed(4)})`;
+  cur.style.transform = `translateY(${((1 - inK) * 100 - outK * 100).toFixed(3)}%)`;
+  cur.style.borderRadius = `${((1 - inK) * 40 + outK * 40).toFixed(1)}px ${((1 - inK) * 40 + outK * 40).toFixed(1)}px 0 0`;
+  const k = seg(t, 6.3, 9.0);
+  yearsFill.style.transform = innerWidth <= 1000 ? `scaleX(${k.toFixed(4)})` : `scaleY(${k.toFixed(4)})`;
   if (on) showPhase(Math.min(3, Math.floor(k * 4)));
   else if (shownPhase !== -1) { stopAnims(); shownPhase = -1; }
 }
 
 function storyTick() {
-  const t = storyT, w = W();
+  const now = performance.now(), dt = Math.min(.1, (now - (storyTick.last || now)) / 1000); storyTick.last = now;
+  storyS += (storyT - storyS) * (1 - Math.exp(-dt * (Math.abs(storyT - storyS) > 2.5 ? 16 : 7)));
+  if (Math.abs(storyT - storyS) < .0005) storyS = storyT;
+  const t = storyS, w = W();
   if (w) w.t = Math.min(10, t);
   coverTick(t); factsTick(t); curTick(t);
+  stageEl.style.setProperty('--shade', (seg(t, .5, .8) * (1 - seg(t, 2.72, 2.95))).toFixed(3));
   for (const b of beats) {
-    const span = b.b - b.a, fin = Math.min(.18, span * .25);
-    const k = (b.a <= 0 ? 1 : seg(t, b.a, b.a + fin)) * (1 - seg(t, b.b - fin, b.b));
+    const span = b.b - b.a, fin = Math.min(.26, span * .32);
+    const kin = b.a <= 0 ? 1 : ease(seg(t, b.a, b.a + fin)), kout = ease(seg(t, b.b - fin, b.b));
+    const k = kin * (1 - kout);
+    const was = b.el.classList.contains('on');
     b.el.classList.toggle('on', k > .01);
+    if (!was && k > .01) { const n = $('.ch-n', b.el); if (n) countIn(n); }
     b.el.style.opacity = k.toFixed(3);
-    if (!b.el.classList.contains('beat-facts')) b.el.style.translate = `0 ${((1 - k) * (t < b.a + fin ? 30 : -30)).toFixed(1)}px`;
+    if (!b.el.classList.contains('beat-facts')) b.el.style.translate = `0 ${((1 - kin) * 40 - kout * 40).toFixed(1)}px`;
   }
   // map labels follow their campus lights
   const L = (w && w.labels) || [];
@@ -219,7 +233,7 @@ const railLis = $$('.rail li'), railFill = $('#railfill'), rail = $('.rail'), na
 const secCh = [['#become', 3], ['#life', 4], ['#how', 4], ['#voices', 4], ['#campuses', 4], ['#trust', 4], ['#talk', 5]].map(([s, c]) => [$(s), c]);
 let lastY = 0;
 function chromeTick() {
-  const y = scrollY, H = document.documentElement.scrollHeight - innerHeight, t = storyT;
+  const y = scrollY, H = document.documentElement.scrollHeight - innerHeight, t = storyS;
   railFill.style.transform = `scaleX(${clamp(y / H)})`;
   const sb = story.getBoundingClientRect().bottom;
   let ch = 0;
@@ -227,7 +241,7 @@ function chromeTick() {
   else for (const [el, c] of secCh) if (el.getBoundingClientRect().top < innerHeight * .5) ch = c;
   railLis.forEach((li, i) => li.classList.toggle('on', i === ch));
   const inStory = sb > 70;
-  const lightStory = t < .45 || (t > 6.05 && t < 9.15);   // the cream cover and the curriculum sheet
+  const lightStory = t < .5 || (t > 6.1 && t < 9.1);   // the cream cover and the curriculum sheet
   const top = inStory ? null : document.elementsFromPoint(innerWidth / 2, 40).find(e => e.matches && e.matches('.sec, .cta'));
   const darkTop = top ? top.matches('.dark, .ink, .cta') : false;
   nav.classList.toggle('solid', inStory ? lightStory : true);
@@ -392,20 +406,22 @@ function how() {
     gsap.to(c, { scale: .92, opacity: .55, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 110px', scrub: true } });
   });
   $('#trbefore').innerHTML = D.compare.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[2])}</b></li>`).join('');
+  const hint = $('#trhint');
   $('#trafterlist').innerHTML = D.compare.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('');
   const stage = $('#trstage'), range = $('#trrange'), btns = $$('.trans-toggle .chip');
-  let x = 88, target = 88, touched = false;
+  let x = 100, target = 100, touched = false;
   const set = v => { target = clamp(v, 0, 100); };
   range.addEventListener('input', () => { touched = true; set(+range.value); x = target; });
   btns.forEach(b => b.addEventListener('click', () => { touched = true; set(+b.dataset.v); }));
   // as you scroll past, the line sweeps from "without" to "with"
-  ScrollTrigger.create({ trigger: stage, start: 'top 80%', end: 'bottom 45%', onUpdate: s => { if (!touched) set(mobile() ? (s.progress < .45 ? 100 : 0) : lerp(92, 6, ease(s.progress))); } });
+  ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(mobile() ? (s.progress < .5 ? 100 : 0) : lerp(100, 0, ease(seg(s.progress, .18, .9)))); } });
   const tick = () => {
     requestAnimationFrame(tick);
     x += (target - x) * .12;
     stage.style.setProperty('--x', x.toFixed(2) + '%');
     range.value = x.toFixed(0);
-    btns[0].classList.toggle('on', x > 66); btns[1].classList.toggle('on', x < 34);
+    btns[0].classList.toggle('on', x > 50); btns[1].classList.toggle('on', x <= 50);
+    stage.classList.toggle('is-after', x < 50); hint.style.opacity = x > 97 ? 1 : 0;
   };
   tick();
 }
@@ -466,16 +482,14 @@ function trust() {
   q.innerHTML = q.textContent.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ');
   const ws = $$('.w', q);
   ScrollTrigger.create({ trigger: q, start: 'top 85%', end: 'top 35%', scrub: true, onUpdate: s => ws.forEach((w, i) => w.classList.toggle('lit', s.progress * ws.length > i)) });
-  $('#mentors').innerHTML = D.mentors.map(([img, n, r]) => `<figure class="mentor"><img src="${IMG(img)}" alt="${esc(n)}" loading="lazy"><figcaption><h4>${esc(n)}</h4><p>${esc(r)}</p></figcaption></figure>`).join('');
+  $('#mentors').innerHTML = D.mentors.map(([img, n, r]) => `<figure class="mentor"><div class="m-ph"><img src="${IMG(img)}" alt="${esc(n)}" loading="lazy"></div><figcaption><h4>${esc(n)}</h4><p>${esc(r)}</p></figcaption></figure>`).join('');
   gsap.from('.mentor', { y: 50, opacity: 0, stagger: { each: .04, from: 'center' }, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#mentors', start: 'top 85%' } });
   // the arches rise from below, the quote fades in between them
   gsap.from('.arch', { yPercent: 18, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   gsap.from('.adv-q', { y: 40, opacity: 0, duration: 1, delay: .3, ease: 'power3.out', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
-  // the newsroom: two columns of headlines scroll past, hover to stop
-  const card = ([d, h]) => `<a class="nc" href="https://www.niatindia.com/" target="_blank" rel="noopener"><time>${esc(d)}</time><p>${esc(h)}</p></a>`;
-  const c1 = D.media.filter((_, i) => i % 2 === 0).map(card).join(''), c2 = D.media.filter((_, i) => i % 2).map(card).join('');
-  $('#tcol1').innerHTML = c1 + c1; $('#tcol2').innerHTML = c2 + c2;
-  $('#newsn').textContent = `· ${D.media.length} stories`;
+  // the front page: briefs set like a newspaper column, pieces settle in as you arrive
+  $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
+  gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
 }
 
 /* ================= 10 · NxtWave track record: drag it, scroll it, or let it drift ================= */
@@ -533,33 +547,87 @@ function talk() {
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
 function crowd() {
-  const el = $('#crowd'), cta = $('#apply');
-  const faces = [...Array(29)].map((_, i) => `intern-${String(i + 7).padStart(2, '0')}`).concat(['vedant', 'vaibhavi', 'aastha', 'place-51', 'place-52', 'place-53', 'place-54', 'place-56', 'place-57']);
-  const build = () => {
-    const cw = mobile() ? 76 : 98, ch = mobile() ? 90 : 116;
-    const n = Math.ceil(cta.offsetWidth / cw) * Math.ceil(cta.offsetHeight / ch);
-    el.innerHTML = [...Array(n)].map((_, i) => `<div class="face"><img src="${IMG(faces[(i * 7) % faces.length])}" alt="" loading="lazy"></div>`).join('');
-  };
-  build();
-  let shine = null;
-  const pickOne = () => {
-    const all = $$('.face', el), r = el.getBoundingClientRect();
-    // a face that the words and cards don't cover, away from the dark left side
-    const block = $$('.cta-in > *, .foot', cta).map(b => b.getBoundingClientRect());
-    const hit = b => block.some(k => b.left < k.right + 12 && b.right > k.left - 12 && b.top < k.bottom + 12 && b.bottom > k.top - 12);
-    const right = all.filter(f => { const b = f.getBoundingClientRect(); return b.left > r.left + r.width * (mobile() ? .05 : .4) && b.right < r.right - 8 && b.top > r.top + 8 && !hit(b); });
-    const f = right[Math.random() * right.length | 0]; if (!f) return;
-    if (shine) shine.classList.remove('shine');
-    shine = f; f.classList.add('shine');
-  };
-  pickOne();
-  if (!still) setInterval(() => { if (cta.getBoundingClientRect().top < innerHeight) pickOne(); }, 2800);
-  el.parentElement.addEventListener('pointerover', e => { const f = e.target.closest && e.target.closest('.face'); if (f) { if (shine) shine.classList.remove('shine'); shine = f; f.classList.add('shine'); } });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); pickOne(); }, 300); });
+  const cv = $('#crowd'), cta = $('#apply'), g = cv.getContext('2d');
+  let people = [], hero = null, base = null, dpr = 1, raf = 0, vis = false;
+  const logo = new Image(); logo.src = 'img/logo.svg';
+  const R = (a, b) => a + Math.random() * (b - a);
+  const SKIN = ['#d9cfc7', '#c8bcb3', '#b5a89f', '#a39589', '#8f8177'];
+  const HAIR = ['#1d1b1b', '#2a2624', '#3a3532', '#151414', '#4a433f'];
+  const TEES = ['#e9e9e9', '#5a5a5a', '#8a8a8a', '#2e2e2e', '#b5b5b5', '#707070', '#cfcfcf', '#444'];
+  function person(p, c) {
+    const { x, y, s } = p;
+    c.save(); c.translate(x, y); c.scale(s, s); c.rotate(p.r);
+    // shoulders and chest: from above, a person looking up shows the top of the tee under the chin
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(4, 34, 50, 30, 0, 0, 7); c.fill();
+    c.fillStyle = p.tee; c.beginPath(); c.ellipse(0, 26, 46, 30, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(0, 12, 18, 9, 0, 0, 7); c.fill();
+    if (p.niat) {
+      c.fillStyle = '#fff'; c.font = '700 9px "Space Grotesk",sans-serif'; c.textAlign = 'center';
+      if (logo.complete && logo.naturalWidth) c.drawImage(logo, -15, 32, 30, 15);
+    }
+    // the face, tipped back to look up
+    c.fillStyle = p.skin; c.beginPath(); c.ellipse(0, 0, 21, 25, 0, 0, 7); c.fill();
+    c.fillStyle = p.hair; c.beginPath();
+    if (p.long) { c.ellipse(0, -8, 26, 27, 0, Math.PI * .98, Math.PI * 2.02); } else { c.ellipse(0, -9, 23, 21, 0, Math.PI * 1.02, Math.PI * 1.98); }
+    c.fill();
+    if (p.long) { c.beginPath(); c.ellipse(-22, 6, 7, 18, .2, 0, 7); c.ellipse(22, 6, 7, 18, -.2, 0, 7); c.fill(); }
+    // eyes on us, a hint of nose and mouth
+    const ex = p.look * 2;
+    c.fillStyle = '#f5f5f5'; c.beginPath(); c.ellipse(-8, -2, 4.6, 3.3, 0, 0, 7); c.ellipse(8, -2, 4.6, 3.3, 0, 0, 7); c.fill();
+    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(-8 + ex, -2.5, 2.2, 0, 7); c.arc(8 + ex, -2.5, 2.2, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 2); c.lineTo(-1, 8); c.stroke();
+    c.beginPath(); c.arc(0, 11, p.niat ? 6 : 4, .15 * Math.PI, .85 * Math.PI); c.stroke();
+    c.restore();
+  }
+  function build() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = cta.offsetWidth, h = cta.offsetHeight;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const step = mobile() ? 62 : 78; people = [];
+    for (let row = -1, y = -20; y < h + 60; row++, y += step * .78) for (let x = (row % 2) * step * .5 - 20; x < w + 60; x += step) {
+      people.push({ x: x + R(-10, 10), y: y + R(-8, 8), s: R(.78, .95) * (mobile() ? .8 : 1), r: R(-.25, .25), skin: SKIN[Math.random() * 5 | 0], hair: HAIR[Math.random() * 5 | 0], tee: TEES[Math.random() * TEES.length | 0], long: Math.random() < .4, look: R(-1, 1) });
+    }
+    // the NIATian stands right of the words and cards
+    const hx = mobile() ? w * .7 : w * .76, hy = mobile() ? h * .42 : h * .36;
+    people = people.filter(p => Math.hypot(p.x - hx, p.y - hy) > 60);
+    hero = { x: hx, y: hy, s: mobile() ? 1.5 : 2.1, r: 0, skin: '#c99a7a', hair: '#1a1210', tee: '#991B1B', niat: true, long: false, look: 0 };
+    base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
+    const b = base.getContext('2d'); b.scale(dpr, dpr);
+    b.fillStyle = '#141011'; b.fillRect(0, 0, w, h);
+    people.sort((a, c) => a.y - c.y).forEach(p => person(p, b));
+    // the crowd looks toward the light
+    const gr = b.createRadialGradient(hx, hy, 40, hx, hy, Math.max(w, h) * .7);
+    gr.addColorStop(0, 'rgba(20,16,17,0)'); gr.addColorStop(1, 'rgba(20,16,17,.55)'); b.fillStyle = gr; b.fillRect(0, 0, w, h);
+    draw(0);
+  }
+  function draw(time) {
+    const w = cv.width / dpr, h = cv.height / dpr;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0); g.scale(dpr, dpr);
+    const lift = still ? 0 : Math.sin(time / 900) * 4;
+    // a pool of warm light, and the NIATian lifted out of the crowd
+    const gl = g.createRadialGradient(hero.x, hero.y, 10, hero.x, hero.y, 190);
+    gl.addColorStop(0, 'rgba(255,200,120,.55)'); gl.addColorStop(.45, 'rgba(255,150,80,.18)'); gl.addColorStop(1, 'rgba(255,150,80,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(hero.x, hero.y, 190, 0, 7); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(hero.x + 14, hero.y + 70 - lift, 80, 34, 0, 0, 7); g.fill();
+    person({ ...hero, y: hero.y - 18 - lift }, g);
+    g.strokeStyle = 'rgba(255,214,150,.75)'; g.lineWidth = 2; g.setLineDash([4, 6]);
+    g.beginPath(); g.arc(hero.x, hero.y - 6 - lift, 104, 0, 7); g.stroke(); g.setLineDash([]);
+  }
+  const loop = t => { raf = 0; if (!vis) return; draw(t); raf = requestAnimationFrame(loop); };
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf && !still) raf = requestAnimationFrame(loop); }).observe(cta);
+  build(); logo.onload = build;
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 300); });
+}
+
+function dial() {
+  const n = $('#dialn'), txt = n.textContent;
+  n.innerHTML = [...txt].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('');
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { n.classList.add('in'); o.disconnect(); } }), { threshold: .4 }).observe(n);
 }
 
 /* ---------- boot ---------- */
-roles(); spotlight(); life(); how(); voices(); campuses(); trust(); track(); talk(); crowd();
+roles(); spotlight(); life(); how(); voices(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => { setTabs($('#spottabs'), D.spot[spotI].cat); ScrollTrigger.refresh(); });
 })();

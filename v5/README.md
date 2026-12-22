@@ -1,4 +1,4 @@
-# v5 · Drone journey (revision 3)
+# v7 · Drone journey, with the review fixes
 
 A scroll-told NIAT homepage, in the section order of the "New Homepage Flow" doc, in NIAT's own colours (maroon #991B1B, slate, white, cream, pink), with light and dark sections.
 

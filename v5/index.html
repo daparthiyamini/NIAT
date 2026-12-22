@@ -56,34 +56,38 @@
   <div class="stage">
     <!-- 1 · the words first: a clean hero, with a lens onto the rooftop that opens as you scroll -->
     <div class="cover" id="cover">
-      <div class="cover-in">
+      <div class="cover-in" id="coverin">
         <p class="kicker"><i class="live"></i> 2027 Enrollments Open</p>
-        <h1 class="mask"><span>Start your journey in</span><span class="rot" id="rot"><b>AI/ML</b><b>Robotics</b><b>Data Science</b></span></h1>
-        <p class="lede">1st and 2nd-year NIATians are already earning stipends, shipping AI and winning national contests.</p>
+        <h1 class="hero-h"><span class="hh-a">Start your journey in</span><span class="rot" id="rot"><b>Robotics</b><b>AI/ML</b><b>Data Science</b></span></h1>
         <div class="hero-cta">
           <a class="btn btn-red" href="https://www.niatindia.com/" target="_blank" rel="noopener">Apply Now</a>
           <a class="btn btn-line" href="#talk">Talk to a NIATian</a>
         </div>
-        <p class="hero-small">Industry-ready upskilling, offered at <b>35+ UGC-approved institutions</b></p>
-        <div class="proofbar">
-          <a href="#proof" data-goal="Internships"><b>₹2.92 Cr+</b><span>earned in stipends</span></a>
-          <a href="#proof" data-goal="Internships"><b>200+</b><span>NIATians in paid internships</span></a>
-          <a href="#proof" data-goal="Startups"><b>100+</b><span>startups launched</span></a>
-        </div>
       </div>
-      <div class="lens-ring" id="lensring" aria-hidden="true"><i></i><span>Scroll to step in</span></div>
+      <div class="cue" id="cue" aria-hidden="true"><i></i><span>Scroll to begin the journey</span></div>
     </div>
 
-    <div class="beat beat-note" data-t="1.1,1.95">
-      <p class="tag">Phase 4 · Ship</p>
-      <h2 class="mask"><span>Quadcopter</span><span>Drone Design.</span></h2>
-      <p>Design and assemble a fully functional drone frame with CAD and 3D modelling. One of the builds in NIAT’s Physical AI, Robotics &amp; Autonomous Intelligence phase.</p>
+    <!-- 1 · the journey, told in chapters over the rooftop -->
+    <div class="beat chap chap-intro" data-t=".62,1.2">
+      <p class="ch-k"><b>01</b> Introducing</p>
+      <h2 class="ch-h">NIAT<br><em>campus life.</em></h2>
+      <p class="ch-p">Labs for AI, drones and robotics, at 35+ UGC-approved campuses.</p>
     </div>
-    <div class="beat beat-note right" data-t="2.05,2.6">
-      <p class="tag">Industry 5.0 labs</p>
-      <h2 class="mask"><span>Labs for AI, ML,</span><span>drones and robotics.</span></h2>
-      <p>Recommended at every collaborating institution, next to smart classrooms and hackathon spaces.</p>
-    </div>
+    <a class="beat chap chap-stat goal" data-t="1.25,1.72" href="#proof" data-goal="Internships">
+      <p class="ch-k"><b>02</b> Already earning</p>
+      <b class="ch-n" data-n="2.92" data-pre="₹" data-suf=" Cr+">₹2.92 Cr+</b>
+      <p class="ch-p">earned in stipends by NIATians, while still studying.</p>
+    </a>
+    <a class="beat chap chap-stat goal" data-t="1.77,2.22" href="#proof" data-goal="Internships">
+      <p class="ch-k"><b>03</b> Already working</p>
+      <b class="ch-n" data-n="200" data-suf="+">200+</b>
+      <p class="ch-p">NIATians in paid internships.</p>
+    </a>
+    <a class="beat chap chap-stat goal" data-t="2.27,2.72" href="#proof" data-goal="Startups">
+      <p class="ch-k"><b>04</b> Already building</p>
+      <b class="ch-n" data-n="100" data-suf="+">100+</b>
+      <p class="ch-p">startups launched by NIATians. Next stop: the map.</p>
+    </a>
 
     <!-- 2 · India by night, one light per campus -->
     <div class="beat beat-map" data-t="3.1,3.95">
@@ -110,25 +114,21 @@
     <!-- 3 · the curriculum, a year at a time -->
     <div class="cur" id="cur" aria-label="The four-year curriculum">
       <div class="cur-top">
-        <div>
-          <p class="eyebrow">The 4-year path</p>
-          <h2 class="cur-h">One phase a year. <em>Built around AI.</em></h2>
-        </div>
-        <ol class="years" id="years">
-          <li><b>Year 1</b><span>Decode</span></li><li><b>Year 2</b><span>Develop</span></li><li><b>Year 3</b><span>Architect</span></li><li><b>Year 4</b><span>Ship</span></li>
-          <i class="years-fill" id="yearsfill"></i>
-        </ol>
+        <p class="eyebrow">The 4-year path</p>
+        <h2 class="cur-h">One phase a year. <em>Built around AI.</em></h2>
       </div>
       <div class="cur-body">
+        <ol class="path" id="years" aria-hidden="true">
+          <li><i></i><b>Year 1</b><span>Decode</span></li><li><i></i><b>Year 2</b><span>Develop</span></li><li><i></i><b>Year 3</b><span>Architect</span></li><li><i></i><b>Year 4</b><span>Ship</span></li>
+          <s class="path-line"><u id="yearsfill"></u></s>
+        </ol>
         <div class="cur-info" id="curinfo" aria-live="polite">
-          <p class="cur-year" id="cy">Year 1 · Phase 1</p>
+          <p class="cur-year"><span id="cy">Year 1</span></p>
           <h3 class="cur-name" id="cname">Decode</h3>
           <p class="cur-title" id="ctitle"></p>
-          <div class="cur-cols">
-            <div><p class="ph-label">AI-focused modules</p><ul class="cur-mods" id="cmods"></ul></div>
-            <div><p class="ph-label">You’ll build</p><div class="ph-builds" id="cbuilds"></div>
-              <p class="ph-label">Tech foundation</p><p class="ph-tech" id="ctech"></p></div>
-          </div>
+          <p class="ph-label">You’ll build</p>
+          <div class="ph-builds" id="cbuilds"></div>
+          <ul class="cur-mods" id="cmods" hidden></ul><p class="ph-tech" id="ctech" hidden></p>
         </div>
         <div class="cur-anim" id="curanim" aria-hidden="true">
           <!-- Decode: code goes in, an AI tool comes out -->
@@ -180,7 +180,7 @@
 
     <div class="beat beat-summit" data-t="9.35,10.2">
       <p class="tag">After four phases</p>
-      <h2 class="mask"><span>Sunrise.</span><span class="red">Industry-ready.</span></h2>
+      <h2 class="mask"><span>Four phases later.</span><span class="red">Industry-ready.</span></h2>
       <p>And many of them didn’t wait four years. Here’s the proof.</p>
     </div>
   </div>
@@ -290,26 +290,62 @@
       </article>
     </div>
 
+  </div>
+</section>
+
+<!-- ========== 6b · Same student, two stories (light) ========== -->
+<section class="sec white vs" id="vs">
+  <div class="wrap">
     <div class="trans" id="trans">
       <div class="compare-head">
-        <div><p class="tag">NIAT vs. a traditional engineering college</p>
-        <h3 class="h3">Same student. Four years. <em>Two different stories.</em></h3></div>
+        <div><p class="eyebrow">NIAT vs. a traditional engineering college</p>
+        <h2 class="h2 reveal"><span>Same student. Four years.</span><span><em>Two different stories.</em></span></h2></div>
         <div class="trans-toggle" role="group" aria-label="Show">
           <button type="button" class="chip" data-v="100">Without NIAT</button><button type="button" class="chip" data-v="0">With NIAT</button>
         </div>
       </div>
       <div class="tr-stage" id="trstage">
-        <div class="tr-side tr-before" aria-hidden="true">
-          <div class="tr-photo"><img src="img/robotics-student.webp" alt=""></div>
+        <div class="tr-side tr-before" aria-label="Without NIAT">
+          <div class="tr-art">
+            <svg class="sad" viewBox="0 0 420 440" aria-hidden="true">
+              <ellipse cx="210" cy="420" rx="170" ry="14" fill="#d6d3d1"/>
+              <path d="M110 300 Q210 250 310 300 L330 420 L90 420 Z" fill="#8f8a86"/>
+              <path d="M150 300 Q210 330 270 300" fill="none" stroke="#7a7571" stroke-width="4"/>
+              <g class="sad-head">
+                <path d="M128 300 Q120 250 165 236 L170 300 Z" fill="#8f8a86"/><path d="M292 300 Q300 250 255 236 L250 300 Z" fill="#8f8a86"/>
+                <ellipse cx="210" cy="205" rx="58" ry="64" fill="#c9c4c0"/>
+                <path d="M150 196 Q148 130 210 128 Q276 128 270 200 Q262 160 236 156 Q205 176 172 160 Q156 172 150 196Z" fill="#3f3b39"/>
+                <path d="M178 206 q10 -8 20 -2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M222 204 q10 -6 20 2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M180 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M224 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M196 252 q14 -9 28 0" stroke="#5b5552" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <ellipse cx="150" cy="232" rx="20" ry="28" fill="#bdb8b4"/><ellipse cx="270" cy="232" rx="20" ry="28" fill="#bdb8b4"/>
+              </g>
+              <rect x="70" y="360" width="280" height="14" rx="4" fill="#a8a29e"/>
+              <path d="M150 360 L168 318 L252 318 L270 360 Z" fill="#78716c"/><circle cx="210" cy="339" r="5" fill="#a8a29e"/>
+              <g class="sad-cloud"><path d="M150 96 a26 26 0 0 1 44 -22 a32 32 0 0 1 58 8 a22 22 0 0 1 10 42 H158 a22 22 0 0 1 -8 -28Z" fill="#a8a29e"/>
+                <path d="M180 132 l-6 16 M206 132 l-6 16 M232 132 l-6 16" stroke="#a8a29e" stroke-width="4" stroke-linecap="round"/></g>
+            </svg>
+            <ul class="qs" aria-hidden="true">
+              <li style="--x:2%;--y:6%">How do I get an internship?</li>
+              <li style="--x:58%;--y:2%">Which skills actually matter?</li>
+              <li style="--x:-2%;--y:38%">Is my syllabus outdated?</li>
+              <li style="--x:66%;--y:34%">What should I even build?</li>
+              <li style="--x:6%;--y:66%">Will anyone hire me?</li>
+              <li style="--x:62%;--y:64%">Placements… how?</li>
+            </ul>
+          </div>
           <div class="tr-card"><p class="tr-k">Without NIAT</p><h4>A traditional engineering student</h4><ul id="trbefore"></ul><p class="tr-end">Year 4: still preparing a first resume.</p></div>
         </div>
-        <div class="tr-side tr-after" id="trafter">
-          <div class="tr-photo"><img src="img/robotics-student.webp" alt="A NIATian building a robot"></div>
+        <div class="tr-side tr-after" id="trafter" aria-label="With NIAT">
+          <div class="tr-art tr-photo"><img src="img/robotics-student.webp" alt="A NIATian building a robot">
+            <ul class="wins" aria-hidden="true"><li style="--x:4%;--y:10%">Shipped an AI app in Year 1</li><li style="--x:56%;--y:4%">Paid internship in Year 2</li><li style="--x:60%;--y:40%">Hackathon on the CV</li></ul>
+          </div>
           <div class="tr-card"><p class="tr-k">With NIAT</p><h4>A NIATian</h4><ul id="trafterlist"></ul><p class="tr-end">Year 2 onwards: projects, stipends, a portfolio.</p></div>
         </div>
         <div class="tr-handle" id="trhandle" aria-hidden="true"><i>⟷</i></div>
-        <input class="tr-range" id="trrange" type="range" min="0" max="100" value="50" aria-label="Compare without and with NIAT">
+        <input class="tr-range" id="trrange" type="range" min="0" max="100" value="100" aria-label="Slide from without NIAT to with NIAT">
       </div>
+      <p class="tr-hint mono" id="trhint">Keep scrolling: the line moves from right to left</p>
     </div>
   </div>
 </section>
@@ -322,7 +358,6 @@
         <p class="eyebrow">Hear it from them</p>
         <h2 class="h2 reveal"><span>Parents and recruiters,</span><span><em>in their own words.</em></span></h2>
       </div>
-      <a class="btn btn-line" href="https://www.niatindia.com/" target="_blank" rel="noopener">Watch on niatindia.com</a>
     </div>
   </div>
   <div class="vo-band"><div class="vo-track" id="vo1"></div></div>
@@ -370,17 +405,29 @@
     </div>
     <h3 class="h3 sub-h">Industry mentors and masterclass leads</h3>
     <div class="mentors" id="mentors"></div>
-    <div class="news">
-      <div class="news-left">
-        <p class="tag">World-class collaborations</p>
-        <a class="collab-card" href="https://www.niatindia.com/" target="_blank" rel="noopener"><b>OpenAI Academy</b><span>India’s largest GenAI buildathon, with NxtWave (NIAT). NIATians won ₹3.5 lakh at the 2026 grand finale.</span></a>
-        <a class="collab-card" href="https://www.niatindia.com/" target="_blank" rel="noopener"><b>BASE 44</b><span>A collaboration with the AI app-building platform, so NIATians can ship apps faster.</span></a>
-        <p class="tag" style="margin-top:22px">NxtWave recognised by</p>
-        <ul class="recog"><li>World Economic Forum · Technology Pioneer</li><li>NSDC · skilling partnership</li><li>Shark Tank India</li></ul>
-      </div>
-      <div class="news-right">
-        <p class="tag">Featured in the media <span class="mono" id="newsn"></span></p>
-        <div class="ticker" id="ticker"><div class="tcol" id="tcol1"></div><div class="tcol rev" id="tcol2"></div></div>
+    <div class="paper" id="paper">
+      <header class="mast"><span>Est. 2023 · Hyderabad</span><b>The NIAT Chronicle</b><span>Collaborations &amp; press</span></header>
+      <div class="paper-grid">
+        <article class="pa lead">
+          <p class="pa-k">Collaboration · OpenAI Academy</p>
+          <h3>NIATians win ₹3.5 lakh at India’s largest GenAI buildathon</h3>
+          <p>OpenAI Academy and NxtWave (NIAT) ran the buildathon across India. At the 2026 grand finale, NIAT students took home ₹3,50,000.</p>
+          <span class="pa-big">₹3,50,000</span>
+        </article>
+        <article class="pa">
+          <p class="pa-k">Collaboration · BASE44</p>
+          <h3>BASE44 teams up with NIAT</h3>
+          <p>NIATians get the AI app-building platform in their kit, to go from idea to working app faster.</p>
+        </article>
+        <article class="pa ad">
+          <p class="pa-k">Recognised</p>
+          <b>World Economic Forum</b><span>NxtWave, Technology Pioneer</span>
+        </article>
+        <article class="pa ad alt">
+          <p class="pa-k">Partnered</p>
+          <b>NSDC</b><span>To upskill 3 million students</span>
+        </article>
+        <div class="pa briefs"><p class="pa-k">In the news</p><ol id="briefs"></ol></div>
       </div>
     </div>
   </div>
@@ -406,14 +453,11 @@
     <div class="talk">
       <div class="talk-copy">
         <p class="eyebrow">Talk to us</p>
-        <h2 class="h2 reveal"><span>Got questions?</span><span><em>Call a NIATian now.</em></span></h2>
+        <h2 class="h2 reveal"><span>Got questions?</span><span><em>Ask a NIATian.</em></span></h2>
         <p class="sub">Honest. Unfiltered. Insider. Only students.</p>
-        <a class="call" href="tel:+918008900908">
-          <span class="call-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></span>
-          <span class="call-t"><b>Call now</b><span>+91 8008 9009 08</span></span>
-        </a>
+        <ul class="asks" aria-label="People usually ask"><li>Hostels?</li><li>A normal day?</li><li>Internships?</li><li>Fees?</li><li>The NAT exam?</li></ul>
         <details class="sched">
-          <summary>Prefer a scheduled 15-minute chat? <b>Pick a slot</b></summary>
+          <summary>Busy now? <b>Pick a 15-minute slot</b></summary>
           <div class="slots">
             <p class="ph-label">Pick a day</p>
             <div class="chips" id="days" role="radiogroup" aria-label="Day"></div>
@@ -424,15 +468,12 @@
           </div>
         </details>
       </div>
-      <div class="phone" aria-hidden="true">
-        <div class="phone-in">
-          <p class="ph-status"><i class="live"></i> Incoming call</p>
-          <div class="ph-avatar"><img src="img/talk-trio.webp" alt=""><i></i><i></i></div>
-          <b class="ph-name">A NIATian</b>
-          <span class="ph-sub">Ask about classes, hostels, internships</span>
-          <div class="ph-btns"><span class="no">✕</span><span class="yes">✆</span></div>
-        </div>
-      </div>
+      <a class="dial" href="tel:+918008900908" aria-label="Call a NIATian on +91 8008 9009 08">
+        <span class="dial-ph"><img src="img/talk-trio.webp" alt=""><i></i><i></i><i></i></span>
+        <span class="dial-k">Tap to call. A student picks up.</span>
+        <span class="dial-n" id="dialn">+91 8008 9009 08</span>
+        <span class="dial-go">Call now <b aria-hidden="true">→</b></span>
+      </a>
     </div>
 
     <div class="faq-wrap" id="faq">
@@ -447,7 +488,7 @@
 
 <!-- ========== Final action band ========== -->
 <section class="cta" id="apply">
-  <div class="crowd" id="crowd" aria-hidden="true"></div>
+  <canvas class="crowd" id="crowd" aria-hidden="true"></canvas>
   <div class="wrap cta-in">
     <div>
       <p class="eyebrow">Your next step</p>

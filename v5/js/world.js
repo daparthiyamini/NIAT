@@ -66,6 +66,53 @@ const windowsTex = () => canvasTex(256, 512, (g, w, h) => {
   g.globalAlpha = 1;
 });
 
+/* ---------- facades: glass bands, mullions and lit rooms, computed in world space ---------- */
+function facadeMat() {
+  const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .78, metalness: .05 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; varying float vSeed;')
+      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        vec4 wpI = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          wpI = instanceMatrix * wpI; vSeed = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);
+        #else
+          vSeed = .5;
+        #endif
+        vWP = (modelMatrix * wpI).xyz;
+        vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vWP; varying vec3 vWN; varying float vSeed;
+      float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float side = step(.5, abs(vWN.x));
+        float u = mix(vWP.x, vWP.z, side), v = vWP.y + 26.;
+        float roofTop = step(.6, vWN.y);
+        float fh = 3.2 + vSeed * .4, fw = 1.5 + fract(vSeed * 7.) * .6;
+        vec2 cell = vec2(u / fw, v / fh); vec2 f = fract(cell); vec2 id = floor(cell);
+        float glassy = step(.55, fract(vSeed * 3.1));                               // curtain wall or punched windows
+        float win = glassy > .5 ? step(.05, f.x) * step(f.x, .95) * step(.2, f.y) * step(f.y, .9)
+                                : step(.24, f.x) * step(f.x, .76) * step(.3, f.y) * step(f.y, .8);
+        win *= 1. - step(.47, f.x) * step(f.x, .53) * glassy;                     // mullion
+        float ground = step(v, 4.2);
+        win *= (1. - roofTop) * (1. - ground * .6);
+        float band = (1. - roofTop) * step(.94, fract(cell.y)) * .25;              // slab edges
+        float lit = step(.8 - vSeed * .12, hsh(vec3(id, floor(vSeed * 50.))));
+        float warm = hsh(vec3(id.yx, 3.));
+        vec3 glass = mix(vec3(.05, .055, .07), vec3(.34, .2, .18), smoothstep(.2, .9, f.y) * .7);   // dusk sky caught in the glass
+        vec3 wall = diffuseColor.rgb * (glassy > .5 ? .6 : 1.);
+        vec3 c = mix(wall, glass, win) - band;
+        c = mix(c, vec3(.16, .14, .14), roofTop);
+        diffuseColor.rgb = c;
+        vec3 roomLight = mix(vec3(.95, .6, .28), vec3(1., .85, .62), warm) * lit * win * (.35 + .4 * hsh(vec3(id, 9.))) * smoothstep(.15, .5, f.y);
+        float roomV = roomLight.r;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += roomLight;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, .18, win);`);
+  };
+  return m;
+}
+
 /* ---------- the drone ---------- */
 function makeDrone() {
   const g = new T.Group();
@@ -173,31 +220,58 @@ function buildScene() {
     sp.position.set(-8 + (i % 3) * 2.3, .55, 7 + Math.floor(i / 3) * 1.6); sp.rotation.x = -.35; sp.castShadow = true; scene.add(sp);
   }
 
-  // the city below
-  const wt = windowsTex();
-  const bMat = new T.MeshStandardMaterial({ color: 0x241417, roughness: .85, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: .9, map: wt });
-  const N = 420, inst = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), bMat, N);
-  const m4 = new T.Matrix4(), q = new T.Quaternion(), s = V(1, 1, 1), pos = V(0, 0, 0);
-  let k = 0;
-  while (k < N) {
-    const a = Math.random() * Math.PI * 2, r = 24 + Math.pow(Math.random(), .7) * 190;
+  // the city below: towers with real floors, glass bands, lit rooms, set-backs and rooftop kit
+  const cityMat = facadeMat();
+  const box = new T.BoxGeometry(1, 1, 1);
+  const towers = [];
+  for (let i = 0; i < 520; i++) {
+    const a = Math.random() * Math.PI * 2, r = 30 + Math.pow(Math.random(), .7) * 210;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const hgt = 6 + Math.random() * (r < 60 ? 22 : 34);
-    s.set(5 + Math.random() * 9, hgt, 5 + Math.random() * 9);
-    pos.set(x, -26 + hgt / 2, z);
-    q.setFromAxisAngle(V(0, 1, 0), Math.random() * .3);
-    m4.compose(pos, q, s); inst.setMatrixAt(k++, m4);
+    if (Math.abs(x) < 24 && Math.abs(z) < 24) continue;
+    const tall = r > 80 && Math.random() < .22;
+    const hgt = r < 60 ? 10 + Math.random() * 14 : (tall ? 30 : 10) + Math.random() * (tall ? 34 : 22);
+    const w = 6 + Math.random() * 8, d = 6 + Math.random() * 8;
+    towers.push([x, z, w, d, hgt, Math.random() * .4]);
+    if (tall && Math.random() < .7) towers.push([x, z, w * .68, d * .68, hgt + 6 + Math.random() * 10, 0]);  // set-back crown
   }
-  scene.add(inst);
-  const ground = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1a0d0e, roughness: 1 }));
+  const inst = new T.InstancedMesh(box, cityMat, towers.length + 1);
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), pos = V(0, 0, 0), col = new T.Color();
+  const WALLS = [0x8a7c74, 0x6f6763, 0xa39586, 0x59606a, 0x7b6a5f, 0x948a80, 0x4d5560];
+  towers.forEach(([x, z, w, d, h, rot], i) => {
+    sc.set(w, h, d); pos.set(x, -26 + h / 2, z); q.setFromAxisAngle(V(0, 1, 0), rot);
+    m4.compose(pos, q, sc); inst.setMatrixAt(i, m4);
+    col.setHex(WALLS[Math.random() * WALLS.length | 0]); inst.setColorAt(i, col);
+  });
+  // the building we stand on, same skin
+  sc.set(25.6, 26, 25.6); pos.set(0, -13.6, 0); q.identity(); m4.compose(pos, q, sc); inst.setMatrixAt(towers.length, m4); inst.setColorAt(towers.length, col.setHex(0x8a7c74));
+  inst.receiveShadow = true; scene.add(inst);
+  // rooftop kit: water tanks, plant rooms, antennas
+  const kitMat = new T.MeshStandardMaterial({ color: 0x5d5552, roughness: .85 });
+  const tankMat = new T.MeshStandardMaterial({ color: 0x2a2d33, roughness: .6 });
+  const kits = new T.InstancedMesh(box, kitMat, towers.length), tanks = new T.InstancedMesh(new T.CylinderGeometry(.5, .5, 1, 12), tankMat, towers.length);
+  const mast = new T.InstancedMesh(new T.CylinderGeometry(.06, .06, 1, 4), new T.MeshBasicMaterial({ color: 0x1a1214 }), towers.length);
+  towers.forEach(([x, z, w, d, h], i) => {
+    const top = -26 + h;
+    sc.set(w * .35, 2.2, d * .3); pos.set(x + w * .15, top + 1.1, z - d * .1); m4.compose(pos, q.identity(), sc); kits.setMatrixAt(i, m4);
+    sc.set(1.6, 1.8, 1.6); pos.set(x - w * .25, top + .9, z + d * .2); m4.compose(pos, q, sc); tanks.setMatrixAt(i, m4);
+    const mh = h > 35 ? 5 + Math.random() * 6 : .01;
+    sc.set(1, mh, 1); pos.set(x - w * .1, top + mh / 2, z - d * .2); m4.compose(pos, q, sc); mast.setMatrixAt(i, m4);
+  });
+  scene.add(kits, tanks, mast);
+  // red aviation lights on the tall ones
+  const av = []; towers.forEach(([x, z, w, d, h]) => { if (h > 35) av.push(x - w * .1, -26 + h + (h > 35 ? 8 : 0), z - d * .2); });
+  const ag = new T.BufferGeometry(); ag.setAttribute('position', new T.Float32BufferAttribute(av, 3));
+  scene.add(new T.Points(ag, new T.PointsMaterial({ color: 0xff3020, size: .9, sizeAttenuation: true })));
+  const ground = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1d1414, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -26; scene.add(ground);
-  // the building we stand on
-  const tower = new T.Mesh(new T.BoxGeometry(25.6, 26, 25.6), bMat); tower.position.y = -13.6; scene.add(tower);
-  // street-light specks
+  // roads: lines of warm street lights between the blocks
   const lg = new T.BufferGeometry(), lp = [];
-  for (let i = 0; i < 1600; i++) { const a = Math.random() * 6.283, r = 20 + Math.random() * 260; lp.push(Math.cos(a) * r, -25.6, Math.sin(a) * r); }
+  for (let i = 0; i < 2400; i++) {
+    const along = (Math.random() - .5) * 520, lane = Math.round((Math.random() - .5) * 18) * 28 + (Math.random() < .5 ? -1.6 : 1.6);
+    if (Math.random() < .5) lp.push(along, -25.7, lane); else lp.push(lane, -25.7, along);
+  }
   lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
-  scene.add(new T.Points(lg, new T.PointsMaterial({ color: 0xffc27a, size: .55, sizeAttenuation: true, fog: true })));
+  scene.add(new T.Points(lg, new T.PointsMaterial({ color: 0xffc27a, size: .7, sizeAttenuation: true, fog: true })));
 
   drone = makeDrone(); drone.position.set(0, .26, 0); scene.add(drone);
 }
@@ -278,9 +352,9 @@ let sceneB, mapPts, mapU, beacons = [], droneB, ringB, edgeB, landTop = 0;
 function buildMap() {
   // India at night: every dot a town light, brighter around NIAT campus cities, with a beam of light at each campus
   sceneB = new T.Scene();
-  const bg = new T.Color(0x1c0406);
+  const bg = new T.Color(0x0c0306);
   sceneB.background = bg.clone();
-  sceneB.fog = new T.FogExp2(bg, .012);
+  sceneB.fog = new T.FogExp2(bg, .016);
   const pos = [], rnd = [], hot = [];
   const cityXZ = CITIES.map(c => mapXZ(c[1], c[2]));
   for (let lat = 6.5; lat < 37; lat += .18) for (let lon = 67.5; lon < 98; lon += .18) {
@@ -318,21 +392,23 @@ function buildMap() {
   sceneB.add(mapPts);
   // a soft coastline so the country reads at a glance
   const pts = INDIA.map(([lo, la]) => { const [x, z] = mapXZ(lo, la); return V(x, .02, z); });
-  edgeB = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0xff9a6a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
-  sceneB.add(edgeB);
-  const grid = new T.GridHelper(90, 90, 0x6b1a1c, 0x3a0c0e); grid.position.y = -.05; grid.material.transparent = true; grid.material.opacity = .45; sceneB.add(grid);
+  edgeB = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ transparent: true, opacity: 0 }));   // kept, never shown: the dots draw the country
+  const grid = new T.GridHelper(80, 80, 0x5a1a1c, 0x2a0c0e); grid.position.y = -.05; grid.material.transparent = true; grid.material.opacity = .3; sceneB.add(grid);
   // campus beacons: a glow and a beam of light
   const glowTex = canvasTex(128, 128, (g2, w, h) => { const gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(.25, 'rgba(255,178,24,.6)'); gr.addColorStop(1, 'rgba(255,120,20,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); });
   const beamMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
     uniforms: { op: { value: 1 } },
     vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float a = (1. - vU.y) * (1. - abs(vU.x - .5) * 2.); gl_FragColor = vec4(1., .78, .35, a * a * .7 * op); }' });
+    fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float r = abs(vU.x - .5) * 2.; float a = pow(1. - vU.y, 1.6) * (1. - r * r) * (.35 + .65 * (1. - vU.y)); gl_FragColor = vec4(1., .86, .56, a * .32 * op); }' });
   CITIES.forEach(c => {
     const [x, z] = mapXZ(c[1], c[2]);
     const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
     sp.position.set(x, .2, z); sp.scale.setScalar(c[3] ? 2.8 : 1.6); sceneB.add(sp);
-    const bm = new T.Mesh(new T.PlaneGeometry(c[3] ? .55 : .32, 1, 1, 1), beamMat.clone());
+    // a cone of light coming down from the sky, wide where it lands
+    const bm = new T.Mesh(new T.CylinderGeometry(c[3] ? .03 : .02, c[3] ? .42 : .24, 1, 32, 1, true), beamMat.clone());
     bm.geometry.translate(0, .5, 0); bm.position.set(x, 0, z); sceneB.add(bm);
+    const pool = new T.Mesh(new T.CircleGeometry(c[3] ? .9 : .5, 40), new T.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(x, .03, z); sceneB.add(pool); bm.userData.pool = pool;
     beacons.push({ name: c[0], big: !!c[3], sp, bm, x, z, at: (c[2] - 6) / 32 + Math.random() * .04 });
   });
   ringB = new T.Mesh(new T.RingGeometry(.96, 1, 96), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: .4, side: T.DoubleSide, depthWrite: false }));
@@ -346,9 +422,9 @@ function camB(k) {
   // the whole country first, then a slow drift and a drop towards Hyderabad
   const a = ease(seg(k, .05, .55)), b = ease(seg(k, .55, 1));
   const wide = cam.aspect > 1.1 ? -7 : 2;   // on wide screens keep India to the right of the headline
-  const pos = V(lerp(wide + 2, wide, a), lerp(44, 30, a), lerp(26, 20, a));
+  const pos = V(lerp(wide + 2, wide, a), lerp(50, 38, a), lerp(18, 13, a));   // high, looking down from the sky
   const tgt = V(lerp(wide + 1, wide, a), 0, lerp(4, 0, a));
-  pos.lerp(V(HYD[0] + 2.5, 5.5, HYD[1] + 9), b); tgt.lerp(V(HYD[0], 2.5, HYD[1]), b);
+  pos.lerp(V(HYD[0] + 2, 13, HYD[1] + 8), b); tgt.lerp(V(HYD[0], 0, HYD[1]), b);
   return { pos, tgt };
 }
 
@@ -384,23 +460,20 @@ function crestTex(img) {
 }
 function buildClimb(logo) {
   sceneC = new T.Scene();
-  sceneC.fog = new T.FogExp2(0x2a0606, .006);
+  sceneC.fog = new T.FogExp2(0x070405, .01);
   skyC = new T.Mesh(new T.SphereGeometry(300, 48, 24), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: { k: { value: 0 }, time: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform float k, time; varying vec3 vP; void main(){ vec3 n = normalize(vP);
-      vec3 sunDir = normalize(vec3(0., .02, -1.));
-      float a = acos(clamp(dot(n, sunDir), -1., 1.));            // angle from the sun, behind the crest
-      vec3 deep = vec3(.05,.004,.008), maroon = vec3(.17,.012,.014), red = vec3(.42,.03,.025), amber = vec3(.95,.36,.04), gold = vec3(1.,.74,.3);
-      vec3 c = mix(gold, amber, smoothstep(.0, .22, a));
-      c = mix(c, red, smoothstep(.1, .42, a));
-      c = mix(c, maroon, smoothstep(.38, .85, a));
-      c = mix(c, deep, smoothstep(.8, 1.6, a));
-      // soft rays turning slowly around the sun
+      vec3 sunDir = normalize(vec3(0., .06, -1.));
+      float a = acos(clamp(dot(n, sunDir), -1., 1.));
+      // near-black, with one quiet maroon halo behind the crest: the crest's red and white do the talking
+      vec3 c = vec3(.028, .016, .02);
+      c += vec3(.45, .06, .06) * exp(-a * a * 14.) * .22;
+      c += vec3(1., .62, .25) * exp(-a * a * 120.) * .05;
       vec3 q = n - sunDir * dot(n, sunDir); float ang = atan(q.y, q.x);
-      float rays = pow(.5 + .5 * sin(ang * 14. + time * .08), 6.) * smoothstep(1.2, .15, a) * .18;
-      c += vec3(1., .55, .2) * rays * .7;
-      c = mix(c * .8, c, k);
+      c += vec3(.5, .1, .08) * pow(.5 + .5 * sin(ang * 10. + time * .06), 8.) * exp(-a * 3.) * .08;
+      c = mix(c * .7, c, k);
       gl_FragColor = vec4(c, 1.); }` }));
   sceneC.add(skyC);
   const trace = canvasTex(512, 2048, (g, w, h) => {
@@ -434,15 +507,15 @@ function buildClimb(logo) {
   const n = 1400, pp = new Float32Array(n * 3), sp = new Float32Array(n);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, rr = 2 + Math.random() * 14; pp[i * 3] = Math.cos(a) * rr; pp[i * 3 + 1] = Math.random() * 70; pp[i * 3 + 2] = Math.sin(a) * rr; sp[i] = .5 + Math.random(); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pp, 3)); g.userData.sp = sp;
-  riseC = new T.Points(g, new T.PointsMaterial({ color: 0xffc26a, size: .08, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending }));
+  riseC = new T.Points(g, new T.PointsMaterial({ color: 0xffd6a0, size: .06, transparent: true, opacity: .45, depthWrite: false, blending: T.AdditiveBlending }));
   sceneC.add(riseC);
   const sunTex = canvasTex(256, 256, (g2, w, h) => { const gr = g2.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#fff1c8'); gr.addColorStop(.35, '#ff8a3a'); gr.addColorStop(.6, 'rgba(230,60,40,.5)'); gr.addColorStop(1, 'rgba(200,40,40,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); });
   sunC = new T.Sprite(new T.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false }));
-  sunC.scale.setScalar(34); sunC.position.set(0, SPIRE_H + 3.5, -120); sceneC.add(sunC);
+  sunC.scale.setScalar(34); sunC.position.set(0, SPIRE_H + 3.5, -120); sunC.visible = false; sceneC.add(sunC);
   crestC = new T.Mesh(new T.PlaneGeometry(3.6, 4.5), new T.MeshBasicMaterial({ map: crestTex(logo), transparent: true, side: T.DoubleSide }));
   crestC.position.set(0, SPIRE_H + 3, 0); sceneC.add(crestC);
   droneC = makeDrone(); droneC.scale.setScalar(2.2); sceneC.add(droneC);
-  sceneC.add(new T.HemisphereLight(0xffc9a1, 0x200608, 1));
+  sceneC.add(new T.HemisphereLight(0xfff0e6, 0x100608, .7));
   const k = new T.DirectionalLight(0xffa060, 1.6); k.position.set(0, 40, -60); sceneC.add(k);
 }
 function droneCState(k, time) {
@@ -580,13 +653,13 @@ function frame() {
     droneB.position.lerp(dp, .06); droneB.rotation.set(.12, Math.PI + Math.sin(time * .5) * .2, Math.sin(time) * .04);
     spinProps(droneB, 1, dt);
     const rv = mapU.reveal.value;
-    edgeB.material.opacity = seg(rv, .2, .8) * .55;
-    mapU.pulse.value = World.mapPulse || 0;
+        mapU.pulse.value = World.mapPulse || 0;
     beacons.forEach(b => {
       const on = clamp((rv - b.at * .9) * 6);
       b.sp.material.opacity = on * (.8 + .2 * Math.sin(time * 3 + b.x)) * (1 + (World.mapPulse || 0) * .5);
-      b.bm.scale.y = on * (b.big ? 7 : 3.5) * (b.name === 'Hyderabad' ? 1 + seg(k, .6, 1) * 4 : 1) * (1 + (World.mapPulse || 0) * .4);
-      b.bm.lookAt(cam.position.x, b.bm.position.y, cam.position.z);
+      b.bm.scale.y = Math.max(.001, on) * (b.big ? 14 : 9);
+      b.bm.material.uniforms.op.value = on * (b.name === 'Hyderabad' ? 1 + seg(k, .6, 1) * .8 : 1) * (1 + (World.mapPulse || 0) * .5);
+      b.bm.userData.pool.material.opacity = on * (.4 + .2 * Math.sin(time * 2 + b.x)) * (1 + (World.mapPulse || 0) * .6);
       if (b.big && on > .5) {
         v3a.set(b.x, .4, b.z).project(cam);
         if (v3a.z < 1) World.labels.push({ name: b.name, x: (v3a.x * .5 + .5) * innerWidth, y: (-v3a.y * .5 + .5) * innerHeight, o: on });
