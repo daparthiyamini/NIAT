@@ -1,7 +1,7 @@
 /* Pre-flight: unpack the crew and the three sets, then fly through the ring into the page */
 (async () => {
 'use strict';
-const boot = document.getElementById('boot'), pct = document.getElementById('bootpct');
+const boot = document.getElementById('boot'), pct = document.getElementById('bootpct'), bar = document.getElementById('bootbar');
 const items = [...document.querySelectorAll('.boot-list li')];
 const lenis = window.Site && window.Site.lenis;
 lenis && lenis.stop();
@@ -9,7 +9,7 @@ history.scrollRestoration = 'manual';
 scrollTo(0, 0);
 let shown = 0, want = 0, done = false;
 const tick = k => items.forEach((li, i) => li.classList.toggle('ok', i < k));
-const count = () => { shown += (want - shown) * .12; pct.textContent = String(Math.round(shown)).padStart(2, '0'); if (!done || shown < 99.5) requestAnimationFrame(count); };
+const count = () => { shown += (want - shown) * .12; pct.textContent = String(Math.round(shown)).padStart(2, '0'); bar.style.transform = `scaleX(${shown / 100})`; if (!done || shown < 99.5) requestAnimationFrame(count); };
 count();
 const finish = ok => {
   if (done) return; done = true;

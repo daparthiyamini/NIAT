@@ -93,3 +93,74 @@ window.D = {
     job: { label: 'Get a top tech job', plan: ['Year 1: strong foundations', 'Year 2: paid industry project', 'Year 3: specialise with IIT-KGP OCN', 'Year 4: industry-ready certificate'] },
   },
 };
+
+/* ---------- v5.1 additions: content from niatindia.com and the homepage flow doc ---------- */
+Object.assign(window.D, {
+  // the 4-phase curriculum, as published on niatindia.com
+  phases: [
+    { n: 1, name: 'Decode', title: 'Foundations of AI & Intelligent Systems',
+      modules: ['AI Essentials and Generative AI Foundations', 'No-Code AI Automation with n8n and APIs', 'Python Foundations for AI'],
+      tech: ['Frontend', 'Core Programming', 'DSA', 'Maths & Aptitude', 'DBMS'],
+      builds: ['AI News Summarizer', 'AI Social Media Automation', 'AI Podcast Generator'] },
+    { n: 2, name: 'Develop', title: 'Designing AI Systems & Autonomous Agents',
+      modules: ['AI Engineering Foundations: RAG pipelines, agents, tool connections', 'Agentic Engineering & Orchestration'],
+      tech: ['Backend Architecture', 'Operating Systems', 'Computer Networks', 'Probability & Linear Algebra'],
+      builds: ['RAG-Based Knowledge Assistant', 'AI Mock Interview Assistant', 'Game Development Crew (multi-agent)'] },
+    { n: 3, name: 'Architect', title: 'Scaling AI: Deep Learning, Vision & Production AI',
+      modules: ['Machine Learning and Deep Learning', 'NLP and Computer Vision', 'MLOps and LLM products'],
+      tech: ['Cloud Computing', 'Software Engineering', 'Data Visualisation'],
+      builds: ['Fraud Detection Agent', 'Real-Time Object Detection System', 'AI Medical Image Diagnosis'] },
+    { n: 4, name: 'Ship', title: 'Physical AI, Robotics & Autonomous Intelligence',
+      modules: ['Physical AI & Embedded Systems', 'Product Design & 3D Modelling', 'Autonomous Mobility'],
+      tech: ['Distributed Systems', 'High-Level System Design', 'Capstone & Electives'],
+      builds: ['Quadcopter Drone Design', 'Autonomous Navigation System (SLAM)', 'Smart Intruder Alert System'] },
+  ],
+  compare: [
+    ['Curriculum', 'Industry-aligned, continuously evolving', 'Outdated syllabus'],
+    ['Learning method', 'Active, hands-on, project-based', 'Lecture-based'],
+    ['Skills', 'Job-ready skills', 'Theory first'],
+    ['Trainers', 'Certified trainers from industry', 'Little industry exposure'],
+    ['Hiring network', '3,000+ companies (NxtWave network)', 'Limited'],
+    ['Technology', 'Latest AI, cloud and automation platforms', 'Outdated tools'],
+    ['Projects', 'Real-world industry projects', 'Theory-based projects'],
+  ],
+  // proof wall tabs, one per goal
+  wall: {
+    intern: { label: 'Paid internships', stat: '200+ NIATians · ₹2.92 Cr+ earned', hero: { img: 'vedant', k: '2nd year → OpenTelemetry', h: '₹1.2 lakh US stipend', p: 'Vedant Malode, SDE intern. “Your rank doesn’t decide your story.”' } },
+    found: { label: 'Startups', stat: '100+ ventures launched by students', hero: { img: 'st-lmih', k: 'Student founders', h: 'Let Make It Happen', p: 'Timma Suresh, Prasanna Chandra and Duggina Joshna: three clients closed, ₹1.95 lakh earned.' } },
+    win: { label: 'Contests', stat: 'ICPC, ISRO BAH, IEEE, Hacktoberfest', hero: { img: 'aastha', k: '2nd year → ISRO', h: 'BAH 2026 finalist', p: 'Aastha Gawas, selected by ISRO for the Bharatiya Antariksh Hackathon.' } },
+    build: { label: 'AI builds', stat: '2,080+ projects shipped', hero: { img: 'proj-neuronexas', k: 'Student project', h: 'NeuroNexas AI', p: 'NIATians are using AI to interpret brain signals and read the emotions of coma patients.' } },
+    job: { label: 'Big-tech track', stat: 'Real SDE roles from 2nd year', hero: { img: 'vaibhavi', k: '2nd year → Deccan AI', h: '₹50,000 stipend', p: 'Vaibhavi, SDE intern at Deccan AI.' } },
+  },
+  lifeGroups: {
+    Build: [['proj-neuronexas', 'AI project demo', 'Build culture'], ['robotics-student', 'Robotics lab', 'Hardware build']],
+    Compete: [['icpc-kanpur', 'ICPC Regionals', 'Kanpur'], ['ieeeWin', 'IEEE Ignite winners', 'Hackathon'], ['hacktober', 'Hacktoberfest, 2nd prize', 'Contest'], ['itechno', 'ITECHNO ’26, 1st prize', 'Takshashila University']],
+    Celebrate: [['life-1', 'Dandiya night', 'Fest'], ['life-2', 'Fest day', 'Campus'], ['life-6', 'Live stage', 'Fest'], ['life-7', 'Garba circle', 'Fest'], ['life-8', 'After hours', 'Campus']],
+    Live: [['campus-1', 'GMR Institute of Technology', 'Vizianagaram'], ['campus-2', 'Ajeenkya DY Patil University', 'Pune'], ['campus-3', 'Sanjay Ghodawat University', 'Kolhapur'], ['life-4', 'Squad', 'Campus'], ['life-5', 'Photo booth', 'Campus']],
+  },
+  reels: [
+    ['student1', 'Student', 'NIATian'], ['parent1', 'Parent', 'NIAT parent'], ['student2', 'Student', 'NIATian'],
+    ['parent2', 'Parent', 'NIAT parent'], ['student3', 'Student', 'NIATian'], ['parent3', 'Parent', 'NIAT parent'],
+  ],
+  faq: {
+    'General': [
+      ['What is NIAT?', 'NIAT is an upskilling initiative by NxtWave to bridge the gap between industry and academia. Its industry-aligned upskilling programs are offered at 35+ institutions across India.'],
+      ['Where is the program offered?', 'At 35+ institutions in cities like Delhi, Pune, Hyderabad, Bengaluru, Chennai, Vijayawada and Jaipur.'],
+      ['Is NIAT a university?', 'No. NIAT is not a university or a degree-awarding body. Your degree comes from the partner university; admission is at the university’s discretion under its own policies.'],
+    ],
+    'Student Outcomes': [
+      ['Does NIAT offer placement support?', 'Yes. NIAT facilitates opportunities from 3,000+ companies, with a placement team for applications, resumes and interview preparation.'],
+      ['Are internships or jobs guaranteed?', 'No. Outcomes depend on the learner’s effort, skills and performance. Enrolment alone does not assure a job or internship.'],
+      ['What are the exclusive benefits?', 'At least one real-world industry project paying a minimum of ₹30,000, ₹100 Cr worth of AI tokens allocated to NIATians, and IIT Kharagpur OCN micro-specialisations. Terms and eligibility apply.'],
+    ],
+    'Campus Life': [
+      ['What facilities do the campuses have?', 'NIAT recommends smart classrooms, Industry 5.0 labs for AI, ML, drones and robotics, and hackathon and innovation spaces at collaborating institutions.'],
+      ['Is there life beyond coding?', 'Yes: clubs, hackathons, fests, Dandiya nights, live stages and sports, alongside the labs.'],
+    ],
+    'Hostels & Safety': [
+      ['Does every campus offer a hostel?', 'Most collaborating universities do. Availability and type vary by campus, so confirm for your university during enrolment.'],
+      ['On-campus or off-campus?', 'The university decides based on availability. Both options are arranged and managed by the university, in safe nearby locations for off-campus stays.'],
+      ['Is food provided?', 'Mess and dining are managed by the university. Most campuses have a mess with set meal timings; menus and costs vary.'],
+    ],
+  },
+});

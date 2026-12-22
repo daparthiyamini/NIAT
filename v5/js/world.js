@@ -2,7 +2,7 @@
    Set A, the rooftop (t 0-3): five first-years launch the drone they built.
    Set B, over India (t 3-6): a night map of light, 35+ campus cities glowing.
    Set C, the climb (t 6-10): the drone spirals up a tower of light, year by year, to sunrise.
-   The rooftop part below came from v2's hero:
+   The rooftop part below came from v2's hero (set A now climbs towards the sun and ends in the drone's lens):
    Everything is a pure function of scroll progress p (0..1), so scrolling back rewinds the flight.
    0.00-0.15  wide shot, drone on the pad, the pilot checks the controller
    0.15-0.30  props spin up, the drone lifts to eye level, everyone looks up
@@ -212,43 +212,49 @@ function addPeople() {
   }
 }
 
-/* ---------- flight path: pure functions of p ---------- */
+/* ---------- flight path: pure functions of p (0..0.9 over set A) ----------
+   0.00-0.16  wide shot, drone on the pad
+   0.16-0.30  rotors spin up, it lifts to eye level, the crew looks up
+   0.30-0.66  it turns to the sun and climbs away over the city; the camera chases it
+   0.66-0.90  the camera swings round in front and dives into its lens */
+const SUN = V(-.55, .08, -.83).normalize();
+const SUNYAW = Math.atan2(SUN.x, SUN.z);
+const FWD = V(SUN.x, 0, SUN.z).normalize();
+const SIDE = V(-FWD.z, 0, FWD.x);
 function droneState(p, t) {
-  const lift = easeOut(seg(p, .16, .3)), climb = ease(seg(p, .3, .7)), hold = seg(p, .7, 1);
-  const y = .26 + lift * 1.35 + climb * 26 + hold * 1.5;
-  const x = climb * 2.4, z = -climb * 3.2;
+  const lift = easeOut(seg(p, .16, .3)), go = seg(p, .3, .9), climb = ease(seg(p, .3, .66));
+  const y = .26 + lift * 1.35 + climb * 12 + seg(p, .66, .9) * 2;
+  const dist = go * go * 26;
   const air = seg(p, .15, .2);
   const bob = air * (Math.sin(t * 2.1) * .035 + Math.sin(t * 3.7) * .015);
-  const yaw = .5 + climb * 2.1;
-  return { pos: V(x, y + bob, z), yaw, tilt: (seg(p, .3, .4) - seg(p, .6, .7)) * .12, air };
+  const turn = ease(seg(p, .26, .4));
+  const yaw = lerp(.5, SUNYAW + Math.PI * 2 * (SUNYAW < .5 ? 1 : 0), turn);
+  const pos = FWD.clone().multiplyScalar(dist); pos.y = y + bob;
+  return { pos, yaw, tilt: (seg(p, .32, .42) - seg(p, .6, .7)) * .16, air };
 }
 function lensWorld(out) { return drone.userData.lens.getWorldPosition(out); }
-function droneFwd(yaw) { return V(Math.sin(yaw), 0, Math.cos(yaw)); }
+function chase(d) {
+  return { pos: d.pos.clone().addScaledVector(FWD, -6.5).addScaledVector(SIDE, 1.6).add(V(0, 1.1, 0)), tgt: d.pos.clone().addScaledVector(FWD, 12).add(V(0, .9, 0)) };
+}
 function camState(p, d) {
-  const k0 = ease(seg(p, 0, .16)), k1 = ease(seg(p, .16, .3)), k2 = ease(seg(p, .3, .7));
+  const k0 = ease(seg(p, 0, .16)), k1 = ease(seg(p, .16, .3)), k2 = ease(seg(p, .3, .44));
   let pos = V(6.4, 1.8, 8.2).lerp(V(4.8, 1.15, 6.4), k0);
   pos.lerp(V(4.85, .5, 1.9), k1);
-  const climbPos = V(4.85 + k2 * 3, .5 + (d.pos.y - 1.6) * k2 + k2 * .3, 1.9 + k2 * 7);
-  if (p > .3) pos = pos.lerp(climbPos, Math.min(1, k2 * 6));
   let tgt = V(0, .95, 0).lerp(V(0, .75, 0), k0).lerp(d.pos.clone().add(V(0, .25, 0)), k1);
-  if (p > .3) tgt = d.pos.clone().add(V(0, -3.2 * k2, 0));
-  // dive into the lens
-  const k3 = ease(seg(p, .7, .9));
+  if (p > .3) { const c = chase(d); pos.lerp(c.pos, k2); tgt.lerp(c.tgt, k2); }
+  const k3 = ease(seg(p, .66, .9));
   if (k3 > 0) {
-    const f = droneFwd(d.yaw), lens = lensWorld(V(0, 0, 0));
-    const p0 = climbPosAt(.7), p1 = d.pos.clone().addScaledVector(f, 3.4).add(V(0, .7, 0)), p2 = lens.clone().addScaledVector(f, .045);
-    const a = p0.clone().lerp(p1, k3), b = p1.clone().lerp(p2, k3);
+    const lens = lensWorld(V(0, 0, 0)), c = chase(d);
+    const p1 = d.pos.clone().addScaledVector(FWD, 3.2).addScaledVector(SIDE, 2.2).add(V(0, .6, 0));
+    const p2 = lens.clone().addScaledVector(FWD, .35);
+    const a = c.pos.clone().lerp(p1, k3), b = p1.clone().lerp(p2, k3);
     pos = a.lerp(b, k3);
-    tgt = d.pos.clone().add(V(0, -3.2 * (1 - k3), 0)).lerp(lens, Math.min(1, k3 * 1.6));
+    tgt = c.tgt.clone().lerp(lens, Math.min(1, k3 * 1.5));
   }
   return { pos, tgt };
 }
-function climbPosAt(p) {
-  const d = droneState(p, 0), k2 = ease(seg(p, .3, .7));
-  return V(4.85 + k2 * 3, .5 + (d.pos.y - 1.6) * k2 + k2 * .3, 1.9 + k2 * 7);
-}
 
-/* ================= set B: over India ================= */
+/* ================= set B: over India, on paper ================= */
 // a stylised outline of India (lon, lat), clockwise from Kutch
 const INDIA = [[68.2,23.7],[68.9,22.4],[69.6,21.6],[70.4,20.9],[71,20.7],[72.1,21.7],[72.6,22.2],[72.8,21.1],[72.85,20.4],[72.85,19],[73.3,17],[73.8,15.4],[74.1,14.8],[74.85,12.9],[75.8,11.25],[76.25,9.95],[76.95,8.5],[77.55,8.08],[78.15,8.8],[79.3,9.3],[79.85,10.3],[79.85,11.9],[80.3,13.1],[80.1,14.4],[80.2,15.5],[81.15,16.2],[82.3,16.95],[83.3,17.7],[84.1,18.3],[84.9,19.3],[85.85,19.8],[86.7,20.3],[87,21.5],[87.5,21.6],[88.8,21.6],[89,22],[88.7,23.2],[88.6,24.3],[88,24.6],[88.4,25.2],[89,25.3],[89.8,25.8],[90,25.2],[92,25],[92.4,24.2],[91.6,23],[92.2,23.6],[92.6,21.95],[93.2,22.3],[93.4,23.9],[94.15,23.85],[94.7,25],[95.2,26.6],[96,27.3],[97.3,27.9],[96.2,29.2],[94.6,29.3],[92.5,27.8],[91.6,27.8],[91.6,26.8],[89.8,26.7],[88.8,27.3],[88.9,27.9],[88.2,27.9],[88.1,26.4],[87,26.4],[85,26.9],[84,27.4],[83.3,27.4],[81.9,27.9],[80.9,28.9],[80.1,28.8],[80.2,29.8],[81.1,30.2],[79,31.4],[78.8,31.9],[78.7,32.6],[79.3,32.6],[79.5,34],[78,35.5],[77,35.8],[75.5,36.6],[74.2,35],[73.8,34.3],[74.1,33],[74.6,32.6],[75.3,32.2],[74.5,31],[73.9,30],[73.4,29.9],[72.9,29],[71.9,27.9],[70.6,28],[69.6,27.2],[70.1,26.6],[70.2,25.7],[71.1,24.7],[69.6,24.3],[68.8,24.3]];
 // partner-university cities (from the universities list); big = labelled on the map
@@ -268,20 +274,33 @@ function inPoly(x, y, P) {
   }
   return c;
 }
-let sceneB, mapPts, mapU, beacons = [], droneB, ringB;
+let sceneB, mapPts, mapU, pins = [], droneB, landTop = .35;
 function buildMap() {
   sceneB = new T.Scene();
-  sceneB.background = new T.Color(0x0c0306);
-  sceneB.fog = new T.FogExp2(0x0c0306, .018);
+  const paper = new T.Color(0xF3E4DC);
+  sceneB.background = paper.clone();
+  sceneB.fog = new T.Fog(paper, 60, 120);
+  const pts = INDIA.map(([lo, la]) => mapXZ(lo, la));
+  // the landmass: a white slab with maroon edges, casting a soft shadow on the paper
+  const shape = new T.Shape(pts.map(([x, z]) => new T.Vector2(x, -z)));
+  const geo = new T.ExtrudeGeometry(shape, { depth: landTop, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2 });
+  geo.rotateX(-Math.PI / 2);
+  const land = new T.Mesh(geo, [new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: T.DoubleSide }), new T.MeshStandardMaterial({ color: 0x991B1B, roughness: .6, side: T.DoubleSide })]);
+  const edge = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts.map(([x, z]) => V(x, landTop + .06, z))), new T.LineBasicMaterial({ color: 0x991B1B }));
+  sceneB.add(edge);
+  land.castShadow = true; land.receiveShadow = true; sceneB.add(land);
+  const ground = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .28 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -.06; ground.receiveShadow = true; sceneB.add(ground);
+  // survey grid on the paper
+  const grid = new T.GridHelper(120, 60, 0xd9c9c4, 0xece0dc); grid.position.y = -.05; sceneB.add(grid);
+  // dot matrix on top of the landmass, denser and darker near campus cities
   const pos = [], rnd = [], hot = [];
   const cityXZ = CITIES.map(c => mapXZ(c[1], c[2]));
-  for (let lat = 6.5; lat < 37; lat += .2) for (let lon = 67.5; lon < 98; lon += .2) {
-    const jl = lon + (Math.random() - .5) * .08, jt = lat + (Math.random() - .5) * .08;
-    if (!inPoly(jl, jt, INDIA)) continue;
-    const [x, z] = mapXZ(jl, jt);
-    // brighter near the campus cities, like towns at night
-    let h = 0; for (const [cx, cz] of cityXZ) h = Math.max(h, Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) * 3.2));
-    pos.push(x, 0, z); rnd.push(Math.random()); hot.push(h);
+  for (let lat = 6.5; lat < 37; lat += .26) for (let lon = 67.5; lon < 98; lon += .26) {
+    if (!inPoly(lon, lat, INDIA)) continue;
+    const [x, z] = mapXZ(lon, lat);
+    let h = 0; for (const [cx, cz] of cityXZ) h = Math.max(h, Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) * 1.6));
+    pos.push(x, landTop + .07, z); rnd.push(Math.random()); hot.push(h);
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -289,75 +308,97 @@ function buildMap() {
   g.setAttribute('hot', new T.Float32BufferAttribute(hot, 1));
   mapU = { time: { value: 0 }, mouse: { value: V(999, 0, 999) }, reveal: { value: 0 }, px: { value: Math.min(devicePixelRatio, 1.75) } };
   mapPts = new T.Points(g, new T.ShaderMaterial({
-    uniforms: mapU, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: `attribute float rnd; attribute float hot; uniform float time, reveal, px; uniform vec3 mouse; varying float vA; varying vec3 vC;
+    uniforms: mapU, transparent: true, depthWrite: false,
+    vertexShader: `attribute float rnd; attribute float hot; uniform float time, reveal, px; uniform vec3 mouse; varying float vA; varying float vH;
       void main(){
         vec3 p = position;
         float th = 21. - reveal * 44.;
-        float sweep = smoothstep(th - 2.5, th + 2.5, p.z);   // lights come on from the south up
+        float on = smoothstep(th - 2.5, th + 2.5, p.z);
         vec2 d = p.xz - mouse.xz; float r = length(d);
-        float push = exp(-r * r * .35);
-        p.xz += normalize(d + 1e-4) * push * 1.4;
-        p.y += push * 1.2 + hot * .15 + sin(time * 1.3 + rnd * 40.) * .03;
-        float tw = .55 + .45 * sin(time * (1. + rnd * 2.) + rnd * 60.);
-        vA = sweep * (.42 + hot * .9 * tw + push * .8);
-        vC = mix(vec3(1., .55, .25), vec3(1., .86, .55), hot) + push * vec3(.4, .2, .1);
+        float lift = exp(-r * r * .4);
+        p.y += lift * 1.1 + on * hot * .08 * sin(time * 2. + rnd * 30.);
+        vA = on * (.6 + hot * .4 + lift * .4);
+        vH = max(hot, lift);
         vec4 mv = modelViewMatrix * vec4(p, 1.);
-        gl_PointSize = (2.6 + hot * 3. + push * 2.) * px * (60. / -mv.z);
+        gl_PointSize = (1.6 + hot * 2.4 + lift * 2.2) * px * (60. / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: `varying float vA; varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); gl_FragColor = vec4(vC * a * vA, a * vA); }`,
+    fragmentShader: `varying float vA; varying float vH; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .32, d) * vA;
+      vec3 c = mix(vec3(.86,.62,.60), vec3(.60,.106,.106), smoothstep(.05,.5,vH)); gl_FragColor = vec4(c, a); }`,
   }));
   sceneB.add(mapPts);
-  // faint survey grid
-  const grid = new T.GridHelper(80, 80, 0x5a1a1c, 0x2a0c0e); grid.position.y = -.05; grid.material.transparent = true; grid.material.opacity = .35; sceneB.add(grid);
-  // campus beacons: a glow and a beam of light
-  const glowTex = canvasTex(128, 128, (g2, w, h) => { const gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,230,170,1)'); gr.addColorStop(.25, 'rgba(255,178,24,.55)'); gr.addColorStop(1, 'rgba(255,120,20,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); });
-  const beamMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-    uniforms: { op: { value: 1 } },
-    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float a = (1. - vU.y) * (1. - abs(vU.x - .5) * 2.); gl_FragColor = vec4(1., .72, .25, a * a * .55 * op); }' });
-  CITIES.forEach((c, i) => {
+  // campus pins: a stem, a head and a pulse ring on the land
+  const headM = new T.MeshStandardMaterial({ color: 0x991B1B, roughness: .35, metalness: .1 });
+  const stemM = new T.MeshStandardMaterial({ color: 0x450A0A, roughness: .6 });
+  CITIES.forEach(c => {
     const [x, z] = mapXZ(c[1], c[2]);
-    const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
-    sp.position.set(x, .2, z); sp.scale.setScalar(c[3] ? 2.4 : 1.4); sceneB.add(sp);
-    const bm = new T.Mesh(new T.PlaneGeometry(c[3] ? .5 : .3, 1, 1, 1), beamMat.clone());
-    bm.geometry.translate(0, .5, 0); bm.position.set(x, 0, z); sceneB.add(bm);
-    beacons.push({ name: c[0], big: !!c[3], sp, bm, x, z, at: (c[2] - 6) / 32 + Math.random() * .04 });
+    const pin = new T.Group(); pin.position.set(x, landTop, z);
+    const sc = c[3] ? 1 : .65;
+    const stem = new T.Mesh(new T.CylinderGeometry(.03 * sc, .03 * sc, 1.1 * sc, 8), stemM); stem.position.y = .55 * sc; stem.castShadow = true;
+    const head = new T.Mesh(new T.SphereGeometry(.2 * sc, 20, 12), headM); head.position.y = 1.15 * sc; head.castShadow = true;
+    const ring = new T.Mesh(new T.RingGeometry(.9, 1, 48), new T.MeshBasicMaterial({ color: 0x991B1B, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .02;
+    pin.add(stem, head, ring); pin.scale.setScalar(.001); sceneB.add(pin);
+    pins.push({ name: c[0], big: !!c[3], pin, ring, head, x, z, at: (c[2] - 6) / 32 + Math.random() * .04, ph: Math.random() * 6 });
   });
-  // scan ring
-  ringB = new T.Mesh(new T.RingGeometry(.96, 1, 96), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: .4, side: T.DoubleSide, depthWrite: false }));
-  ringB.rotation.x = -Math.PI / 2; sceneB.add(ringB);
-  droneB = makeDrone(); droneB.scale.setScalar(1.6); sceneB.add(droneB);
-  const amb = new T.HemisphereLight(0xffd2a8, 0x200608, 1.2); sceneB.add(amb);
-  const key = new T.DirectionalLight(0xffb27a, 1.5); key.position.set(-10, 20, 10); sceneB.add(key);
+  droneB = makeDrone(); droneB.scale.setScalar(1.6); droneB.traverse(o => { if (o.isMesh) o.castShadow = true; }); sceneB.add(droneB);
+  sceneB.add(new T.HemisphereLight(0xffffff, 0xf1e4de, 1.6));
+  const key = new T.DirectionalLight(0xfff3e6, 2.2); key.position.set(-14, 30, 12); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); key.shadow.bias = -.0006;
+  sceneB.add(key);
 }
 const HYD = mapXZ(78.47, 17.38);
 function camB(k) {
-  // glide in from high over the south, drift north, then drop towards Hyderabad's beam
-  const a = ease(seg(k, 0, .55)), b = ease(seg(k, .55, 1));
-  const pos = V(lerp(4, -1, a), lerp(46, 24, a), lerp(30, 16, a));
-  const tgt = V(lerp(2, -1, a), 0, lerp(8, -2, a));
-  pos.lerp(V(HYD[0] + 2.5, 5.5, HYD[1] + 9), b); tgt.lerp(V(HYD[0], 2.5, HYD[1]), b);
+  // the whole country first, then a slow drift and a drop towards Hyderabad
+  const a = ease(seg(k, .05, .55)), b = ease(seg(k, .55, 1));
+  const wide = cam.aspect > 1.1 ? -7 : 2;   // on wide screens keep India to the right of the headline
+  const pos = V(lerp(wide, wide + 1, a), lerp(46, 34, a), lerp(22, 24, a));
+  const tgt = V(lerp(wide, wide + 1, a), 0, lerp(1.5, 1, a));
+  pos.lerp(V(HYD[0] + 3, 7.5, HYD[1] + 10), b); tgt.lerp(V(HYD[0], 1.2, HYD[1]), b);
   return { pos, tgt };
 }
 
-/* ================= set C: the climb ================= */
+/* ================= set C: the curriculum climb ================= */
 let sceneC, spire, ringsC = [], riseC, droneC, sunC, crestC, skyC;
 const RING_Y = [8, 20, 32, 44];
 const SPIRE_H = 52;
-function buildClimb() {
+// tools from each phase of the NIAT curriculum (niatindia.com), orbiting their ring
+const TOOLS = [
+  ['Python', 'ChatGPT', 'Claude', 'Gemini', 'OpenAI API', 'n8n', 'DSA', 'DBMS'],
+  ['LangChain', 'LangGraph', 'RAG', 'CrewAI', 'ChromaDB', 'Hugging Face', 'Gradio', 'APIs'],
+  ['PyTorch', 'OpenCV', 'scikit-learn', 'Docker', 'FastAPI', 'MLOps', 'NLP', 'AWS'],
+  ['ROS2', 'Gazebo', 'Fusion 360', 'LiDAR', 'IMU', 'SLAM', 'MQTT', 'Drones'],
+];
+let chips = [];
+function chipTex(txt) {
+  return canvasTex(512, 128, (g, w, h) => {
+    g.font = '700 54px "Space Grotesk", sans-serif';
+    const tw = Math.min(w - 20, g.measureText(txt).width + 70), x = (w - tw) / 2;
+    g.fillStyle = 'rgba(254,247,241,.96)'; g.beginPath(); g.roundRect(x, 18, tw, 92, 46); g.fill();
+    g.fillStyle = '#991B1B'; g.beginPath(); g.arc(x + 36, 64, 9, 0, 7); g.fill();
+    g.fillStyle = '#1E293B'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(txt, w / 2 + 12, 66);
+  });
+}
+function crestTex(img) {
+  return canvasTex(512, 640, (g, w, h) => {
+    const s = 11.2;
+    g.save(); g.translate((w - 44.2 * s) / 2, 10); g.scale(s, s);
+    g.fillStyle = '#fff'; g.fill(new Path2D('M0 0h44.211v33.84c0 12.208-9.897 22.16-22.106 22.16C9.897 56 0 46.048 0 33.84Z'));
+    if (img) { g.beginPath(); g.rect(0, 0, 44.3, 56); g.clip(); g.drawImage(img, 0, 0, 237, 56); }
+    g.restore();
+  });
+}
+function buildClimb(logo) {
   sceneC = new T.Scene();
   sceneC.fog = new T.FogExp2(0x1a0709, .02);
   skyC = new T.Mesh(new T.SphereGeometry(300, 32, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: { k: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform float k; varying vec3 vP; void main(){ vec3 n = normalize(vP); float h = n.y;
-      vec3 night = mix(vec3(.10,.025,.04), vec3(.03,.01,.02), smoothstep(-.1,.6,h));
+      vec3 night = mix(vec3(.12,.02,.03), vec3(.035,.01,.015), smoothstep(-.1,.6,h));
       vec3 dawn = mix(vec3(1.,.55,.22), mix(vec3(.6,.13,.16), vec3(.16,.04,.08), smoothstep(.1,.6,h)), smoothstep(-.05,.25,h));
       gl_FragColor = vec4(mix(night, dawn, k), 1.); }` }));
   sceneC.add(skyC);
-  // the spire: a tall column wrapped in circuit traces
   const trace = canvasTex(512, 2048, (g, w, h) => {
     g.fillStyle = '#1a0a0c'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#FFB218'; g.lineCap = 'round';
@@ -370,58 +411,118 @@ function buildClimb() {
     g.globalAlpha = 1;
   });
   trace.wrapS = trace.wrapT = T.RepeatWrapping; trace.repeat.set(3, 1);
-  spire = new T.Mesh(new T.CylinderGeometry(1.1, 1.8, SPIRE_H, 48, 1, true), new T.MeshStandardMaterial({ color: 0x2a1013, roughness: .5, metalness: .4, emissive: 0xffffff, emissiveMap: trace, emissiveIntensity: 1.4, map: trace }));
+  spire = new T.Mesh(new T.CylinderGeometry(1.1, 1.8, SPIRE_H, 48, 1, true), new T.MeshStandardMaterial({ color: 0x2a1013, roughness: .5, metalness: .4, emissive: 0xffffff, emissiveMap: trace, emissiveIntensity: 1.2, map: trace }));
   spire.position.y = SPIRE_H / 2; sceneC.add(spire);
   const base = new T.Mesh(new T.CylinderGeometry(9, 11, 1, 64), new T.MeshStandardMaterial({ color: 0x2a1416, roughness: .8 }));
   base.position.y = -.5; sceneC.add(base);
-  RING_Y.forEach(y => {
+  RING_Y.forEach((y, i) => {
     const r = new T.Mesh(new T.TorusGeometry(4.2, .06, 8, 128), new T.MeshBasicMaterial({ color: 0xFFB218, transparent: true, opacity: .25 }));
     r.rotation.x = Math.PI / 2; r.position.y = y; sceneC.add(r);
     const halo = new T.Mesh(new T.RingGeometry(1.9, 4.2, 96), new T.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
     halo.rotation.x = -Math.PI / 2; halo.position.y = y; sceneC.add(halo);
     ringsC.push({ r, halo, y });
+    TOOLS[i].forEach((name, j) => {
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: chipTex(name), transparent: true, depthWrite: false, opacity: 0 }));
+      sp.scale.set(2.4, .6, 1); sceneC.add(sp);
+      chips.push({ sp, ring: i, a: j / TOOLS[i].length * Math.PI * 2, y: y + (j % 2 ? .7 : -.4) });
+    });
   });
-  // rising data motes
   const n = 1400, pp = new Float32Array(n * 3), sp = new Float32Array(n);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, rr = 2 + Math.random() * 14; pp[i * 3] = Math.cos(a) * rr; pp[i * 3 + 1] = Math.random() * 70; pp[i * 3 + 2] = Math.sin(a) * rr; sp[i] = .5 + Math.random(); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pp, 3)); g.userData.sp = sp;
-  riseC = new T.Points(g, new T.PointsMaterial({ color: 0xffc26a, size: .09, transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending }));
+  riseC = new T.Points(g, new T.PointsMaterial({ color: 0xffc26a, size: .08, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending }));
   sceneC.add(riseC);
-  // sunrise and the crest at the top
   const sunTex = canvasTex(256, 256, (g2, w, h) => { const gr = g2.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#fff1c8'); gr.addColorStop(.35, '#ff8a3a'); gr.addColorStop(.6, 'rgba(230,60,40,.5)'); gr.addColorStop(1, 'rgba(200,40,40,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); });
   sunC = new T.Sprite(new T.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false }));
   sunC.scale.setScalar(40); sunC.position.set(0, SPIRE_H - 30, -120); sceneC.add(sunC);
-  const crestTex = canvasTex(512, 600, (g2, w, h) => {
-    g2.beginPath(); g2.moveTo(40, 30); g2.lineTo(472, 30); g2.lineTo(472, 330); g2.quadraticCurveTo(472, 520, 256, 580); g2.quadraticCurveTo(40, 520, 40, 330); g2.closePath();
-    g2.fillStyle = '#991B1B'; g2.fill(); g2.lineWidth = 14; g2.strokeStyle = '#FFB218'; g2.stroke();
-    g2.fillStyle = '#FEF7F1'; g2.font = '700 150px "Space Grotesk", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('NIAT', 256, 270);
-    g2.font = '500 30px "JetBrains Mono", monospace'; g2.fillStyle = '#FFB218'; g2.fillText('INDUSTRY-READY', 256, 380);
-  });
-  crestC = new T.Mesh(new T.PlaneGeometry(4.2, 4.9), new T.MeshBasicMaterial({ map: crestTex, transparent: true, side: T.DoubleSide }));
-  crestC.position.set(0, SPIRE_H + 3.2, 0); sceneC.add(crestC);
+  crestC = new T.Mesh(new T.PlaneGeometry(3.6, 4.5), new T.MeshBasicMaterial({ map: crestTex(logo), transparent: true, side: T.DoubleSide }));
+  crestC.position.set(0, SPIRE_H + 3, 0); sceneC.add(crestC);
   droneC = makeDrone(); droneC.scale.setScalar(2.2); sceneC.add(droneC);
   sceneC.add(new T.HemisphereLight(0xffc9a1, 0x200608, 1));
   const k = new T.DirectionalLight(0xffa060, 1.6); k.position.set(0, 40, -60); sceneC.add(k);
 }
 function droneCState(k, time) {
   const a = ease(seg(k, 0, .86));
-  const ang = a * Math.PI * 4.5 + .4, r = 5.6 - a * 1.2;
+  const ang = a * Math.PI * 4.5 + .4, r = 6.4 - a * 1.4;
   const y = 1.5 + a * (SPIRE_H + 1);
   const top = ease(seg(k, .86, 1));
   const pos = V(Math.sin(ang) * r * (1 - top), y + top * 1.5 + Math.sin(time * 2) * .05, Math.cos(ang) * r * (1 - top) + top * 3.5);
   return { pos, yaw: ang + Math.PI / 2, a, top };
 }
-function camC(d, k) {
+function camC(d) {
   const ang = Math.atan2(d.pos.x, d.pos.z) + .55;
-  const top = d.top;
-  const pos = V(Math.sin(ang) * 15, d.pos.y + 2.5, Math.cos(ang) * 15);
-  pos.lerp(V(0, SPIRE_H + 4, 13), top);
-  const tgt = V(0, d.pos.y + 1, 0).lerp(V(0, SPIRE_H + 2.6, 0), top);
+  const pos = V(Math.sin(ang) * 16, d.pos.y + 2.5, Math.cos(ang) * 16);
+  pos.lerp(V(0, SPIRE_H + 4, 13), d.top);
+  const tgt = V(0, d.pos.y + .6, 0).lerp(V(0, SPIRE_H + 2.6, 0), d.top);
   return { pos, tgt };
 }
 
+/* ================= post: motion blur trail from the cursor, and the lens window ================= */
+let rtScene, trailA, trailB, trailMat, finalMat, quadScene, quadCam;
+const ptr = { x: -1, y: -1, px: -1, py: -1, vx: 0, vy: 0, on: false };
+function buildPost() {
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  rtScene = new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: 4 });
+  const o = { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter };
+  trailA = new T.WebGLRenderTarget(128, 128, o); trailB = new T.WebGLRenderTarget(128, 128, o);
+  trailMat = new T.ShaderMaterial({
+    uniforms: { prev: { value: null }, pos: { value: new T.Vector2(-1, -1) }, vel: { value: new T.Vector2() }, aspect: { value: 1 } },
+    vertexShader: VS, depthTest: false, depthWrite: false,
+    fragmentShader: `uniform sampler2D prev; uniform vec2 pos, vel; uniform float aspect; varying vec2 vUv;
+      void main(){ vec2 p = texture2D(prev, vUv - texture2D(prev, vUv).xy * .004).xy * .95;
+        vec2 d = vUv - pos; d.x *= aspect; float g = exp(-dot(d, d) / .004);
+        gl_FragColor = vec4(p + vel * g, 0., 1.); }`,
+  });
+  finalMat = new T.ShaderMaterial({
+    uniforms: { scene: { value: null }, trail: { value: null }, iris: { value: 9 }, aspect: { value: 1 } },
+    vertexShader: VS, depthTest: false, depthWrite: false,
+    fragmentShader: `uniform sampler2D scene, trail; uniform float iris, aspect; varying vec2 vUv;
+      void main(){
+        vec2 vel = texture2D(trail, vUv).xy; float vl = min(length(vel), 1.);
+        vec2 uv = vUv - vel * .025;
+        // motion blur: smear the image along the cursor's wake
+        vec3 c = vec3(0.);
+        for (int i = 0; i < 10; i++) { float f = float(i) / 9. - .5; c += texture2D(scene, uv + vel * .07 * f).rgb; }
+        c /= 10.;
+        c.r = mix(c.r, texture2D(scene, uv + vel * .01).r, vl * .6);
+        c.b = mix(c.b, texture2D(scene, uv - vel * .01).b, vl * .6);
+        // the drone's lens: a dark glass ring that opens onto the next scene
+        if (iris < 2.) {
+          vec2 q = (vUv - .5) * vec2(aspect, 1.); float r = length(q);
+          float out_ = smoothstep(iris - .004, iris + .004, r);
+          vec3 glass = mix(vec3(.004,.004,.008), vec3(.02,.008,.01), smoothstep(iris, iris + .6, r));
+          c = mix(c, glass, out_);
+          c += vec3(1., .7, .35) * smoothstep(.012, 0., abs(r - iris)) * .9;
+          c *= 1. - smoothstep(iris - .02, iris, r) * .0;
+        }
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  quadScene = new T.Scene(); quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  quadScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), finalMat));
+  addEventListener('pointermove', e => {
+    const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight;
+    if (ptr.px >= 0) { ptr.vx = (x - ptr.px) * 14; ptr.vy = (y - ptr.py) * 14; }
+    ptr.px = ptr.x = x; ptr.py = ptr.y = y; ptr.on = true;
+  }, { passive: true });
+}
+function blit(mat, target) { quadScene.children[0].material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
+function present(sc, iris) {
+  renderer.setRenderTarget(rtScene); renderer.render(sc, cam);
+  trailMat.uniforms.prev.value = trailA.texture;
+  trailMat.uniforms.pos.value.set(ptr.x, ptr.y);
+  trailMat.uniforms.vel.value.set(ptr.vx, ptr.vy);
+  ptr.vx *= .5; ptr.vy *= .5;
+  blit(trailMat, trailB); [trailA, trailB] = [trailB, trailA];
+  finalMat.uniforms.scene.value = rtScene.texture; finalMat.uniforms.trail.value = trailA.texture;
+  finalMat.uniforms.iris.value = iris; finalMat.uniforms.aspect.value = cam.aspect;
+  blit(finalMat, null);
+}
+
 /* ================= loop ================= */
-const v3a = V(0, 0, 0), ray = new T.Raycaster(), plane = new T.Plane(V(0, 1, 0), 0), ndc = new T.Vector2();
+const v3a = V(0, 0, 0), ray = new T.Raycaster(), plane = new T.Plane(V(0, 1, 0), -landTop), ndc = new T.Vector2();
 function spinProps(dr, spin, dt) {
   const { props, discs } = dr.userData;
   props.forEach(pg => { pg.rotation.y += pg.userData.dir * dt * (spin * 70 + 2); pg.visible = spin < .85; });
@@ -436,9 +537,9 @@ function frame() {
   const m = World.mouse; m.sx += (m.x - m.sx) * dt * 3; m.sy += (m.y - m.sy) * dt * 3;
   World.labels.length = 0;
 
-  if (t < 3) {                                   // ---------- set A: rooftop
+  if (t < 3) {                                   // ---------- set A: the rooftop and the climb to the sun
     World.set = 'A';
-    const p = clamp(t / 3) * .66;
+    const p = clamp(t / 3) * .9;
     const d = droneState(p, time);
     drone.position.copy(d.pos);
     drone.rotation.set(d.tilt, d.yaw, Math.sin(time * 1.3) * .02 * d.air);
@@ -452,67 +553,72 @@ function frame() {
       pp.lookAt(d.pos, lookW); pp.update(dt);
     });
     const c = camState(p, d);
-    c.pos.x += m.sx * .35; c.pos.y += m.sy * .18;
+    const par = 1 - seg(p, .6, .7);
+    c.pos.x += m.sx * .35 * par; c.pos.y += m.sy * .18 * par;
     cam.position.copy(c.pos); cam.lookAt(c.tgt);
-    cam.fov = lerp(38, 46, seg(p, .3, .66));
-    scene.fog.density = .012 - seg(p, .3, .66) * .006;
+    cam.fov = lerp(38, 50, seg(p, .3, .5)) - seg(p, .74, .9) * 22;
+    scene.fog.density = .012 - seg(p, .3, .6) * .005;
     World.telemetry.alt = Math.max(0, d.pos.y - .26);
-    World.telemetry.rpm = Math.round(spin * 8400 + (spin > 0 ? Math.sin(time * 9) * 60 : 0));
-    fitFov(); renderer.render(scene, cam);
-  } else if (t < 6) {                            // ---------- set B: over India
+    fitFov(); present(scene, t > 2.55 ? lerp(1.6, 0, ease(seg(t, 2.55, 2.98))) : 9);
+  } else if (t < 6) {                            // ---------- set B: India, seen through the lens
     World.set = 'B';
     const k = seg(t, 3, 6);
-    mapU.time.value = time; mapU.reveal.value = seg(k, 0, .4);
+    mapU.time.value = time; mapU.reveal.value = seg(k, .04, .42);
     const c = camB(k);
     c.pos.x += m.sx * 1.2 * (1 - k); c.pos.z -= m.sy * .8 * (1 - k);
     cam.position.copy(c.pos); cam.lookAt(c.tgt); cam.fov = 42; fitFov();
-    // pointer onto the map plane, so the lights part around it
     ndc.set(m.x, m.y); ray.setFromCamera(ndc, cam);
     if (ray.ray.intersectPlane(plane, v3a)) mapU.mouse.value.lerp(v3a, .25);
-    // the drone flies ahead of the camera
-    const dp = c.tgt.clone().add(V(Math.sin(time * .6) * .6, 3.2 - seg(k, .55, 1) * .8, 1.5));
-    droneB.position.lerp(dp, .08); droneB.rotation.set(.15, Math.PI + Math.sin(time * .5) * .2, Math.sin(time) * .05);
+    const dp = c.tgt.clone().add(V(Math.sin(time * .6) * .8, 4.2 - seg(k, .55, 1) * 1.6, 2.2));
+    droneB.position.lerp(dp, .06); droneB.rotation.set(.12, Math.PI + Math.sin(time * .5) * .2, Math.sin(time) * .04);
     spinProps(droneB, 1, dt);
     const rv = mapU.reveal.value;
-    beacons.forEach(b => {
-      const on = clamp((rv - b.at * .9) * 6);
-      b.sp.material.opacity = on * (.75 + .25 * Math.sin(time * 3 + b.x));
-      b.bm.scale.y = on * (b.big ? 7 : 3.5) * (b.name === 'Hyderabad' ? 1 + seg(k, .6, 1) * 4 : 1);
-      b.bm.lookAt(cam.position.x, b.bm.position.y, cam.position.z);
+    pins.forEach(b => {
+      const on = easeOut(clamp((rv - b.at * .9) * 5));
+      const hyd = b.name === 'Hyderabad' ? 1 + seg(k, .6, .9) * .6 : 1;
+      b.pin.scale.setScalar(Math.max(.001, on * hyd));
+      const ph = (time * .7 + b.ph) % 1;
+      b.ring.scale.setScalar(.2 + ph * (b.big ? 1.6 : 1));
+      b.ring.material.opacity = on * (1 - ph) * .55;
       if (b.big && on > .5) {
-        v3a.set(b.x, .4, b.z).project(cam);
+        v3a.set(b.x, landTop + 1.5, b.z).project(cam);
         if (v3a.z < 1) World.labels.push({ name: b.name, x: (v3a.x * .5 + .5) * innerWidth, y: (-v3a.y * .5 + .5) * innerHeight, o: on });
       }
     });
-    const rr = (time * 4) % 12; ringB.scale.setScalar(rr); ringB.material.opacity = .5 * (1 - rr / 12) * seg(k, .55, .7);
-    ringB.position.set(HYD[0], .02, HYD[1]);
-    World.telemetry.alt = 1200 + (1 - k) * 2400;
-    renderer.render(sceneB, cam);
-  } else {                                       // ---------- set C: the climb
+    present(sceneB, k < .2 ? ease(seg(k, 0, .16)) * 1.6 : 9);
+  } else {                                       // ---------- set C: the curriculum climb
     World.set = 'C';
     const k = seg(t, 6, 9.6);
     const d = droneCState(k, time);
     droneC.position.copy(d.pos); droneC.rotation.set(.12 * (1 - d.top), d.yaw, -.15 * (1 - d.top));
     spinProps(droneC, 1, dt);
-    const c = camC(d, k);
+    const c = camC(d);
     c.pos.x += m.sx * 1.4; c.pos.y += m.sy * .8;
     cam.position.copy(c.pos); cam.lookAt(c.tgt); cam.fov = 48; fitFov();
+    let phase = 0;
     ringsC.forEach((r, i) => {
-      const lit = clamp((d.pos.y - r.y) * .6);
+      const lit = clamp((d.pos.y - r.y + 2) * .5);
+      if (d.pos.y > r.y - 6) phase = i;
       r.r.material.opacity = .25 + lit * .75; r.r.scale.setScalar(1 + lit * .08);
-      r.halo.material.opacity = lit * (.25 + .1 * Math.sin(time * 3 + i));
+      r.halo.material.opacity = lit * (.22 + .08 * Math.sin(time * 3 + i));
+    });
+    chips.forEach(ch => {
+      const near = 1 - seg(Math.abs(d.pos.y - ch.y), 5, 10);
+      const a = ch.a + time * .25 + ch.ring;
+      ch.sp.position.set(Math.cos(a) * 5.6, ch.y, Math.sin(a) * 5.6);
+      ch.sp.material.opacity = near * (1 - d.top);
     });
     spire.material.emissiveMap.offset.y = -time * .03;
     const pa = riseC.geometry.attributes.position, sp = riseC.geometry.userData.sp;
     for (let i = 0; i < sp.length; i++) { let y = pa.array[i * 3 + 1] + dt * sp[i] * 3; if (y > 70) y = 0; pa.array[i * 3 + 1] = y; }
     pa.needsUpdate = true;
-    skyC.material.uniforms.k.value = seg(k, .55, .95);
+    const dawn = seg(k, .55, .95);
+    skyC.material.uniforms.k.value = dawn;
     sunC.position.y = SPIRE_H - 34 + seg(k, .6, 1) * 34;
     crestC.material.opacity = seg(k, .82, .95); crestC.rotation.y = Math.sin(time * .5) * .15;
-    sceneC.fog.color.setRGB(lerp(.1, .55, seg(k, .55, .95)), lerp(.03, .2, seg(k, .55, .95)), lerp(.04, .14, seg(k, .55, .95)));
-    World.telemetry.alt = d.pos.y / SPIRE_H;
-    World.climb = d.a; World.summit = d.top;
-    renderer.render(sceneC, cam);
+    sceneC.fog.color.setRGB(lerp(.1, .55, dawn), lerp(.03, .2, dawn), lerp(.04, .14, dawn));
+    World.phase = d.top > .3 ? 4 : phase; World.climb = d.a; World.summit = d.top;
+    present(sceneC, 9);
   }
 }
 function fitFov() { if (cam.aspect < 1) cam.fov = Math.min(80, cam.fov * (1.1 + (1 - cam.aspect) * .9)); cam.updateProjectionMatrix(); }
@@ -520,19 +626,24 @@ function fitFov() { if (cam.aspect < 1) cam.fov = Math.min(80, cam.fov * (1.1 + 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio();
+  rtScene.setSize(Math.round(w * pr), Math.round(h * pr));
+  trailMat.uniforms.aspect.value = w / h;
 }
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 World.init = async function (cv, onProgress) {
   canvas = cv;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { return false; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   cam = new T.PerspectiveCamera(38, 1, .03, 900);
   clock = new T.Clock();
   await document.fonts.ready;
-  buildScene(); buildMap(); buildClimb();
+  const logo = await loadImg('img/logo.svg');
+  buildScene(); buildMap(); buildClimb(logo); buildPost();
   const keep = new Set(CREW.map(c => c.name));
   for (const k of Object.keys(window.NIAT_AVATARS || {})) if (!keep.has(k)) delete window.NIAT_AVATARS[k];
   if (window.People) { await window.People.load(onProgress); addPeople(); }

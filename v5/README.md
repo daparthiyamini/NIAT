@@ -1,24 +1,17 @@
-# NIAT v5: The flight (immersive drone version)
+# v5 · Drone journey (revised)
 
-One persistent 3D world drives the top of the page. Scroll is story time (t 0 to 10):
+A scroll-told NIAT homepage, built to the section order of the "New Homepage Flow" doc. It uses NIAT's own colours: maroon #991B1B, slate #1E293B, white, cream and pink, with dark sections for contrast.
 
-1. **Lift-off (t 0–3).** Five first-years launch the drone they built on a rooftop pad.
-2. **Over India (t 3–6).** A night map of India made of points; 26 partner-campus cities glow in as the drone flies north. Points part around the cursor. The camera drops onto Hyderabad.
-3. **The climb (t 6–10).** The drone spirals up a circuit-traced tower; four rings light up (Years 1–4), stat cards stack up, and the sky turns to sunrise at the NIAT crest.
+## The intro (3D, scroll-driven)
+1. A rooftop with students and a drone. The drone stands for how hands-on NIATians are; it ties to the real Phase 4 build "Quadcopter Drone Design" and the Industry 5.0 labs.
+2. The drone rises and flies towards the sun. The camera dives into its lens, and an iris opens onto a light, paper-style 3D India map with every campus pinned (move your cursor over it).
+3. A curriculum climb: four rings for the real four phases (Decode, Develop, Architect, Ship), each with its modules, builds and tools.
+4. The summit: "Sunrise. Industry-ready.", with the real NIAT crest.
 
-After the flight, each section has its own motion:
+## Sections, in doc order, each with its own motion
+What do you want to become (photo accordion) · Student achievements (tabbed proof wall) · Life of NIATians (mosaic that assembles as you scroll) · How NIAT gets you there (stacking benefit cards + NIAT vs others) · Parents and recruiters (counter-drifting rows) · Universities (search and state filter with smooth reflow) · Trust (quote lights up word by word, mentors) · NxtWave track record · Talk to a NIATian + FAQ · Apply.
 
-| Section | Motion |
-|---|---|
-| Proof | Marquee band; a mini-game where the drone drops real stipend tickets and a NIATian catches them (auto-pilot or cursor); draggable boarding-pass cards |
-| Contests | A polaroid deck you deal by clicking; tilts with the pointer; copy scrambles in |
-| Founders | Flight-log cards that rise in and count their numbers up; 3D tilt |
-| Life | Pinned horizontal film strip; the drone's viewfinder flashes each shot as it passes; skews with scroll speed |
-| People | Mentors in greyscale, colour plus WebGL distortion on hover; two counter-scrolling rows of placements and parents |
-| Your flight | Pick a goal and type a name; the route animates and you can download a boarding pass PNG |
-| Campuses | Search and state filter over 35 universities; rows fill maroon on hover |
-| Launch | Press and hold to launch the drone, which then opens the NAT application |
+## Cursor
+A soft motion blur follows the pointer: a WebGL velocity trail over the 3D intro (like grit-v2), and frosted-glass blur over the page sections.
 
-Site-wide: reticle cursor with labels, rotor-wash sparks behind the cursor, the ring spins on fast scrolls and on zoom, magnetic buttons, headings lean with scroll speed, film grain, a chapter rail, and a skip button.
-
-Photos and figures come from niatindia.com (`img/`). The 3D crew reuses `../assets` and `../js/people.js` from v1. No build step: serve the repo root and open `/v5/`.
+Photos, figures, curriculum and FAQ answers come from niatindia.com. This is a concept for review.
