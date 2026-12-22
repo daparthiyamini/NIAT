@@ -275,11 +275,10 @@ function roles() {
 /* ================= 4 · achievements: a row of posters, one result each ================= */
 function spotGo(i) {
   if (i < 0) return;
-  const c = $$('#prtrack .pc')[i], band = $('#prband'); if (!c) return;
-  lenis.scrollTo('#proof', { duration: 1.4 });
-  band.scrollTo({ left: c.offsetLeft - 40, behavior: 'smooth' });
-  $$('#prtrack .pc.ping').forEach(x => x.classList.toggle('ping', false));
-  setTimeout(() => c.classList.add('ping'), 700);
+  const c = $$('#prtrack .wf')[i]; if (!c) return;
+  lenis.scrollTo(c, { offset: -innerHeight / 2 + c.offsetHeight / 2, duration: 1.4 });
+  $$('#prtrack .wf.ping').forEach(x => x.classList.toggle('ping', false));
+  setTimeout(() => c.classList.add('ping'), 900);
 }
 function spotCat(cat) { spotGo(D.spot.findIndex(x => x.cat === cat)); }
 function setTabs(tl, key) {
@@ -289,27 +288,24 @@ function setTabs(tl, key) {
   if (c && ind) { ind.style.width = c.offsetWidth + 'px'; ind.style.transform = `translateX(${c.offsetLeft}px)`; }
 }
 function spotlight() {
-  const band = $('#prband'), tr = $('#prtrack');
-  tr.innerHTML = D.spot.map(x => `<button class="pc" type="button" aria-pressed="false">
-    <span class="pc-f">
-      ${x.img ? `<img src="${IMG(x.img)}" alt="" loading="lazy" draggable="false">` : `<span class="pc-poster">${esc(x.big)}</span>`}
-      <span class="pc-tag">${esc(x.cat)}</span>
-      <span class="pc-txt"><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span class="pc-h">${esc(x.h)}</span><span class="pc-who">${esc(x.who)}</span></span>
-    </span>
-    <span class="pc-back"><span class="pc-k">Why it matters</span><span>${esc(x.why)}</span><span class="pc-who">${esc(x.who)} · ${esc(x.when)}</span></span>
-  </button>`).join('');
-  $('#prcount').textContent = `${D.spot.length} stories · tap one to flip`;
-  tr.addEventListener('click', e => { const c = e.target.closest('.pc'); if (!c || moved) return; c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); });
-  const step = () => (tr.firstElementChild ? tr.firstElementChild.offsetWidth + 16 : 300);
-  $('#prnext').addEventListener('click', () => band.scrollBy({ left: step() * 2, behavior: 'smooth' }));
-  $('#prprev').addEventListener('click', () => band.scrollBy({ left: -step() * 2, behavior: 'smooth' }));
-  // drag with the mouse; touch and trackpads scroll natively
-  let drag = null, moved = false;
-  band.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, l: band.scrollLeft }; moved = false; });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { moved = true; band.classList.add('dragging'); } band.scrollLeft = drag.l - dx; });
-  addEventListener('pointerup', () => { drag = null; band.classList.toggle('dragging', false); setTimeout(() => { moved = false; }, 0); });
-  gsap.from('#prtrack .pc', { x: 120, opacity: 0, stagger: .06, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: band, start: 'top 85%' } });
-  FX.mark($('#proof'));
+  // a university wall of fame: framed portraits under a flashlight that follows the cursor
+  const fame = $('#fame'), wall = $('#prtrack');
+  const BIG = new Set(['duggu', 'buildathon', 'icpc', 'editco']);
+  wall.innerHTML = D.spot.map(x => `<article class="wf${BIG.has(x.id) ? ' big' : ''}${x.img ? '' : ' np'}" tabindex="0">
+    <div class="wf-frame"><div class="wf-mat">
+      ${x.img ? `<img src="${IMG(x.img)}" alt="" loading="lazy" draggable="false">` : `<span class="wf-poster"><b>${esc(x.big)}</b><small>${esc(x.unit)}</small></span>`}
+      <div class="wf-why"><span class="wf-k">Why it matters</span><p>${esc(x.why)}</p></div>
+    </div></div>
+    <div class="wf-plaque"><span class="wf-cat">${esc(x.cat)} · ${esc(x.when)}</span><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span class="wf-h">${esc(x.h)}</span><span class="wf-who">${esc(x.who)}</span></div>
+  </article>`).join('');
+  $('#prcount').textContent = `${D.spot.length} stories on the wall · ${matchMedia('(hover: hover)').matches ? 'hover' : 'tap'} a frame to see why it matters`;
+  wall.addEventListener('click', e => { const c = e.target.closest('.wf'); if (!c) return; $$('.wf.open', wall).forEach(x => x !== c && x.classList.toggle('open', false)); c.classList.toggle('open'); });
+  // the flashlight
+  let mx = -999, my = -999, tx = -999, ty = -999, raf = 0;
+  const glide = () => { mx += (tx - mx) * .18; my += (ty - my) * .18; fame.style.setProperty('--mx', mx.toFixed(1) + 'px'); fame.style.setProperty('--my', my.toFixed(1) + 'px'); raf = Math.abs(tx - mx) + Math.abs(ty - my) > .5 ? requestAnimationFrame(glide) : 0; };
+  fame.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = fame.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (mx < -900) { mx = tx; my = ty; } fame.classList.add('lit'); if (!raf) raf = requestAnimationFrame(glide); });
+  fame.addEventListener('pointerleave', () => fame.classList.toggle('lit', false));
+  gsap.from('#prtrack .wf', { y: 60, opacity: 0, stagger: .05, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: fame, start: 'top 85%' } });
 }
 
 /* ================= 5 · life: photos and real fest clips fly into place ================= */
