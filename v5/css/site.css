@@ -881,3 +881,58 @@ em{font-style:normal;color:var(--red)}
 @keyframes scrib{0%{stroke-dashoffset:260}60%,100%{stroke-dashoffset:0}}
 @keyframes sweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
 .sad .sad-head{transform-origin:240px 230px}
+
+/* talk: a phone, mid-call */
+.talk{grid-template-columns:1.1fr .9fr;align-items:center}
+.ph2-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.ph2{display:block;width:min(286px,78vw);aspect-ratio:9/19;border-radius:48px;padding:11px;background:linear-gradient(145deg,#2b2b30,#0c0c0f);box-shadow:0 0 0 2px #3a3a40,0 40px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:#fff;transform:rotate(-3deg);transition:transform .6s var(--ease)}
+.ph2:hover{transform:rotate(0) translateY(-6px)}
+.ph2.press{transform:scale(.98) rotate(-3deg)}
+.ph2.ring{animation:buzz .5s linear infinite}
+@keyframes buzz{0%,100%{transform:rotate(-3deg) translateX(0)}20%{transform:rotate(-2deg) translateX(-2px)}40%{transform:rotate(-4deg) translateX(2px)}60%{transform:rotate(-2deg) translateX(-2px)}80%{transform:rotate(-4deg) translateX(1px)}}
+.ph2-body{position:relative;display:block;height:100%;border-radius:38px;overflow:hidden;background:#000}
+.ph2-isl{position:absolute;z-index:3;top:10px;left:50%;width:92px;height:26px;margin-left:-46px;border-radius:20px;background:#000;transition:width .5s var(--ease),margin .5s var(--ease)}
+.ph2.is-live .ph2-isl{width:120px;margin-left:-60px;box-shadow:inset -14px 0 0 -8px #22c55e}
+.ph2-sb{position:absolute;z-index:2;top:14px;left:26px;right:22px;display:flex;justify-content:space-between;align-items:center;font:600 13px/1 var(--g)}
+.ph2-ic{display:flex;gap:5px;align-items:center}
+.sig{display:flex;gap:2px;align-items:flex-end;height:11px}.sig i{width:3px;background:#fff;border-radius:1px}.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:11px}
+.wifi{width:14px;height:10px;border-radius:14px 14px 0 0;border:3px solid #fff;border-bottom:0;clip-path:polygon(0 0,100% 0,50% 100%)}
+.bat{width:24px;height:11px;border-radius:3px;border:1.5px solid rgba(255,255,255,.6);padding:1px;display:block}.bat i{display:block;height:100%;width:72%;background:#fff;border-radius:1px}
+.ph2-scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:52px 20px 26px;opacity:0;transform:scale(1.04);transition:opacity .5s,transform .6s var(--ease);pointer-events:none}
+.s-dial{background:#0b0b0d}
+.s-call{background:radial-gradient(120% 70% at 50% 0%,#7f1d1d,#1a0507 70%)}
+.ph2.is-dial .s-dial,.ph2.is-call .s-call,.ph2.is-live .s-call{opacity:1;transform:none}
+.ph2-num{margin-top:22px;min-height:34px;font:500 27px/1.2 var(--g);letter-spacing:.01em;white-space:nowrap}
+.ph2-hint{font-size:12px;color:#86efac;margin:4px 0 14px;opacity:0;transition:opacity .4s}
+.ph2-num:not(:empty)+.ph2-hint{opacity:1}
+.ph2-keys{display:grid;grid-template-columns:repeat(3,58px);gap:10px 18px;margin-top:auto}
+.k{width:58px;height:58px;border-radius:50%;background:#2c2c30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .12s}
+.k b{font:400 24px/1 var(--g)}.k small{font:600 7px/1 var(--g);letter-spacing:.15em;color:#aaa;margin-top:2px}
+.k.down{background:#8a8a90}
+.ph2-go{margin-top:16px;display:flex;justify-content:center}
+.ph2-btn{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.ph2-btn svg{width:26px;height:26px}
+.ph2-btn.green{background:#22c55e}.ph2-btn.red{background:#ef4444}
+.ph2.press .ph2-btn.green{transform:scale(.9);filter:brightness(1.2)}
+.ph2-who{text-align:center;margin-top:28px;display:flex;flex-direction:column;gap:6px}
+.ph2-who b{font:600 20px/1.2 var(--g)}
+.ph2-who span{font:400 14px/1 var(--g);color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.ph2-av{position:relative;width:118px;height:118px;margin:28px 0 14px}
+.ph2-av img{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid rgba(255,255,255,.85)}
+.ph2-av i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.5);opacity:0}
+.ph2.ring .ph2-av i{animation:ping 1.5s ease-out infinite}.ph2.ring .ph2-av i:nth-child(3){animation-delay:.5s}.ph2.ring .ph2-av i:nth-child(4){animation-delay:1s}
+.ph2-say{min-height:40px;max-width:210px;padding:9px 13px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.14);font-size:13px;line-height:1.35;opacity:0;align-self:flex-start;margin-left:8px}
+.ph2-say.in{animation:sayIn .5s var(--ease) forwards}
+@keyframes sayIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph2:not(.is-live) .ph2-say{visibility:hidden}
+.ph2-wave{display:flex;gap:4px;align-items:center;height:30px;margin-top:12px;opacity:0;transition:opacity .4s}
+.ph2.is-live .ph2-wave{opacity:1}
+.ph2-wave i{width:4px;height:8px;border-radius:2px;background:#86efac;animation:wv 1s ease-in-out infinite;animation-play-state:paused}
+.ph2.is-live .ph2-wave i{animation-play-state:running}
+.ph2-wave i:nth-child(3n){animation-delay:-.3s}.ph2-wave i:nth-child(3n+1){animation-delay:-.6s}.ph2-wave i:nth-child(4n){animation-duration:.7s}
+@keyframes wv{50%{height:26px}}
+.ph2-ctl{display:flex;gap:14px;margin-top:auto}
+.ph2-ctl .c{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font:500 9px/1 var(--g);font-style:normal;color:rgba(255,255,255,.85)}
+.ph2-home{position:absolute;z-index:3;bottom:8px;left:50%;width:110px;height:4px;margin-left:-55px;border-radius:3px;background:rgba(255,255,255,.75)}
+.ph2-cap{margin:0;color:rgba(255,255,255,.8);font-size:14px}.ph2-cap b{color:#fff}
+@media (max-width:1000px){.talk{grid-template-columns:1fr}.ph2-wrap{margin-top:10px}}

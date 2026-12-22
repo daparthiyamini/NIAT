@@ -592,9 +592,32 @@ function crowd() {
 }
 
 function dial() {
-  const n = $('#dialn'), txt = n.textContent;
-  n.innerHTML = [...txt].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('');
-  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { n.classList.add('in'); o.disconnect(); } }), { threshold: .4 }).observe(n);
+  // a real call, the way you make one every day: dial, ring, connect, talk
+  const ph = $('#ph2'), num = $('#phnum'), stat = $('#phstat'), say = $('#phsay'), clock = $('#phclock');
+  const keys = Object.fromEntries($$('.ph2-keys .k', ph).map(k => [k.dataset.k, k]));
+  const DIGITS = '+918008900908', fmt = d => d.replace(/^(\+91)(\d{0,4})(\d{0,4})(\d{0,2})$/, (m, a, b, c, e) => [a, b, c, e].filter(Boolean).join(' ')) || d;
+  const LINES = ['Hi! I’m a 2nd-year NIATian.', 'Ask me about hostels, classes,', 'internships, anything really.'];
+  let timers = [], running = false, vis = false;
+  const at = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const now = () => { const d = new Date(); clock.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const mode = m => { ph.classList.remove('is-dial', 'is-call', 'is-live'); ph.classList.add('is-' + m); };
+  function run() {
+    running = true; now(); mode('dial'); num.innerHTML = '&nbsp;'; say.textContent = ''; stat.textContent = 'calling…';
+    let typed = '', t = 500;
+    [...DIGITS].forEach(ch => {
+      const key = ch === '+' ? '0' : ch;
+      at(() => { typed += ch; num.textContent = fmt(typed); keys[key].classList.add('down'); setTimeout(() => keys[key].classList.remove('down'), 160); }, t);
+      t += ch === '+' ? 520 : 210 + Math.random() * 90;
+    });
+    at(() => ph.classList.add('press'), t + 300);
+    at(() => { ph.classList.remove('press'); mode('call'); }, t + 700);
+    at(() => { stat.textContent = 'ringing…'; ph.classList.add('ring'); }, t + 1500);
+    at(() => { ph.classList.remove('ring'); mode('live'); let s = 0; stat.textContent = '00:00';
+      timers.push(setInterval(() => { s++; stat.textContent = `00:${String(s).padStart(2, '0')}`; }, 1000)); }, t + 4200);
+    LINES.forEach((l, k) => at(() => { say.textContent = l; say.classList.remove('in'); void say.offsetWidth; say.classList.add('in'); }, t + 4800 + k * 1800));
+    at(() => { timers.forEach(id => { clearTimeout(id); clearInterval(id); }); timers = []; running = false; if (vis) setTimeout(run, 900); }, t + 11000);
+  }
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !running) { if (still) { mode('live'); num.textContent = fmt(DIGITS); } else run(); } }, { threshold: .35 }).observe(ph);
 }
 
 /* ---------- boot ---------- */
