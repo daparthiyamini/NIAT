@@ -211,19 +211,11 @@
         <p class="eyebrow">Student achievements</p>
         <h2 class="h2 reveal"><span>Not flukes.</span><span><em>A system that repeats.</em></span></h2>
       </div>
-      <div class="tabs" role="tablist" id="spottabs" aria-label="Achievement type"></div>
+      <div class="pr-ctrl"><span class="mono" id="prcount">15 stories</span><button class="rbtn light" id="prprev" type="button" aria-label="Previous">←</button><button class="rbtn light" id="prnext" type="button" aria-label="Next">→</button></div>
     </div>
-    <div class="spot" id="spot" tabindex="0" aria-roledescription="carousel" aria-label="Achievements. Use the arrow keys to move.">
-      <div class="spot-media" id="spotmedia"></div>
-      <div class="spot-copy" id="spotcopy" aria-live="polite"></div>
-      <div class="spot-nav">
-        <button class="rbtn" id="spotprev" type="button" aria-label="Previous achievement">←</button>
-        <span class="spot-count mono" id="spotcount">01 / 15</span>
-        <button class="rbtn" id="spotnext" type="button" aria-label="Next achievement">→</button>
-        <i class="spot-timer"><i id="spottimer"></i></i>
-      </div>
-    </div>
-    <div class="spot-rail" id="spotrail" data-lenis-prevent-horizontal role="list"></div>
+  </div>
+  <div class="pr-band" id="prband" data-lenis-prevent-horizontal tabindex="0" aria-label="Achievements. Drag, scroll or use the arrows."><div class="pr-track" id="prtrack"></div></div>
+  <div class="wrap">
     <div class="wall-foot">
       <a class="btn btn-line-w" href="https://www.niatindia.com/" target="_blank" rel="noopener">View all achievements</a>
       <p class="fine">Stipend data is cumulative. Internship timelines and stipends vary with learner effort, skills and performance. Enrolment in NIAT does not guarantee a job, internship or stipend.</p>

@@ -272,46 +272,16 @@ function roles() {
   gsap.from('.role', { y: 30, opacity: 0, stagger: .04, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: ol, start: 'top 85%' } });
 }
 
-/* ================= 4 · achievements, one story at a time ================= */
-let spotI = 0, spotTimerStart = 0, spotPaused = false, spotVisible = false;
-const SPOT_MS = 7000;
-const CATS = [...new Set(D.spot.map(s => s.cat))];
-function countUp(el, txt) {
-  const m = /^(₹?)([\d,.]+)(.*)$/.exec(txt);
-  if (!m || still) { el.firstChild.textContent = txt; return; }
-  const raw = m[2], val = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, indian = raw.includes(',');
-  const t0 = performance.now();
-  const step = now => {
-    const k = clamp((now - t0) / 1100), v = val * (1 - Math.pow(1 - k, 3));
-    const s = indian ? Math.round(v).toLocaleString('en-IN') : v.toFixed(dec);
-    el.firstChild.textContent = m[1] + s + m[3];
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* ================= 4 · achievements: a row of posters, one result each ================= */
+function spotGo(i) {
+  if (i < 0) return;
+  const c = $$('#prtrack .pc')[i], band = $('#prband'); if (!c) return;
+  lenis.scrollTo('#proof', { duration: 1.4 });
+  band.scrollTo({ left: c.offsetLeft - 40, behavior: 'smooth' });
+  $$('#prtrack .pc.ping').forEach(x => x.classList.toggle('ping', false));
+  setTimeout(() => c.classList.add('ping'), 700);
 }
-function spotRender(i, dir = 1) {
-  spotI = (i + D.spot.length) % D.spot.length;
-  const s = D.spot[spotI], media = $('#spotmedia'), copy = $('#spotcopy');
-  const el = document.createElement('div');
-  el.className = 'sm enter' + (dir < 0 ? ' back' : '') + (s.img ? '' : ' poster');
-  el.innerHTML = (s.img ? `<img src="${IMG(s.img)}" alt="${esc(s.who)}">` : `<b>${esc(s.big)}</b>`) + `<span class="sm-tag">${esc(s.cat)}</span>`;
-  media.appendChild(el);
-  const olds = $$('.sm', media).slice(0, -1);
-  setTimeout(() => olds.forEach(o => o.remove()), 900);
-  copy.innerHTML = `<div class="sc"><p class="sc-when">${esc(s.when)}</p><p class="sc-big"><span>${esc(s.big)}</span><small>${esc(s.unit)}</small></p>
-    <h3 class="sc-h">${esc(s.h)}</h3><p class="sc-who">${esc(s.who)}</p>
-    <div class="sc-why"><b>Why it matters</b><p>${esc(s.why)}</p></div>
-    <div class="sc-facts">${s.facts.map(f => `<span>${esc(f)}</span>`).join('')}</div></div>`;
-  countUp($('.sc-big span', copy), s.big);
-  $('#spotcount').textContent = `${String(spotI + 1).padStart(2, '0')} / ${D.spot.length}`;
-  $$('#spotrail .sr').forEach((r, j) => r.classList.toggle('on', j === spotI));
-  const r = $$('#spotrail .sr')[spotI]; if (r) { const rail = $('#spotrail'); rail.scrollTo({ left: r.offsetLeft - rail.clientWidth / 2 + r.clientWidth / 2, behavior: 'smooth' }); }
-  setTabs($('#spottabs'), s.cat);
-  spotTimerStart = performance.now();
-  FX.mark($('#proof'));
-}
-function spotGo(i) { if (i < 0) return; spotRender(i, i >= spotI ? 1 : -1); }
-function spotCat(cat) { const i = D.spot.findIndex(s => s.cat === cat); if (i >= 0) spotGo(i); }
+function spotCat(cat) { spotGo(D.spot.findIndex(x => x.cat === cat)); }
 function setTabs(tl, key) {
   const tabs = $$('.tab', tl);
   tabs.forEach(t => { const on = t.dataset.k === key; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
@@ -319,34 +289,27 @@ function setTabs(tl, key) {
   if (c && ind) { ind.style.width = c.offsetWidth + 'px'; ind.style.transform = `translateX(${c.offsetLeft}px)`; }
 }
 function spotlight() {
-  const tl = $('#spottabs');
-  tl.innerHTML = '<i class="tab-ind" aria-hidden="true"></i>' + CATS.map(c => `<button class="tab" role="tab" type="button" data-k="${esc(c)}">${esc(c)}</button>`).join('');
-  tl.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) spotCat(b.dataset.k); });
-  $('#spotrail').innerHTML = D.spot.map((s, i) => `<button class="sr" type="button" role="listitem" data-i="${i}"><i style="${s.img ? `background-image:url(${IMG(s.img)})` : ''}">${s.img ? '' : esc(s.big)}</i><span><b>${esc(s.cat)}</b>${esc(s.h)}</span></button>`).join('');
-  $('#spotrail').addEventListener('click', e => { const b = e.target.closest('.sr'); if (b) spotGo(+b.dataset.i); });
-  $('#spotprev').addEventListener('click', () => spotRender(spotI - 1, -1));
-  $('#spotnext').addEventListener('click', () => spotRender(spotI + 1, 1));
-  const spot = $('#spot');
-  spot.addEventListener('keydown', e => { if (e.key === 'ArrowRight') spotRender(spotI + 1, 1); if (e.key === 'ArrowLeft') spotRender(spotI - 1, -1); });
-  spot.addEventListener('pointerenter', () => { spotPaused = true; });
-  spot.addEventListener('pointerleave', () => { spotPaused = false; spotTimerStart = performance.now() - (spotProg * SPOT_MS); });
-  // swipe or drag the photo
-  let sx = null;
-  $('#spotmedia').addEventListener('pointerdown', e => { sx = e.clientX; });
-  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) spotRender(spotI + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
-  new IntersectionObserver(es => { spotVisible = es[0].isIntersecting; spotTimerStart = performance.now(); }, { threshold: .35 }).observe(spot);
-  let spotProg = 0;
-  const timer = $('#spottimer');
-  const tick = () => {
-    requestAnimationFrame(tick);
-    if (!spotVisible || spotPaused || still) return;
-    spotProg = (performance.now() - spotTimerStart) / SPOT_MS;
-    timer.style.transform = `scaleX(${clamp(spotProg).toFixed(3)})`;
-    if (spotProg >= 1) spotRender(spotI + 1, 1);
-  };
-  tick();
-  spotRender(0);
-  addEventListener('resize', () => setTabs(tl, D.spot[spotI].cat));
+  const band = $('#prband'), tr = $('#prtrack');
+  tr.innerHTML = D.spot.map(x => `<button class="pc" type="button" aria-pressed="false">
+    <span class="pc-f">
+      ${x.img ? `<img src="${IMG(x.img)}" alt="" loading="lazy" draggable="false">` : `<span class="pc-poster">${esc(x.big)}</span>`}
+      <span class="pc-tag">${esc(x.cat)}</span>
+      <span class="pc-txt"><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span class="pc-h">${esc(x.h)}</span><span class="pc-who">${esc(x.who)}</span></span>
+    </span>
+    <span class="pc-back"><span class="pc-k">Why it matters</span><span>${esc(x.why)}</span><span class="pc-who">${esc(x.who)} · ${esc(x.when)}</span></span>
+  </button>`).join('');
+  $('#prcount').textContent = `${D.spot.length} stories · tap one to flip`;
+  tr.addEventListener('click', e => { const c = e.target.closest('.pc'); if (!c || moved) return; c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); });
+  const step = () => (tr.firstElementChild ? tr.firstElementChild.offsetWidth + 16 : 300);
+  $('#prnext').addEventListener('click', () => band.scrollBy({ left: step() * 2, behavior: 'smooth' }));
+  $('#prprev').addEventListener('click', () => band.scrollBy({ left: -step() * 2, behavior: 'smooth' }));
+  // drag with the mouse; touch and trackpads scroll natively
+  let drag = null, moved = false;
+  band.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, l: band.scrollLeft }; moved = false; });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { moved = true; band.classList.add('dragging'); } band.scrollLeft = drag.l - dx; });
+  addEventListener('pointerup', () => { drag = null; band.classList.toggle('dragging', false); setTimeout(() => { moved = false; }, 0); });
+  gsap.from('#prtrack .pc', { x: 120, opacity: 0, stagger: .06, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: band, start: 'top 85%' } });
+  FX.mark($('#proof'));
 }
 
 /* ================= 5 · life: photos and real fest clips fly into place ================= */
@@ -629,5 +592,5 @@ function dial() {
 /* ---------- boot ---------- */
 roles(); spotlight(); life(); how(); voices(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
-document.fonts.ready.then(() => { setTabs($('#spottabs'), D.spot[spotI].cat); ScrollTrigger.refresh(); });
+document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
