@@ -518,77 +518,29 @@ function talk() {
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
 function crowd() {
-  const cv = $('#crowd'), cta = $('#apply'), g = cv.getContext('2d');
-  let people = [], hero = null, base = null, dpr = 1, raf = 0, vis = false;
-  const logo = new Image(); logo.src = 'img/logo.svg';
-  const R = (a, b) => a + Math.random() * (b - a);
-  const SKIN = ['#d9cfc7', '#c8bcb3', '#b5a89f', '#a39589', '#8f8177'];
-  const HAIR = ['#1d1b1b', '#2a2624', '#3a3532', '#151414', '#4a433f'];
-  const TEES = ['#e9e9e9', '#5a5a5a', '#8a8a8a', '#2e2e2e', '#b5b5b5', '#707070', '#cfcfcf', '#444'];
-  function person(p, c) {
-    const { x, y, s } = p;
-    c.save(); c.translate(x, y); c.scale(s, s); c.rotate(p.r);
-    // shoulders and chest: from above, a person looking up shows the top of the tee under the chin
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(4, 34, 50, 30, 0, 0, 7); c.fill();
-    c.fillStyle = p.tee; c.beginPath(); c.ellipse(0, 26, 46, 30, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(0, 12, 18, 9, 0, 0, 7); c.fill();
-    if (p.niat) {
-      c.fillStyle = '#fff'; c.font = '700 9px "Space Grotesk",sans-serif'; c.textAlign = 'center';
-      if (logo.complete && logo.naturalWidth) c.drawImage(logo, -15, 32, 30, 15);
-    }
-    // the face, tipped back to look up
-    c.fillStyle = p.skin; c.beginPath(); c.ellipse(0, 0, 21, 25, 0, 0, 7); c.fill();
-    c.fillStyle = p.hair; c.beginPath();
-    if (p.long) { c.ellipse(0, -8, 26, 27, 0, Math.PI * .98, Math.PI * 2.02); } else { c.ellipse(0, -9, 23, 21, 0, Math.PI * 1.02, Math.PI * 1.98); }
-    c.fill();
-    if (p.long) { c.beginPath(); c.ellipse(-22, 6, 7, 18, .2, 0, 7); c.ellipse(22, 6, 7, 18, -.2, 0, 7); c.fill(); }
-    // eyes on us, a hint of nose and mouth
-    const ex = p.look * 2;
-    c.fillStyle = '#f5f5f5'; c.beginPath(); c.ellipse(-8, -2, 4.6, 3.3, 0, 0, 7); c.ellipse(8, -2, 4.6, 3.3, 0, 0, 7); c.fill();
-    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(-8 + ex, -2.5, 2.2, 0, 7); c.arc(8 + ex, -2.5, 2.2, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.6; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(0, 2); c.lineTo(-1, 8); c.stroke();
-    c.beginPath(); c.arc(0, 11, p.niat ? 6 : 4, .15 * Math.PI, .85 * Math.PI); c.stroke();
-    c.restore();
-  }
-  function build() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = cta.offsetWidth, h = cta.offsetHeight;
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    const step = mobile() ? 62 : 78; people = [];
-    for (let row = -1, y = -20; y < h + 60; row++, y += step * .78) for (let x = (row % 2) * step * .5 - 20; x < w + 60; x += step) {
-      people.push({ x: x + R(-10, 10), y: y + R(-8, 8), s: R(.78, .95) * (mobile() ? .8 : 1), r: R(-.25, .25), skin: SKIN[Math.random() * 5 | 0], hair: HAIR[Math.random() * 5 | 0], tee: TEES[Math.random() * TEES.length | 0], long: Math.random() < .4, look: R(-1, 1) });
-    }
-    // the NIATian stands right of the words and cards
-    const hx = mobile() ? w * .7 : w * .76, hy = mobile() ? h * .42 : h * .36;
-    people = people.filter(p => Math.hypot(p.x - hx, p.y - hy) > 60);
-    hero = { x: hx, y: hy, s: mobile() ? 1.5 : 2.1, r: 0, skin: '#c99a7a', hair: '#1a1210', tee: '#991B1B', niat: true, long: false, look: 0 };
-    base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
-    const b = base.getContext('2d'); b.scale(dpr, dpr);
-    b.fillStyle = '#141011'; b.fillRect(0, 0, w, h);
-    people.sort((a, c) => a.y - c.y).forEach(p => person(p, b));
-    // the crowd looks toward the light
-    const gr = b.createRadialGradient(hx, hy, 40, hx, hy, Math.max(w, h) * .7);
-    gr.addColorStop(0, 'rgba(20,16,17,0)'); gr.addColorStop(1, 'rgba(20,16,17,.55)'); b.fillStyle = gr; b.fillRect(0, 0, w, h);
-    draw(0);
-  }
-  function draw(time) {
-    const w = cv.width / dpr, h = cv.height / dpr;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0); g.scale(dpr, dpr);
-    const lift = still ? 0 : Math.sin(time / 900) * 4;
-    // a pool of warm light, and the NIATian lifted out of the crowd
-    const gl = g.createRadialGradient(hero.x, hero.y, 10, hero.x, hero.y, 190);
-    gl.addColorStop(0, 'rgba(255,200,120,.55)'); gl.addColorStop(.45, 'rgba(255,150,80,.18)'); gl.addColorStop(1, 'rgba(255,150,80,0)');
-    g.fillStyle = gl; g.beginPath(); g.arc(hero.x, hero.y, 190, 0, 7); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(hero.x + 14, hero.y + 70 - lift, 80, 34, 0, 0, 7); g.fill();
-    person({ ...hero, y: hero.y - 18 - lift }, g);
-    g.strokeStyle = 'rgba(255,214,150,.75)'; g.lineWidth = 2; g.setLineDash([4, 6]);
-    g.beginPath(); g.arc(hero.x, hero.y - 6 - lift, 104, 0, 7); g.stroke(); g.setLineDash([]);
-  }
-  const loop = t => { raf = 0; if (!vis) return; draw(t); raf = requestAnimationFrame(loop); };
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf && !still) raf = requestAnimationFrame(loop); }).observe(cta);
-  build(); logo.onload = build;
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 300); });
+  const el = $('#crowd'), cta = $('#apply');
+  const faces = [...Array(29)].map((_, i) => `intern-${String(i + 7).padStart(2, '0')}`).concat(['vedant', 'vaibhavi', 'aastha', 'place-51', 'place-52', 'place-53', 'place-54', 'place-56', 'place-57']);
+  const build = () => {
+    const cw = mobile() ? 76 : 98, ch = mobile() ? 90 : 116;
+    const n = Math.ceil(cta.offsetWidth / cw) * Math.ceil(cta.offsetHeight / ch);
+    el.innerHTML = [...Array(n)].map((_, i) => `<div class="face"><img src="${IMG(faces[(i * 7) % faces.length])}" alt="" loading="lazy"></div>`).join('');
+  };
+  build();
+  let shine = null;
+  const pickOne = () => {
+    const all = $$('.face', el), r = el.getBoundingClientRect();
+    // a face that the words and cards don't cover, away from the dark left side
+    const block = $$('.cta-in > *, .foot', cta).map(b => b.getBoundingClientRect());
+    const hit = b => block.some(k => b.left < k.right + 12 && b.right > k.left - 12 && b.top < k.bottom + 12 && b.bottom > k.top - 12);
+    const right = all.filter(f => { const b = f.getBoundingClientRect(); return b.left > r.left + r.width * (mobile() ? .05 : .4) && b.right < r.right - 8 && b.top > r.top + 8 && !hit(b); });
+    const f = right[Math.random() * right.length | 0]; if (!f) return;
+    if (shine) shine.classList.remove('shine');
+    shine = f; f.classList.add('shine');
+  };
+  pickOne();
+  if (!still) setInterval(() => { if (cta.getBoundingClientRect().top < innerHeight) pickOne(); }, 2800);
+  el.parentElement.addEventListener('pointerover', e => { const f = e.target.closest && e.target.closest('.face'); if (f) { if (shine) shine.classList.remove('shine'); shine = f; f.classList.add('shine'); } });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); pickOne(); }, 300); });
 }
 
 function dial() {
