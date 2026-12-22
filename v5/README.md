@@ -1,4 +1,8 @@
-# v7 · Drone journey, with the review fixes
+# v6 · The NIAT film, told by your scroll
+
+The header video from niatindia.com plays as you scroll, with chapters over it: campus life, the labs, ₹2.92 Cr+, 200+, 100+. It then hands over to the India map, the four-year path and the rest of the page. Roles are cards; achievements are a simple wall. Everything else matches v7.
+
+## Shared with v7
 
 A scroll-told NIAT homepage, in the section order of the "New Homepage Flow" doc, in NIAT's own colours (maroon #991B1B, slate, white, cream, pink), with light and dark sections.
 

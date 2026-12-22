@@ -49,6 +49,20 @@ setInterval(() => { rot[ri].classList.remove('on'); rot[ri].classList.add('off')
 
 // the hero cover: the words alone first; scrolling opens a lens from the centre, straight through them
 const cover = $('#cover'), coverIn = $('#coverin'), cue = $('#cue'), stageEl = $('.stage');
+const hv = $('#hv'), vstory = $('#vstory');
+hv.src = innerWidth < 760 ? 'vid/hero-story-m.mp4' : 'vid/hero-story.mp4';
+let hvDur = 24.7, hvWant = 0;
+hv.addEventListener('loadedmetadata', () => { hvDur = hv.duration || hvDur; });
+function seekHv() { if (hv.readyState < 1 || hv.seeking) return; hv.currentTime = hvWant; }
+hv.addEventListener('seeked', () => { if (Math.abs(hv.currentTime - hvWant) > .04) seekHv(); });
+function filmTick(t) {
+  // the film plays with your scroll, from the first circuit to the NIAT crest, then hands over to the map
+  hvWant = seg(t, .3, 2.98) * (hvDur - .05);
+  if (Math.abs(hv.currentTime - hvWant) > .03) seekHv();
+  const o = 1 - seg(t, 2.98, 3.12);
+  vstory.style.opacity = o.toFixed(3); vstory.style.visibility = o > 0 ? 'visible' : 'hidden';
+  vstory.style.transform = `scale(${(1.08 - seg(t, .2, 2.85) * .08).toFixed(4)})`;
+}
 function coverTick(t) {
   const k = ease(seg(t, .22, .7)), Wd = innerWidth, H = innerHeight;
   const r = k * Math.hypot(Wd, H) * .56;
@@ -200,7 +214,7 @@ function storyTick() {
   if (Math.abs(storyT - storyS) < .0005) storyS = storyT;
   const t = storyS, w = W();
   if (w) w.t = Math.min(10, t);
-  coverTick(t); factsTick(t); curTick(t);
+  coverTick(t); filmTick(t); factsTick(t); curTick(t);
   stageEl.style.setProperty('--shade', (seg(t, .5, .8) * (1 - seg(t, 2.72, 2.95))).toFixed(3));
   for (const b of beats) {
     const span = b.b - b.a, fin = Math.min(.26, span * .32);
@@ -223,7 +237,7 @@ function storyTick() {
     p.style.transform = `translate(${l.x}px,${l.y}px) translate(-50%,-130%)`;
   });
   const past = story.getBoundingClientRect().bottom < innerHeight * .02;
-  if (w) w.active = !past;
+  if (w) { w.active = !past && t > 2.92; if (t <= 2.92) w.ts = w.t; }
   canvas.style.opacity = past ? 0 : 1;
   labelsEl.style.opacity = past ? 0 : 1;
 }
@@ -258,60 +272,31 @@ gsap.ticker.add(() => { storyTick(); chromeTick(); });
 
 /* ================= 3 · twelve roles, a photo follows your cursor ================= */
 function roles() {
-  const ol = $('#roles'), peek = $('#rolepeek'), pimg = $('img', peek), pcap = $('figcaption', peek);
-  ol.innerHTML = D.roles.map((r, i) => `<li class="role"><button type="button" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(r.r)}</span><span class="p">${esc(r.via)}</span></button></li>`).join('');
-  let px = 0, py = 0, x = 0, y = 0, on = false;
-  const show = i => { const r = D.roles[i]; pimg.src = IMG(r.img); pcap.innerHTML = `<b>Already doing it</b>${esc(r.proof)}`; peek.classList.add('on'); on = true; };
-  ol.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
-  ol.addEventListener('pointerleave', () => { peek.classList.remove('on'); on = false; });
-  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
-  const tick = () => { requestAnimationFrame(tick); if (!on) { x = px; y = py; return; } x += (px - x) * .16; y += (py - y) * .16;
-    const vx = px - x; peek.style.transform = `translate(${x + 26}px,${y - 140}px) rotate(${clamp(vx * .08, -8, 8)}deg) scale(1)`; };
-  tick();
-  ol.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; spotGo(D.spot.findIndex(s => s.id === D.roles[+b.dataset.i].spot)); lenis.scrollTo('#proof', { duration: 1.4 }); });
-  gsap.from('.role', { y: 30, opacity: 0, stagger: .04, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: ol, start: 'top 85%' } });
+  const box = $('#roles');
+  box.innerHTML = D.roles.map((r, i) => `<button class="rc" type="button" data-i="${i}">
+    <span class="rc-ph">${r.img ? `<img src="${IMG(r.img)}" alt="" loading="lazy">` : `<span class="rc-none">Be the first<br>NIATian here</span>`}</span>
+    <span class="rc-n">${String(i + 1).padStart(2, '0')}</span>
+    <span class="rc-b"><b>${esc(r.r)}</b><span>${esc(r.via)}</span><em>${esc(r.proof)}</em></span>
+  </button>`).join('');
+  box.addEventListener('click', e => { const b = e.target.closest('.rc'); if (!b) return; spotGo(D.spot.findIndex(x => x.id === D.roles[+b.dataset.i].spot)); });
+  gsap.from('.rc', { y: 40, opacity: 0, stagger: .05, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 85%' } });
 }
 
-/* ================= 4 · achievements, one story at a time ================= */
-let spotI = 0, spotTimerStart = 0, spotPaused = false, spotVisible = false;
-const SPOT_MS = 7000;
-const CATS = [...new Set(D.spot.map(s => s.cat))];
-function countUp(el, txt) {
-  const m = /^(₹?)([\d,.]+)(.*)$/.exec(txt);
-  if (!m || still) { el.firstChild.textContent = txt; return; }
-  const raw = m[2], val = parseFloat(raw.replace(/,/g, '')), dec = (raw.split('.')[1] || '').length, indian = raw.includes(',');
-  const t0 = performance.now();
-  const step = now => {
-    const k = clamp((now - t0) / 1100), v = val * (1 - Math.pow(1 - k, 3));
-    const s = indian ? Math.round(v).toLocaleString('en-IN') : v.toFixed(dec);
-    el.firstChild.textContent = m[1] + s + m[3];
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* ================= 4 · achievements: a wall, every card one result ================= */
+function spotGo(i) {
+  if (i < 0) return;
+  wallFilter('All');
+  const c = $$('#wall .wc')[i]; if (!c) return;
+  lenis.scrollTo(c, { offset: -120, duration: 1.4 });
+  $$('#wall .wc.ping').forEach(x => x.classList.toggle('ping', false));
+  setTimeout(() => c.classList.add('ping'), 900);
 }
-function spotRender(i, dir = 1) {
-  spotI = (i + D.spot.length) % D.spot.length;
-  const s = D.spot[spotI], media = $('#spotmedia'), copy = $('#spotcopy');
-  const el = document.createElement('div');
-  el.className = 'sm enter' + (dir < 0 ? ' back' : '') + (s.img ? '' : ' poster');
-  el.innerHTML = (s.img ? `<img src="${IMG(s.img)}" alt="${esc(s.who)}">` : `<b>${esc(s.big)}</b>`) + `<span class="sm-tag">${esc(s.cat)}</span>`;
-  media.appendChild(el);
-  const olds = $$('.sm', media).slice(0, -1);
-  setTimeout(() => olds.forEach(o => o.remove()), 900);
-  copy.innerHTML = `<div class="sc"><p class="sc-when">${esc(s.when)}</p><p class="sc-big"><span>${esc(s.big)}</span><small>${esc(s.unit)}</small></p>
-    <h3 class="sc-h">${esc(s.h)}</h3><p class="sc-who">${esc(s.who)}</p>
-    <div class="sc-why"><b>Why it matters</b><p>${esc(s.why)}</p></div>
-    <div class="sc-facts">${s.facts.map(f => `<span>${esc(f)}</span>`).join('')}</div></div>`;
-  countUp($('.sc-big span', copy), s.big);
-  $('#spotcount').textContent = `${String(spotI + 1).padStart(2, '0')} / ${D.spot.length}`;
-  $$('#spotrail .sr').forEach((r, j) => r.classList.toggle('on', j === spotI));
-  const r = $$('#spotrail .sr')[spotI]; if (r) { const rail = $('#spotrail'); rail.scrollTo({ left: r.offsetLeft - rail.clientWidth / 2 + r.clientWidth / 2, behavior: 'smooth' }); }
-  setTabs($('#spottabs'), s.cat);
-  spotTimerStart = performance.now();
-  FX.mark($('#proof'));
+function spotCat(cat) { wallFilter(cat); }
+function wallFilter(cat) {
+  $$('#wallf .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cat));
+  $$('#wall .wc').forEach(c => { c.hidden = !(cat === 'All' || c.dataset.k === cat); });
+  ScrollTrigger.refresh();
 }
-function spotGo(i) { if (i < 0) return; spotRender(i, i >= spotI ? 1 : -1); }
-function spotCat(cat) { const i = D.spot.findIndex(s => s.cat === cat); if (i >= 0) spotGo(i); }
 function setTabs(tl, key) {
   const tabs = $$('.tab', tl);
   tabs.forEach(t => { const on = t.dataset.k === key; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
@@ -319,34 +304,15 @@ function setTabs(tl, key) {
   if (c && ind) { ind.style.width = c.offsetWidth + 'px'; ind.style.transform = `translateX(${c.offsetLeft}px)`; }
 }
 function spotlight() {
-  const tl = $('#spottabs');
-  tl.innerHTML = '<i class="tab-ind" aria-hidden="true"></i>' + CATS.map(c => `<button class="tab" role="tab" type="button" data-k="${esc(c)}">${esc(c)}</button>`).join('');
-  tl.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) spotCat(b.dataset.k); });
-  $('#spotrail').innerHTML = D.spot.map((s, i) => `<button class="sr" type="button" role="listitem" data-i="${i}"><i style="${s.img ? `background-image:url(${IMG(s.img)})` : ''}">${s.img ? '' : esc(s.big)}</i><span><b>${esc(s.cat)}</b>${esc(s.h)}</span></button>`).join('');
-  $('#spotrail').addEventListener('click', e => { const b = e.target.closest('.sr'); if (b) spotGo(+b.dataset.i); });
-  $('#spotprev').addEventListener('click', () => spotRender(spotI - 1, -1));
-  $('#spotnext').addEventListener('click', () => spotRender(spotI + 1, 1));
-  const spot = $('#spot');
-  spot.addEventListener('keydown', e => { if (e.key === 'ArrowRight') spotRender(spotI + 1, 1); if (e.key === 'ArrowLeft') spotRender(spotI - 1, -1); });
-  spot.addEventListener('pointerenter', () => { spotPaused = true; });
-  spot.addEventListener('pointerleave', () => { spotPaused = false; spotTimerStart = performance.now() - (spotProg * SPOT_MS); });
-  // swipe or drag the photo
-  let sx = null;
-  $('#spotmedia').addEventListener('pointerdown', e => { sx = e.clientX; });
-  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) spotRender(spotI + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
-  new IntersectionObserver(es => { spotVisible = es[0].isIntersecting; spotTimerStart = performance.now(); }, { threshold: .35 }).observe(spot);
-  let spotProg = 0;
-  const timer = $('#spottimer');
-  const tick = () => {
-    requestAnimationFrame(tick);
-    if (!spotVisible || spotPaused || still) return;
-    spotProg = (performance.now() - spotTimerStart) / SPOT_MS;
-    timer.style.transform = `scaleX(${clamp(spotProg).toFixed(3)})`;
-    if (spotProg >= 1) spotRender(spotI + 1, 1);
-  };
-  tick();
-  spotRender(0);
-  addEventListener('resize', () => setTabs(tl, D.spot[spotI].cat));
+  const cats = ['All', ...new Set(D.spot.map(x => x.cat))];
+  $('#wallf').innerHTML = cats.map(c => `<button class="chip" type="button" data-k="${esc(c)}" aria-pressed="${c === 'All'}">${esc(c)}</button>`).join('');
+  $('#wallf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) wallFilter(b.dataset.k); });
+  $('#wall').innerHTML = D.spot.map((x, k) => `<article class="wc${k === 0 || k === 4 ? ' big' : ''}" data-k="${esc(x.cat)}">
+    <div class="wc-ph${x.img ? '' : ' poster'}">${x.img ? `<img src="${IMG(x.img)}" alt="${esc(x.who)}" loading="lazy">` : `<b>${esc(x.big)}</b>`}<span class="wc-tag">${esc(x.cat)}</span></div>
+    <div class="wc-b"><p class="wc-when">${esc(x.when)}</p><p class="wc-big">${esc(x.big)} <small>${esc(x.unit)}</small></p><h3>${esc(x.h)}</h3><p class="wc-who">${esc(x.who)}</p>
+    <p class="wc-why">${esc(x.why)}</p></div></article>`).join('');
+  gsap.from('#wall .wc', { y: 50, opacity: 0, stagger: .05, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#wall', start: 'top 85%' } });
+  FX.mark($('#proof'));
 }
 
 /* ================= 5 · life: photos and real fest clips fly into place ================= */
@@ -629,5 +595,5 @@ function dial() {
 /* ---------- boot ---------- */
 roles(); spotlight(); life(); how(); voices(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
-document.fonts.ready.then(() => { setTabs($('#spottabs'), D.spot[spotI].cat); ScrollTrigger.refresh(); });
+document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
