@@ -864,12 +864,8 @@ em{font-style:normal;color:var(--red)}
   .tr-stage{height:min(600px,46vw,calc(100vh - 250px));min-height:430px}
   .tr-card li{padding:8px 0}
 }
-.sad{width:min(460px,96%);height:auto;margin-bottom:2%}
-.sad .scrib{stroke-dasharray:260;animation:scrib 3.2s ease-in-out infinite}
-.sad .sweat{animation:sweat 2.6s ease-in infinite}
 @keyframes scrib{0%{stroke-dashoffset:260}60%,100%{stroke-dashoffset:0}}
 @keyframes sweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
-.sad .sad-head{transform-origin:240px 230px}
 
 /* talk: a phone, mid-call */
 .talk{grid-template-columns:1.1fr .9fr;align-items:center}
