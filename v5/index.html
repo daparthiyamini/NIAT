@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIAT · The flight</title>
+<meta name="description" content="Five first-years launch a drone they built. Follow it over India, up four years of AI, into industry. NxtWave Institute of Advanced Technologies.">
+<link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skiplink" href="#offers">Skip to the content</a>
+
+<!-- pre-flight loader: the camera flies through the landing ring -->
+<div id="boot" role="status" aria-live="polite">
+  <div class="boot-ring" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-copy">
+    <p class="mono">NIAT / PRE-FLIGHT</p>
+    <p class="boot-pct"><b id="bootpct">00</b><span>%</span></p>
+    <ul class="boot-list mono"><li>Batteries</li><li>Rotors</li><li>Crew on the roof</li><li>Clear skies</li></ul>
+  </div>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="labels" id="labels" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top" data-cursor="Top"><span class="crest" aria-hidden="true">N</span><span>NIAT</span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#offers" data-scramble>Proof</a>
+    <a href="#life" data-scramble>Life</a>
+    <a href="#people" data-scramble>People</a>
+    <a href="#plan" data-scramble>Your flight</a>
+    <a href="#campuses" data-scramble>Campuses</a>
+  </nav>
+  <a class="btn btn-amber" href="https://www.niatindia.com/" target="_blank" rel="noopener" data-magnetic data-cursor="Apply">Apply for NAT</a>
+</header>
+
+<!-- story progress rail, like an altimeter -->
+<aside class="rail" aria-label="Story progress">
+  <ol>
+    <li data-ch="0"><a href="#top"><span>01</span> Lift-off</a></li>
+    <li data-ch="1"><a href="#ch-india"><span>02</span> Over India</a></li>
+    <li data-ch="2"><a href="#ch-climb"><span>03</span> The climb</a></li>
+    <li data-ch="3"><a href="#offers"><span>04</span> Proof</a></li>
+    <li data-ch="4"><a href="#people"><span>05</span> People</a></li>
+    <li data-ch="5"><a href="#launch"><span>06</span> Launch</a></li>
+  </ol>
+  <div class="rail-bar"><i id="railfill"></i></div>
+</aside>
+<button class="skip" id="skip" type="button" data-cursor="Skip">Skip the flight <span aria-hidden="true">↓</span></button>
+
+<main id="top">
+<!-- ========== THE FLIGHT: one 3D world, story time driven by scroll ========== -->
+<section class="story" id="story" aria-label="The flight">
+  <div class="stage">
+    <!-- set A: the rooftop -->
+    <div class="beat beat-hero" data-t="0,.75">
+      <p class="kicker mono"><i class="live"></i> Hyderabad · rooftop · 18:42</p>
+      <h1 class="mask"><span>Five first-years.</span><span>One drone they built.</span><span class="amber">Watch it fly.</span></h1>
+      <p class="lede">This is NIAT: NxtWave Institute of Advanced Technologies. A 4-year B.Tech in AI where you build from week one.</p>
+      <p class="cue mono"><i></i> Scroll to arm the rotors</p>
+    </div>
+    <div class="beat beat-side" data-t=".85,1.45">
+      <p class="mono tag">T-minus 00:10</p>
+      <h2 class="mask"><span>They didn’t wait</span><span>for final year.</span></h2>
+      <p>One wrote the flight controller. One tuned the PID loop at 2 a.m. The rest held the ladder.</p>
+    </div>
+    <div class="beat beat-giant" data-t="1.55,2.2"><h2 class="giant" aria-label="Lift-off"><span>LIFT</span><span>-OFF</span></h2></div>
+    <div class="beat beat-side right" data-t="2.25,2.85">
+      <p class="mono tag">ALT 30 m and climbing</p>
+      <h2 class="mask"><span>Every NIATian starts</span><span>on a roof like this.</span></h2>
+      <p>Then the city gets smaller, and the map gets bigger.</p>
+    </div>
+    <div class="telemetry mono" data-t=".5,3" aria-hidden="true">
+      <div><span>ALT</span><b id="t-alt">0.0</b><em>m</em></div>
+      <div><span>RPM</span><b id="t-rpm">0</b></div>
+      <div><span>LINK</span><b>OK</b></div>
+    </div>
+
+    <!-- set B: over India -->
+    <div class="beat beat-map" data-t="3.05,4.1" id="ch-india-beat">
+      <p class="mono tag">Chapter 02 · Over India</p>
+      <h2 class="mask"><span>One program.</span><span class="amber"><b class="count" data-to="35">0</b>+ campuses</span><span>lighting up.</span></h2>
+      <p>Each light is a partner university running the NIAT curriculum. Move your cursor across the map.</p>
+    </div>
+    <div class="beat beat-pills" data-t="4.2,5.2">
+      <ul class="pills">
+        <li class="pill"><b>UGC-recognised</b> B.Tech degree</li>
+        <li class="pill"><b>4 years</b> of AI, robotics and real projects</li>
+        <li class="pill"><b>Same curriculum</b> on every campus</li>
+        <li class="pill"><b>IIT Kharagpur OCN</b> micro-specialisations</li>
+      </ul>
+    </div>
+    <div class="beat beat-land" data-t="5.25,5.95">
+      <div class="seat card-glass">
+        <p class="mono tag">Touchdown · Hyderabad</p>
+        <h3>Your campus is on this map.</h3>
+        <p>Search 35 universities by city or state.</p>
+        <a class="btn btn-amber" href="#campuses" data-magnetic data-cursor="Find">Find my campus</a>
+      </div>
+    </div>
+
+    <!-- set C: the climb -->
+    <div class="beat beat-climb" data-t="6.05,9.5" id="climbui">
+      <div class="alt-meter mono" aria-hidden="true">
+        <span>ALTITUDE</span><b id="climbpct">0</b><em>% to industry-ready</em>
+        <div class="alt-bar"><i id="climbbar"></i></div>
+      </div>
+      <ol class="years">
+        <li data-at=".08"><span class="mono">Year 1</span><b>Decode AI</b><em>Python, maths, your first models</em></li>
+        <li data-at=".31"><span class="mono">Year 2</span><b>Build agents</b><em>LLMs, agents, a paid industry project</em></li>
+        <li data-at=".54"><span class="mono">Year 3</span><b>See and learn</b><em>Deep learning, computer vision, IIT-KGP OCN</em></li>
+        <li data-at=".77"><span class="mono">Year 4</span><b>Move the world</b><em>Robotics, autonomy, offers in hand</em></li>
+      </ol>
+      <div class="stack" aria-label="What NIATians have already done">
+        <div class="stat" data-at=".12"><b>₹2.92 Cr</b><span>earned in stipends</span></div>
+        <div class="stat" data-at=".36"><b>200+</b><span>NIATians in paid internships</span></div>
+        <div class="stat" data-at=".6"><b>100+</b><span>startups launched</span></div>
+        <div class="stat" data-at=".8"><b>₹100 Cr</b><span>of AI tokens allocated to NIATians</span></div>
+      </div>
+    </div>
+    <div class="beat beat-summit" data-t="9.55,10.2">
+      <p class="mono tag">Chapter 03 · Summit</p>
+      <h2 class="mask"><span>Sunrise.</span><span class="amber">Industry-ready.</span></h2>
+      <p>And they’re still in college. Scroll down: these are real NIATians.</p>
+    </div>
+  </div>
+  <span class="anchor" id="ch-india" style="top:30%"></span>
+  <span class="anchor" id="ch-climb" style="top:60%"></span>
+</section>
+
+<!-- ========== 04 PROOF: catch the offers ========== -->
+<section class="sec paper" id="offers">
+  <div class="marquee" aria-hidden="true"><div class="mq-track">
+    <span>₹2.92 CR+ EARNED IN STIPENDS</span><i>✦</i><span>STILL IN COLLEGE</span><i>✦</i><span>200+ PAID INTERNS</span><i>✦</i><span>100+ STARTUPS</span><i>✦</i>
+    <span>₹2.92 CR+ EARNED IN STIPENDS</span><i>✦</i><span>STILL IN COLLEGE</span><i>✦</i><span>200+ PAID INTERNS</span><i>✦</i><span>100+ STARTUPS</span><i>✦</i>
+  </div></div>
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow mono">04 · Proof</p>
+        <h2 class="h2 reveal"><span>The drone drops offers.</span><span>NIATians catch them.</span></h2>
+      </div>
+      <p class="sub">Every ticket is a real internship stipend a NIATian earned in 1st or 2nd year. Move to catch them, or just watch the crew do it.</p>
+    </div>
+    <div class="catch" id="catch" data-cursor="Move to catch">
+      <canvas id="catchcv" aria-label="Mini game: catch falling stipend tickets"></canvas>
+      <div class="catch-hud mono"><span>CAUGHT</span><b id="catchsum">₹0</b><span id="catchn">0 offers</span></div>
+      <p class="catch-hint mono" id="catchhint">Auto-pilot · move your cursor here to take over</p>
+    </div>
+    <div class="row-head">
+      <h3 class="h3">Boarding passes, already used.</h3>
+      <div class="arrows"><button class="arr" data-row="tix" data-dir="-1" aria-label="Previous">←</button><button class="arr" data-row="tix" data-dir="1" aria-label="Next">→</button></div>
+    </div>
+  </div>
+  <div class="drag-row" id="tix" data-cursor="Drag"></div>
+  <div class="wrap">
+    <p class="fine">Stipends and names as listed on niatindia.com. Projects subject to eligibility.</p>
+  </div>
+</section>
+
+<!-- ========== WINS: polaroid stack that deals out ========== -->
+<section class="sec night" id="wins">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow mono">04 · Proof · Contests</p>
+        <h2 class="h2 reveal"><span>12 NIATians.</span><span class="amber">ICPC Regionals.</span></h2>
+      </div>
+      <p class="sub">Amritapuri, Kanpur, Bengaluru, Sri Lanka. Then ISRO’s hackathon, IEEE, Hacktoberfest. Click the stack to deal the next one.</p>
+    </div>
+    <div class="deal">
+      <div class="deck" id="deck" data-cursor="Deal" role="button" tabindex="0" aria-label="Deal the next photo"></div>
+      <div class="deal-copy" aria-live="polite">
+        <p class="mono tag" id="dealyr"></p>
+        <h3 id="dealh"></h3>
+        <p id="dealp"></p>
+        <p class="mono deal-n"><b id="dealn">01</b> / <span id="dealt">11</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOUNDERS: flight logs that count up ========== -->
+<section class="sec paper" id="founders">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow mono">04 · Proof · Founders</p>
+        <h2 class="h2 reveal"><span>100+ startups.</span><span>Launched from a hostel.</span></h2>
+      </div>
+      <p class="sub">Students who found a problem, got a paying client, and kept going.</p>
+    </div>
+    <div class="logs" id="logs"></div>
+  </div>
+</section>
+
+<!-- ========== LIFE: the drone films campus life ========== -->
+<section class="sec night life" id="life">
+  <div class="life-pin">
+    <div class="life-head wrap">
+      <p class="eyebrow mono">05 · Life</p>
+      <h2 class="h2 reveal"><span>Not just code.</span><span class="amber">Dandiya, fests, stages.</span></h2>
+    </div>
+    <div class="film" id="film"></div>
+    <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="mono rec"><b></b> REC <em id="tc">00:00:00</em></span></div>
+  </div>
+</section>
+
+<!-- ========== PEOPLE: mentors, placements, parents ========== -->
+<section class="sec paper" id="people">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow mono">05 · People</p>
+        <h2 class="h2 reveal"><span>Your crew on the ground.</span><span>Engineers who ship.</span></h2>
+      </div>
+      <p class="sub">Mentors from top tech teams. Hover a face.</p>
+    </div>
+    <div class="mentors" id="mentors"></div>
+  </div>
+  <div class="voices">
+    <div class="wrap"><h3 class="h3 reveal"><span>Where the wider NxtWave community landed.</span></h3></div>
+    <div class="vo-row" id="vo1"></div>
+    <div class="vo-row rev" id="vo2"></div>
+  </div>
+</section>
+
+<!-- ========== PLAN: build your own flight plan (the interactive toy) ========== -->
+<section class="sec night" id="plan">
+  <div class="wrap plan">
+    <div class="plan-copy">
+      <p class="eyebrow mono">06 · Your flight</p>
+      <h2 class="h2 reveal"><span>File your flight plan.</span><span class="amber">Print your boarding pass.</span></h2>
+      <p class="sub">Pick where you want to be in 4 years. The drone plots the route.</p>
+      <label class="field"><span class="mono">Your name</span><input id="pname" type="text" maxlength="24" placeholder="Type your name" autocomplete="given-name"></label>
+      <div class="goals" role="radiogroup" aria-label="Your goal" id="goals"></div>
+    </div>
+    <div class="pass" id="pass" data-cursor="Tilt me">
+      <div class="pass-inner">
+        <div class="pass-top"><span class="crest" aria-hidden="true">N</span><b>NIAT</b><span class="mono">BOARDING PASS</span></div>
+        <div class="pass-route">
+          <div><span class="mono">FROM</span><b>12TH</b><em>Class of ’26</em></div>
+          <svg viewBox="0 0 220 60" aria-hidden="true"><path id="routepath" d="M6 50 C60 50 70 10 110 10 S170 50 214 30" fill="none" stroke-width="2"/><circle id="routedot" r="5"/></svg>
+          <div><span class="mono">TO</span><b id="pto">INTERN</b><em id="pgoal">Paid internship early</em></div>
+        </div>
+        <ol class="pass-plan mono" id="pplan"></ol>
+        <div class="pass-foot">
+          <div><span class="mono">PASSENGER</span><b id="pwho">YOU</b></div>
+          <div><span class="mono">GATE</span><b>NAT</b></div>
+          <div><span class="mono">SEAT</span><b id="pseat">01A</b></div>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="plan-actions">
+      <button class="btn btn-amber" id="pdl" type="button" data-magnetic data-cursor="Save">Download my pass</button>
+      <a class="btn btn-line" href="https://www.niatindia.com/" target="_blank" rel="noopener" data-cursor="Apply">Apply for NAT</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CAMPUSES ========== -->
+<section class="sec paper" id="campuses">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow mono">Campuses</p>
+        <h2 class="h2 reveal"><span>35 landing pads.</span><span>Pick yours.</span></h2>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search city, state or university" aria-label="Search campuses">
+        <div class="chips" id="states" role="group" aria-label="Filter by state"></div>
+      </div>
+    </div>
+    <ul class="unis" id="unis"></ul>
+    <p class="empty" id="uniempty" hidden>No campus matches that. Try a state name, like “Telangana”.</p>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="sec paper faqsec" id="faq">
+  <div class="wrap faq-wrap">
+    <h2 class="h2 reveal"><span>Questions before</span><span>take-off.</span></h2>
+    <div class="faq">
+      <details><summary>What is NIAT?<i></i></summary><p>NxtWave Institute of Advanced Technologies. A 4-year B.Tech in AI offered with partner universities, built around projects, internships and industry mentors.</p></details>
+      <details><summary>How do I get in?<i></i></summary><p>Take NAT, the NxtWave Admission Test. Your score and an interview decide your seat.</p></details>
+      <details><summary>Is the degree recognised?<i></i></summary><p>Yes. You graduate with a UGC-recognised B.Tech from the partner university, plus NIAT’s industry-ready certification.</p></details>
+      <details><summary>Will I really earn in college?<i></i></summary><p>Every NIATian gets at least one real industry project from startups and MNCs, paying a minimum of ₹30,000, subject to eligibility. 200+ NIATians are already in paid internships.</p></details>
+      <details><summary>What about IIT Kharagpur?<i></i></summary><p>NIATians can add IIT Kharagpur OCN micro-specialisations. IIT Kharagpur does not award or endorse NIAT’s certification.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LAUNCH: hold to launch ========== -->
+<section class="sec night launch" id="launch">
+  <div class="wrap launch-in">
+    <p class="eyebrow mono">06 · Launch</p>
+    <h2 class="giant2 reveal"><span>Your turn</span><span class="amber">to fly.</span></h2>
+    <button class="hold" id="hold" type="button" data-cursor="Hold" aria-label="Press and hold to launch, then go to the NAT application">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="hold-bg"/><circle cx="60" cy="60" r="54" class="hold-fg" id="holdring"/></svg>
+      <span class="hold-drone" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
+      <span class="hold-t mono" id="holdt">HOLD TO LAUNCH</span>
+    </button>
+    <p class="mono fine">Press and hold. Or <a href="https://www.niatindia.com/" target="_blank" rel="noopener">go straight to the NAT application</a>.</p>
+  </div>
+  <footer class="foot wrap">
+    <p><b>NIAT</b> · NxtWave Institute of Advanced Technologies</p>
+    <p class="fine">A concept version for review. Photos and figures from niatindia.com. Projects subject to eligibility. AI token terms apply. IIT Kharagpur does not award or endorse NIAT’s certification.</p>
+  </footer>
+</section>
+</main>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/site.js"></script>
+<script src="../vendor/three-bundle.js"></script>
+<script src="../assets/avatars.js"></script>
+<script src="../assets/avatars-detail.js"></script>
+<script src="../assets/clips.js"></script>
+<script src="../js/people.js"></script>
+<script src="js/world.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
