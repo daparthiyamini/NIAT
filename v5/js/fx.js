@@ -130,7 +130,7 @@ function photoLens() {
 }
 
 // mark every photo and video that should get the lens (images must be same-origin, which they are)
-FX.mark = (root = document) => root.querySelectorAll('.spot-media, .tile, .vo, .uni .ph, .arch-frame, .mentor, .pl, .shark').forEach(el => el.setAttribute('data-fx', ''));
+FX.mark = (root = document) => root.querySelectorAll('.spot-media, .tile, .vo, .uni .ph, .arch-frame, .pl, .shark').forEach(el => el.setAttribute('data-fx', ''));
 
 FX.init = () => {
   FX.mark();

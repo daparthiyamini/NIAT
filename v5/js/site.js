@@ -377,10 +377,18 @@ function how() {
   range.addEventListener('input', () => { touched = true; set(+range.value); x = target; });
   btns.forEach(b => b.addEventListener('click', () => { touched = true; set(+b.dataset.v); }));
   // as you scroll past, the line sweeps from "without" to "with"
-  ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(mobile() ? (s.progress < .5 ? 100 : 0) : lerp(100, 0, ease(seg(s.progress, .18, .9)))); } });
+  // desktop: the section holds still while the line travels the full width, right to left.
+  // First a beat to read "without", then the sweep, then a beat to read "with", and only then the page moves on.
+  ScrollTrigger.matchMedia({
+    '(min-width: 761px)': () => ScrollTrigger.create({
+      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 2.2), pin: true, pinSpacing: true, anticipatePin: 1,
+      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .22, .86)))); },
+    }),
+    '(max-width: 760px)': () => ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(s.progress < .5 ? 100 : 0); } }),
+  });
   const tick = () => {
     requestAnimationFrame(tick);
-    x += (target - x) * .12;
+    x += (target - x) * .16;
     stage.style.setProperty('--x', x.toFixed(2) + '%');
     range.value = x.toFixed(0);
     btns[0].classList.toggle('on', x > 50); btns[1].classList.toggle('on', x <= 50);

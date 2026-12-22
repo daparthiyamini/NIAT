@@ -299,24 +299,100 @@
       <div class="tr-stage" id="trstage">
         <div class="tr-side tr-before" aria-label="Without NIAT">
           <div class="tr-art">
-            <svg class="sad" viewBox="0 0 420 440" aria-hidden="true">
-              <ellipse cx="210" cy="420" rx="170" ry="14" fill="#d6d3d1"/>
-              <path d="M110 300 Q210 250 310 300 L330 420 L90 420 Z" fill="#8f8a86"/>
-              <path d="M150 300 Q210 330 270 300" fill="none" stroke="#7a7571" stroke-width="4"/>
-              <g class="sad-head">
-                <path d="M128 300 Q120 250 165 236 L170 300 Z" fill="#8f8a86"/><path d="M292 300 Q300 250 255 236 L250 300 Z" fill="#8f8a86"/>
-                <ellipse cx="210" cy="205" rx="58" ry="64" fill="#c9c4c0"/>
-                <path d="M150 196 Q148 130 210 128 Q276 128 270 200 Q262 160 236 156 Q205 176 172 160 Q156 172 150 196Z" fill="#3f3b39"/>
-                <path d="M178 206 q10 -8 20 -2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M222 204 q10 -6 20 2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path d="M180 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M224 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                <path d="M196 252 q14 -9 28 0" stroke="#5b5552" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <ellipse cx="150" cy="232" rx="20" ry="28" fill="#bdb8b4"/><ellipse cx="270" cy="232" rx="20" ry="28" fill="#bdb8b4"/>
-              </g>
-              <rect x="70" y="360" width="280" height="14" rx="4" fill="#a8a29e"/>
-              <path d="M150 360 L168 318 L252 318 L270 360 Z" fill="#78716c"/><circle cx="210" cy="339" r="5" fill="#a8a29e"/>
-              <g class="sad-cloud"><path d="M150 96 a26 26 0 0 1 44 -22 a32 32 0 0 1 58 8 a22 22 0 0 1 10 42 H158 a22 22 0 0 1 -8 -28Z" fill="#a8a29e"/>
-                <path d="M180 132 l-6 16 M206 132 l-6 16 M232 132 l-6 16" stroke="#a8a29e" stroke-width="4" stroke-linecap="round"/></g>
-            </svg>
+            <svg class="sad" viewBox="0 0 480 440" role="img" aria-label="A stressed student, head in hands, at a desk at night">
+  <defs>
+    <linearGradient id="sad-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d8884"/><stop offset="1" stop-color="#6f6a66"/></linearGradient>
+    <linearGradient id="sad-desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3ae"/><stop offset="1" stop-color="#a39d98"/></linearGradient>
+    <radialGradient id="sad-lamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#f5efe6" stop-opacity=".9"/><stop offset="1" stop-color="#f5efe6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sad-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7e5e4"/><stop offset="1" stop-color="#cfcac6"/></linearGradient>
+  </defs>
+
+  <!-- the late-night wall: a clock past midnight -->
+  <g transform="translate(412 62)" opacity=".85">
+    <circle r="30" fill="#e7e5e4" stroke="#8f8a86" stroke-width="4"/>
+    <path d="M0 -20 V0 L14 8" stroke="#57534e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g fill="#a8a29e"><circle cy="-24" r="2"/><circle cx="24" r="2"/><circle cy="24" r="2"/><circle cx="-24" r="2"/></g>
+  </g>
+  <!-- a pool of desk-lamp light -->
+  <ellipse cx="250" cy="330" rx="210" ry="120" fill="url(#sad-lamp)"/>
+
+  <!-- frustration scribble above the head -->
+  <path class="scrib" d="M196 70 c20 -26 46 6 22 16 c-26 10 -6 -34 20 -24 c24 10 -4 36 -16 18 c-12 -18 26 -30 40 -14 c12 14 -10 28 -18 14" fill="none" stroke="#57534e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- chair back -->
+  <rect x="150" y="168" width="200" height="190" rx="28" fill="#5f5a57"/>
+
+  <!-- hoodie torso, slumped -->
+  <path d="M132 336 C130 280 160 246 200 238 L280 238 C320 246 350 280 348 336 Z" fill="url(#sad-hood)"/>
+  <path d="M214 240 Q240 262 266 240" fill="none" stroke="#5f5a57" stroke-width="4"/>
+  <path d="M228 252 v34 M252 252 v34" stroke="#d6d3d1" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- forearms: elbows on the desk, hands up into the hair -->
+  <path d="M150 334 L184 186" stroke="#7d7874" stroke-width="40" stroke-linecap="round"/>
+  <path d="M330 334 L296 186" stroke="#7d7874" stroke-width="40" stroke-linecap="round"/>
+  <path d="M150 334 L184 186" stroke="#8d8884" stroke-width="30" stroke-linecap="round"/>
+  <path d="M330 334 L296 186" stroke="#8d8884" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- head, tipped down -->
+  <g class="sad-head">
+    <path d="M232 226 h16 v20 h-16z" fill="#b8b2ad"/>
+    <ellipse cx="240" cy="176" rx="52" ry="58" fill="#cdc7c2"/>
+    <ellipse cx="190" cy="184" rx="9" ry="14" fill="#c2bcb7"/><ellipse cx="290" cy="184" rx="9" ry="14" fill="#c2bcb7"/>
+    <!-- messy hair -->
+    <path d="M186 168 C178 118 214 104 240 106 C272 104 306 122 294 170 C288 150 276 140 262 146 C254 132 236 134 226 144 C214 134 198 146 186 168 Z" fill="#2f2c2a"/>
+    <path d="M200 118 l-10 -16 l18 8 M228 108 l-2 -20 l12 16 M256 108 l8 -18 l2 20 M282 120 l14 -12 l-4 18" fill="#2f2c2a" stroke="#2f2c2a" stroke-width="5" stroke-linejoin="round"/>
+    <!-- brows up in the middle, eyes squeezed shut -->
+    <path d="M206 168 L228 160" stroke="#2f2c2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M274 168 L252 160" stroke="#2f2c2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M208 184 q10 -7 20 0" stroke="#3a3634" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M252 184 q10 -7 20 0" stroke="#3a3634" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M238 192 q4 10 -2 14" stroke="#a8a29e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- tight, wobbly frown -->
+    <path d="M224 216 q8 -8 16 -2 q8 -6 16 2" stroke="#57534e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- a drop of sweat -->
+    <path class="sweat" d="M298 150 q-8 14 0 18 q8 -4 0 -18z" fill="#b6c4d0"/>
+  </g>
+  <!-- hands clutching the hair -->
+  <g fill="#c2bcb7" stroke="#a8a29e" stroke-width="2">
+    <path d="M168 176 q-6 -26 14 -34 q10 -2 14 8 l6 20 q2 14 -12 18 q-16 2 -22 -12z"/>
+    <path d="M312 176 q6 -26 -14 -34 q-10 -2 -14 8 l-6 20 q-2 14 12 18 q16 2 22 -12z"/>
+    <path d="M180 146 v-12 M190 144 v-14 M290 146 v-12 M300 144 v-14" stroke="#a8a29e" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- desk -->
+  <rect x="30" y="334" width="420" height="22" rx="6" fill="url(#sad-desk)"/>
+  <rect x="44" y="356" width="392" height="10" fill="#8f8a86"/>
+  <rect x="60" y="366" width="14" height="60" fill="#8f8a86"/><rect x="406" y="366" width="14" height="60" fill="#8f8a86"/>
+
+  <!-- laptop with a rejection on screen -->
+  <g transform="translate(340 252)">
+    <path d="M0 82 L92 82 L100 90 L-8 90 Z" fill="#78716c"/>
+    <rect x="4" y="0" width="84" height="80" rx="6" fill="#57534e"/>
+    <rect x="10" y="6" width="72" height="66" rx="3" fill="url(#sad-screen)"/>
+    <circle cx="46" cy="28" r="12" fill="#a8a29e"/>
+    <path d="M40 22 l12 12 M52 22 l-12 12" stroke="#f5f5f4" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="22" y="46" width="48" height="5" rx="2.5" fill="#a8a29e"/>
+    <rect x="28" y="56" width="36" height="4" rx="2" fill="#c7c1bc"/>
+  </g>
+
+  <!-- books, half-read -->
+  <g transform="translate(52 294)">
+    <rect x="0" y="26" width="78" height="14" rx="2" fill="#78716c"/>
+    <rect x="6" y="12" width="70" height="14" rx="2" fill="#a8a29e"/>
+    <rect x="-2" y="-2" width="74" height="14" rx="2" fill="#8f8a86"/>
+    <path d="M6 33 h50 M12 19 h44 M4 5 h46" stroke="#d6d3d1" stroke-width="2"/>
+  </g>
+
+  <!-- crumpled drafts -->
+  <g fill="#ecebea" stroke="#a8a29e" stroke-width="2" stroke-linejoin="round">
+    <path d="M144 320 l10 -10 l12 4 l6 -6 l8 10 l-4 12 l-12 4 l-14 -2 z"/>
+    <path d="M300 326 l8 -12 l12 2 l8 8 l-4 10 l-14 2 z"/>
+    <path d="M92 410 l10 -12 l14 4 l6 10 l-8 10 l-14 0 z"/>
+    <path d="M352 414 l8 -10 l12 2 l6 10 l-10 6 z"/>
+  </g>
+  <!-- cold coffee -->
+  <g transform="translate(86 256)"><rect x="0" y="6" width="26" height="30" rx="5" fill="#d6d3d1"/><path d="M26 14 q12 2 0 16" fill="none" stroke="#d6d3d1" stroke-width="5"/></g>
+</svg>
             <ul class="qs" aria-hidden="true">
               <li style="--x:2%;--y:6%">How do I get an internship?</li>
               <li style="--x:58%;--y:2%">Which skills actually matter?</li>
@@ -337,7 +413,7 @@
         <div class="tr-handle" id="trhandle" aria-hidden="true"><i>⟷</i></div>
         <input class="tr-range" id="trrange" type="range" min="0" max="100" value="100" aria-label="Slide from without NIAT to with NIAT">
       </div>
-      <p class="tr-hint mono" id="trhint">Keep scrolling: the line moves from right to left</p>
+      <p class="tr-hint mono" id="trhint">Read the left side, then keep scrolling: the line moves right to left</p>
     </div>
   </div>
 </section>

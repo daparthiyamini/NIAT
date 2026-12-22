@@ -866,3 +866,18 @@ em{font-style:normal;color:var(--red)}
 .pc-k{font:700 11px/1 var(--g);letter-spacing:.14em;text-transform:uppercase;color:#FFB218}
 .pc.ping .pc-f,.pc.ping .pc-back{box-shadow:0 0 0 3px #FFB218}
 @media (max-width:760px){.pc{width:78vw}.pr-ctrl .rbtn{display:none}}
+
+/* the before/after holds the screen while the line travels */
+@media (min-width:761px){
+  .vs .trans{background:#fff}
+  .vs .compare-head{margin-bottom:18px}
+  .vs .h2{font-size:clamp(30px,3.4vw,52px)}
+  .tr-stage{height:min(600px,46vw,calc(100vh - 250px));min-height:430px}
+  .tr-card li{padding:8px 0}
+}
+.sad{width:min(460px,96%);height:auto;margin-bottom:2%}
+.sad .scrib{stroke-dasharray:260;animation:scrib 3.2s ease-in-out infinite}
+.sad .sweat{animation:sweat 2.6s ease-in infinite}
+@keyframes scrib{0%{stroke-dashoffset:260}60%,100%{stroke-dashoffset:0}}
+@keyframes sweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.sad .sad-head{transform-origin:240px 230px}
