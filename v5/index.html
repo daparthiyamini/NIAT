@@ -28,11 +28,11 @@
     <img class="logo-m" src="img/logo.svg" alt="" width="190" height="45">
   </a>
   <nav class="links" aria-label="Sections">
-    <a href="#proof">Student Achievements</a>
+    <a href="#key">Student Achievements</a>
     <a href="#life">Life of NIATians</a>
-    <a href="#how">Curriculum</a>
-    <a href="#campuses">Universities</a>
-    <a href="#talk">FAQs</a>
+    <a href="#atlas">Universities</a>
+    <a href="#curric">Curriculum</a>
+    <a href="#faq">FAQs</a>
   </nav>
   <a class="btn btn-red" href="https://www.niatindia.com/" target="_blank" rel="noopener">Apply Now</a>
 </header>
@@ -40,11 +40,11 @@
 <aside class="rail" aria-label="Page progress">
   <ol>
     <li data-ch="0"><a href="#top">Intro</a></li>
-    <li data-ch="1"><a href="#ch-india">Campuses</a></li>
-    <li data-ch="2"><a href="#ch-climb">Curriculum</a></li>
-    <li data-ch="3"><a href="#become">Achievements</a></li>
-    <li data-ch="4"><a href="#life">Life</a></li>
-    <li data-ch="5"><a href="#talk">Talk to us</a></li>
+    <li data-ch="1"><a href="#key">Achievements</a></li>
+    <li data-ch="2"><a href="#life">Life</a></li>
+    <li data-ch="3"><a href="#atlas">Universities</a></li>
+    <li data-ch="4"><a href="#curric">Curriculum</a></li>
+    <li data-ch="5"><a href="#faq">FAQs</a></li>
   </ol>
   <div class="rail-bar"><i id="railfill"></i></div>
 </aside>
@@ -54,6 +54,46 @@
 <!-- ========== 1–2 · Hero, proof bar, and the scroll-driven 3D intro ========== -->
 <section class="story" id="story" aria-label="Introduction">
   <div class="stage">
+    <!-- 1 · the rooftop: the drone lifts off -->
+    <div class="beat chap chap-intro" data-t=".62,1.2">
+      <p class="ch-k"><b>01</b> Introducing</p>
+      <h2 class="ch-h">NIAT<br><em>campus life.</em></h2>
+      <p class="ch-p">Labs for AI, drones and robotics, at 35+ UGC-approved campuses.</p>
+    </div>
+    <!-- 2 · the drone flies into the lens, and the NIAT film opens: the outcomes, as numbers -->
+    <div class="vstory" id="vstory" aria-hidden="true">
+      <video id="hv" muted playsinline preload="auto" poster="vid/hero-story.webp"></video>
+    </div>
+    <a class="beat chap chap-stat goal" data-t="3.3,3.95" href="#key" data-goal="Internships">
+      <p class="ch-k"><b>02</b> Already earning</p>
+      <b class="ch-n" data-n="2.92" data-pre="₹" data-suf=" Cr+">₹2.92 Cr+</b>
+      <p class="ch-p">earned in stipends by NIATians, while still studying.</p>
+    </a>
+    <a class="beat chap chap-stat goal" data-t="3.95,4.6" href="#key" data-goal="Internships">
+      <p class="ch-k"><b>03</b> Already working</p>
+      <b class="ch-n" data-n="200" data-suf="+">200+</b>
+      <p class="ch-p">NIATians in paid internships.</p>
+    </a>
+    <a class="beat chap chap-stat goal" data-t="4.6,5.25" href="#key" data-goal="AI builds">
+      <p class="ch-k"><b>04</b> Already building</p>
+      <b class="ch-n" data-n="2080" data-suf="+">2,080+</b>
+      <p class="ch-p">AI projects built by NIATians.</p>
+    </a>
+    <a class="beat chap chap-stat goal" data-t="5.25,5.9" href="#hiring">
+      <p class="ch-k"><b>05</b> Already connected</p>
+      <b class="ch-n" data-n="3000" data-suf="+">3,000+</b>
+      <p class="ch-p">companies have hired NxtWave learners. NIATians graduate into that network.</p>
+    </a>
+    <div class="beat kpi" data-t="5.9,99">
+      <p class="kpi-k">NIAT in numbers</p>
+      <ul>
+        <li><b>₹2.92 Cr+</b><span>stipends earned</span></li>
+        <li><b>200+</b><span>paid interns</span></li>
+        <li><b>2,080+</b><span>AI projects</span></li>
+        <li><b>3,000+</b><span>hiring partners (NxtWave)</span></li>
+      </ul>
+      <a class="kpi-go" href="#key">See who did it <span aria-hidden="true">↓</span></a>
+    </div>
     <!-- 1 · the words first: a clean hero, with a lens onto the rooftop that opens as you scroll -->
     <div class="cover" id="cover">
       <div class="cover-in" id="coverin">
@@ -67,29 +107,141 @@
       <div class="cue" id="cue" aria-hidden="true"><i></i><span>Scroll to begin the journey</span></div>
     </div>
 
-    <!-- 1 · the journey, told in chapters over the rooftop -->
-    <div class="beat chap chap-intro" data-t=".62,1.2">
-      <p class="ch-k"><b>01</b> Introducing</p>
-      <h2 class="ch-h">NIAT<br><em>campus life.</em></h2>
-      <p class="ch-p">Labs for AI, drones and robotics, at 35+ UGC-approved campuses.</p>
-    </div>
-    <a class="beat chap chap-stat goal" data-t="1.25,1.72" href="#proof" data-goal="Internships">
-      <p class="ch-k"><b>02</b> Already earning</p>
-      <b class="ch-n" data-n="2.92" data-pre="₹" data-suf=" Cr+">₹2.92 Cr+</b>
-      <p class="ch-p">earned in stipends by NIATians, while still studying.</p>
-    </a>
-    <a class="beat chap chap-stat goal" data-t="1.77,2.22" href="#proof" data-goal="Internships">
-      <p class="ch-k"><b>03</b> Already working</p>
-      <b class="ch-n" data-n="200" data-suf="+">200+</b>
-      <p class="ch-p">NIATians in paid internships.</p>
-    </a>
-    <a class="beat chap chap-stat goal" data-t="2.27,2.72" href="#proof" data-goal="Startups">
-      <p class="ch-k"><b>04</b> Already building</p>
-      <b class="ch-n" data-n="100" data-suf="+">100+</b>
-      <p class="ch-p">startups launched by NIATians. Next stop: the map.</p>
-    </a>
+  </div>
+</section>
 
-    <!-- 2 · India by night, one light per campus -->
+<!-- ========== 3 · Key achievements (light) ========== -->
+<section class="sec cream keyach" id="key">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Key achievements</p>
+        <h2 class="h2 reveal"><span>1st and 2nd years.</span><span><em>Already here.</em></span></h2>
+      </div>
+      <p class="sub">The peak wins, led by the year the student was in when it happened.</p>
+    </div>
+    <div class="kgrid" id="kgrid"></div>
+  </div>
+</section>
+
+<!-- ========== 4 · All student achievements (dark) ========== -->
+<section class="sec dark fame-sec" id="proof">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Student achievements</p>
+        <h2 class="h2 reveal"><span>Not flukes.</span><span><em>A system that repeats.</em></span></h2>
+      </div>
+      <p class="mono fame-hint" id="prcount">15 stories</p>
+    </div>
+    <div class="fame" id="fame">
+      <div class="fame-wall" id="prtrack"></div>
+      <div class="fame-dark" aria-hidden="true"></div>
+    </div>
+    <div class="wall-foot">
+      <a class="btn btn-line-w" href="https://www.niatindia.com/" target="_blank" rel="noopener">View all achievements</a>
+      <p class="fine">Stipend data is cumulative. Internship timelines and stipends vary with learner effort, skills and performance. Enrolment in NIAT does not guarantee a job, internship or stipend.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5 · Life as a NIATian (light) ========== -->
+<section class="sec cream life" id="life">
+  <div class="life-pin">
+    <div class="wrap life-head">
+      <div>
+        <p class="eyebrow">Life of NIATians</p>
+        <h2 class="h2 reveal"><span>A real college life.</span><span><em>Not a coding factory.</em></span></h2>
+      </div>
+      <div class="chips" id="lifechips" role="group" aria-label="Show"></div>
+    </div>
+    <div class="mosaic" id="mosaic"></div>
+  </div>
+</section>
+
+<!-- ========== 6 · 3,000+ hiring companies (dark) ========== -->
+<section class="sec ink hiring" id="hiring">
+  <div class="wrap">
+    <p class="eyebrow">The NxtWave hiring network</p>
+    <div class="hire-big"><b class="hire-n" id="hiren" data-to="3000">3,000+</b><p>companies have hired NxtWave learners across all programs. This is the network NIATians graduate into.</p></div>
+    <ul class="hire-stats">
+      <li><b>100+</b><span>companies reach out to NxtWave for hiring every month</span></li>
+      <li><b>5,000+</b><span>companies: where the network is headed in the next two years</span></li>
+      <li><b>200+</b><span>NIATians already in paid internships, a separate NIAT result</span></li>
+    </ul>
+    <div class="hire-wall" id="hirewall" aria-hidden="true"></div>
+    <p class="fine">Placement outcomes depend on learner effort, skills and performance. Enrolment in NIAT does not assure a job or internship.</p>
+  </div>
+</section>
+
+<!-- ========== 7 · Speak with NIATians (light) ========== -->
+<section class="sec cream" id="talk">
+  <div class="wrap">
+    <div class="talk">
+      <div class="talk-copy">
+        <p class="eyebrow">Talk to us</p>
+        <h2 class="h2 reveal"><span>Got questions?</span><span><em>Ask a NIATian.</em></span></h2>
+        <p class="sub">Honest. Unfiltered. Insider. Only students.</p>
+        <ul class="asks" aria-label="People usually ask"><li>Hostels?</li><li>A normal day?</li><li>Internships?</li><li>Fees?</li><li>The NAT exam?</li></ul>
+        <details class="sched">
+          <summary>Busy now? <b>Pick a 15-minute slot</b></summary>
+          <div class="slots">
+            <p class="ph-label">Pick a day</p>
+            <div class="chips" id="days" role="radiogroup" aria-label="Day"></div>
+            <p class="ph-label">Pick a time</p>
+            <div class="chips" id="times" role="radiogroup" aria-label="Time"></div>
+            <button class="btn btn-red" id="book" type="button">Book your slot</button>
+            <p class="book-msg" id="bookmsg" role="status"></p>
+          </div>
+        </details>
+      </div>
+      <div class="ph2-wrap">
+        <a class="ph2 is-dial" id="ph2" href="tel:+918008900908" aria-label="Call a NIATian on +91 8008 9009 08">
+          <span class="ph2-body" aria-hidden="true">
+            <span class="ph2-isl"></span>
+            <span class="ph2-sb"><b id="phclock">9:41</b><span class="ph2-ic"><i class="sig"><i></i><i></i><i></i><i></i></i><i class="wifi"></i><i class="bat"><i></i></i></span></span>
+            <span class="ph2-scr s-dial">
+              <span class="ph2-num" id="phnum">&nbsp;</span>
+              <span class="ph2-hint">NIAT student line</span>
+              <span class="ph2-keys"><span class="k" data-k="1"><b>1</b><small>&nbsp;</small></span><span class="k" data-k="2"><b>2</b><small>ABC</small></span><span class="k" data-k="3"><b>3</b><small>DEF</small></span><span class="k" data-k="4"><b>4</b><small>GHI</small></span><span class="k" data-k="5"><b>5</b><small>JKL</small></span><span class="k" data-k="6"><b>6</b><small>MNO</small></span><span class="k" data-k="7"><b>7</b><small>PQRS</small></span><span class="k" data-k="8"><b>8</b><small>TUV</small></span><span class="k" data-k="9"><b>9</b><small>WXYZ</small></span><span class="k" data-k="*"><b>*</b><small>&nbsp;</small></span><span class="k" data-k="0"><b>0</b><small>+</small></span><span class="k" data-k="#"><b>#</b><small>&nbsp;</small></span></span>
+              <span class="ph2-go"><i class="ph2-btn green"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></i></span>
+            </span>
+            <span class="ph2-scr s-call">
+              <span class="ph2-who"><b>NIAT · Talk to a NIATian</b><span id="phstat">calling…</span></span>
+              <span class="ph2-av"><img src="img/talk-trio.webp" alt=""><i></i><i></i><i></i></span>
+              <span class="ph2-say" id="phsay"></span>
+              <span class="ph2-wave" id="phwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="ph2-ctl"><i class="c">mute</i><i class="c">keypad</i><i class="c">speaker</i></span>
+              <span class="ph2-go"><i class="ph2-btn red"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor" transform="rotate(135 12 12)"/></svg></i></span>
+            </span>
+            <span class="ph2-home"></span>
+          </span>
+        </a>
+        <p class="ph2-cap">Tap the phone to call <b>+91 8008 9009 08</b></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 8 · What do you want to become? (light) ========== -->
+<section class="sec white" id="become">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Choose your goal</p>
+        <h2 class="h2 reveal"><span>What do you want to <em>become?</em></span></h2>
+      </div>
+      <p class="sub">Twelve paths NIATians are already on. Hover one to meet who did it, click to see the full story.</p>
+    </div>
+    <ol class="roles" id="roles"></ol>
+  </div>
+  <figure class="role-peek" id="rolepeek" aria-hidden="true"><img alt=""><figcaption></figcaption></figure>
+</section>
+
+<!-- ========== 9a · The map: one light per campus (dark, scroll-driven) ========== -->
+<section class="sec dark atlas" id="atlas" aria-label="Campuses across India">
+  <div class="stage atlas-stage">
     <div class="beat beat-map" data-t="3.1,3.95">
       <p class="tag">Where you learn</p>
       <h2 class="mask"><span>One program.</span><span class="hl"><b class="count" data-to="35">35</b>+ campuses.</span></h2>
@@ -111,7 +263,31 @@
       </div>
     </div>
 
-    <!-- 3 · the curriculum, a year at a time -->
+  </div>
+</section>
+
+<!-- ========== 9 · List of universities (light pink) ========== -->
+<section class="sec pink" id="campuses">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Where you can learn with NIAT</p>
+        <h2 class="h2 reveal"><span>35+ UGC-approved</span><span><em>partner universities.</em></span></h2>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search city, state or university" aria-label="Search universities">
+      </div>
+    </div>
+    <div class="chips" id="states" role="group" aria-label="Filter by state"></div>
+    <ul class="unis" id="unis"></ul>
+    <p class="empty" id="uniempty" hidden>No university matches that. Try a state, like “Telangana”.</p>
+    <div class="more"><button class="btn btn-line" id="unimore" type="button">View all 35 universities</button></div>
+  </div>
+</section>
+
+<!-- ========== 10 · The curriculum, a year at a time (light, pinned) ========== -->
+<section class="sec cream curric" id="curric">
+  <div class="cur-pin">
     <div class="cur" id="cur" aria-label="The four-year curriculum">
       <div class="cur-top">
         <p class="eyebrow">The 4-year path</p>
@@ -178,67 +354,10 @@
       </div>
     </div>
 
-    <div class="beat beat-summit" data-t="9.35,99">
-      <p class="tag">After four phases</p>
-      <h2 class="mask"><span>Four phases later.</span><span class="red">Industry-ready.</span></h2>
-      <p>And many of them didn’t wait four years. Here’s the proof.</p>
-    </div>
-  </div>
-  <span class="anchor" id="ch-india" style="top:28.4%"></span>
-  <span class="anchor" id="ch-climb" style="top:55%"></span>
-</section>
-
-<!-- ========== 3 · What do you want to become? (light) ========== -->
-<section class="sec white" id="become">
-  <div class="wrap">
-    <div class="head split">
-      <div>
-        <p class="eyebrow">Choose your goal</p>
-        <h2 class="h2 reveal"><span>What do you want to <em>become?</em></span></h2>
-      </div>
-      <p class="sub">Twelve paths NIATians are already on. Hover one to meet who did it, click to see the full story.</p>
-    </div>
-    <ol class="roles" id="roles"></ol>
-  </div>
-  <figure class="role-peek" id="rolepeek" aria-hidden="true"><img alt=""><figcaption></figcaption></figure>
-</section>
-
-<!-- ========== 4 · Student achievements: one story at a time (dark) ========== -->
-<section class="sec dark fame-sec" id="proof">
-  <div class="wrap">
-    <div class="head split">
-      <div>
-        <p class="eyebrow">Student achievements</p>
-        <h2 class="h2 reveal"><span>Not flukes.</span><span><em>A system that repeats.</em></span></h2>
-      </div>
-      <p class="mono fame-hint" id="prcount">15 stories</p>
-    </div>
-    <div class="fame" id="fame">
-      <div class="fame-wall" id="prtrack"></div>
-      <div class="fame-dark" aria-hidden="true"></div>
-    </div>
-    <div class="wall-foot">
-      <a class="btn btn-line-w" href="https://www.niatindia.com/" target="_blank" rel="noopener">View all achievements</a>
-      <p class="fine">Stipend data is cumulative. Internship timelines and stipends vary with learner effort, skills and performance. Enrolment in NIAT does not guarantee a job, internship or stipend.</p>
-    </div>
   </div>
 </section>
 
-<!-- ========== 5 · Life as a NIATian (light) ========== -->
-<section class="sec cream life" id="life">
-  <div class="life-pin">
-    <div class="wrap life-head">
-      <div>
-        <p class="eyebrow">Life of NIATians</p>
-        <h2 class="h2 reveal"><span>A real college life.</span><span><em>Not a coding factory.</em></span></h2>
-      </div>
-      <div class="chips" id="lifechips" role="group" aria-label="Show"></div>
-    </div>
-    <div class="mosaic" id="mosaic"></div>
-  </div>
-</section>
-
-<!-- ========== 6 · How NIATians get there (dark) ========== -->
+<!-- ========== 10b · Three exclusive benefits (dark) ========== -->
 <section class="sec dark how" id="how">
   <div class="wrap">
     <div class="head split">
@@ -246,7 +365,7 @@
         <p class="eyebrow">How NIATians get there</p>
         <h2 class="h2 reveal"><span>Three benefits</span><span><em>only NIATians get.</em></span></h2>
       </div>
-      <p class="sub">On top of the four-phase curriculum you flew through above.</p>
+      <p class="sub">On top of the four-phase curriculum.</p>
     </div>
     <div class="stack" id="benefits">
       <article class="ben ben-1">
@@ -286,7 +405,7 @@
   </div>
 </section>
 
-<!-- ========== 6b · Same student, two stories (light) ========== -->
+<!-- ========== 10c · NIAT vs a traditional college (light) ========== -->
 <section class="sec white vs" id="vs">
   <div class="wrap">
     <div class="trans" id="trans">
@@ -343,40 +462,35 @@
   </div>
 </section>
 
-<!-- ========== 7 · Hear it from them (light) ========== -->
-<section class="sec white voices" id="voices">
-  <div class="wrap">
-    <div class="head split">
-      <div>
-        <p class="eyebrow">Hear it from them</p>
-        <h2 class="h2 reveal"><span>Parents and recruiters,</span><span><em>in their own words.</em></span></h2>
+<!-- ========== 11 · Industry-ready certificate (light) ========== -->
+<section class="sec white cert" id="cert">
+  <div class="wrap cert-in">
+    <div class="cert-copy">
+      <p class="eyebrow">Industry-ready certificate</p>
+      <h2 class="h2 reveal"><span>A degree, and proof</span><span><em>you’re industry-ready.</em></span></h2>
+      <p class="sub">Your partner university awards the UGC-approved degree. Alongside it, you earn NIAT’s industry-ready certification and IIT Kharagpur OCN micro-specialisations.</p>
+      <ul class="ticks">
+        <li>UGC-approved degree from your partner university</li>
+        <li>NIAT industry-ready certificate</li>
+        <li>IIT Kharagpur OCN micro-specialisations: Foundations of Generative AI, and Generative &amp; Agentic AI</li>
+      </ul>
+      <p class="fine">IIT Kharagpur provides the micro-specialisation courses; it does not award or endorse NIAT’s certification.</p>
+    </div>
+    <div class="cert-art" aria-hidden="true">
+      <div class="certc c2"><span>IIT Kharagpur OCN</span><b>Micro-specialisation</b><i>Generative &amp; Agentic AI</i></div>
+      <div class="certc c1">
+        <img src="img/logo.svg" alt="" width="150" height="36">
+        <p class="cc-k">Certificate of industry readiness</p>
+        <p class="cc-to">Awarded to</p>
+        <b class="cc-name">Your name here</b>
+        <p class="cc-for">for completing the four phases: Decode, Develop, Architect, Ship.</p>
+        <div class="cc-foot"><span>NIAT · NxtWave</span><span class="cc-seal">NIAT</span><span>Class of 2031</span></div>
       </div>
     </div>
   </div>
-  <div class="vo-band"><div class="vo-track" id="vo1"></div></div>
-  <div class="vo-band"><div class="vo-track rev" id="vo2"></div></div>
 </section>
 
-<!-- ========== 8 · Where you can learn (light pink) ========== -->
-<section class="sec pink" id="campuses">
-  <div class="wrap">
-    <div class="head split">
-      <div>
-        <p class="eyebrow">Where you can learn with NIAT</p>
-        <h2 class="h2 reveal"><span>35+ UGC-approved</span><span><em>partner universities.</em></span></h2>
-      </div>
-      <div class="search">
-        <input id="q" type="search" placeholder="Search city, state or university" aria-label="Search universities">
-      </div>
-    </div>
-    <div class="chips" id="states" role="group" aria-label="Filter by state"></div>
-    <ul class="unis" id="unis"></ul>
-    <p class="empty" id="uniempty" hidden>No university matches that. Try a state, like “Telangana”.</p>
-    <div class="more"><button class="btn btn-line" id="unimore" type="button">View all 35 universities</button></div>
-  </div>
-</section>
-
-<!-- ========== 9 · Why families trust NIAT (light) ========== -->
+<!-- ========== 12 · Credibility & ecosystem (light) ========== -->
 <section class="sec white trust" id="trust">
   <div class="wrap">
     <div class="head center">
@@ -387,14 +501,6 @@
       <figure class="arch"><div class="arch-frame"><img src="img/adv-mantha.webp" alt="Dr. S. S. Mantha" loading="lazy"></div><figcaption><span class="arch-k">Advisor</span><b>Dr. S. S. Mantha</b><span>Former Chairman, AICTE. An architect of modern technical education in India.</span></figcaption></figure>
       <blockquote class="adv-q"><span class="qm" aria-hidden="true">“</span><p>NIAT is playing a crucial role in shaping industry-ready graduates through skill-based education. I’m proud to be associated with their journey.</p><cite>Dr. Sandeep Sancheti</cite></blockquote>
       <figure class="arch alt"><div class="arch-frame"><img src="img/adv-sancheti.webp" alt="Dr. Sandeep Sancheti" loading="lazy"></div><figcaption><span class="arch-k">Advisor</span><b>Dr. Sandeep Sancheti</b><span>Former Director, NITK Surathkal, NIT Delhi &amp; NIT Goa.</span></figcaption></figure>
-    </div>
-    <div class="shark">
-      <img src="img/sharktank.webp" alt="Anupam Mittal on Shark Tank India" loading="lazy">
-      <div>
-        <p class="tag">As mentioned on Shark Tank India</p>
-        <p class="quote" id="sharkq">No one has ever created a teaching methodology like NxtWave.</p>
-        <p class="who">Anupam Mittal · Founder and CEO, People Group and Shaadi.com</p>
-      </div>
     </div>
     <h3 class="h3 sub-h">Industry mentors and masterclass leads</h3>
     <div class="mentors" id="mentors"></div>
@@ -430,68 +536,60 @@
   </div>
 </section>
 
-<!-- ========== 10 · NxtWave track record (dark) ========== -->
+<!-- ========== 12b · Parents, in their own words (light) ========== -->
+<section class="sec cream voices parents" id="parents">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Parents</p>
+        <h2 class="h2 reveal"><span>From the people who</span><span><em>chose NIAT with them.</em></span></h2>
+      </div>
+    </div>
+  </div>
+  <div class="vo-band"><div class="vo-track" id="vo1"></div></div>
+</section>
+
+<!-- ========== 12c · Recruiters who hired NIATians (dark) ========== -->
+<section class="sec dark hirers" id="hirers">
+  <div class="wrap">
+    <div class="head split">
+      <div>
+        <p class="eyebrow">Hiring managers</p>
+        <h2 class="h2 reveal"><span>The people who hire them,</span><span><em>on why they did.</em></span></h2>
+      </div>
+    </div>
+    <div class="hr-grid" id="hrgrid"></div>
+  </div>
+</section>
+
+<!-- ========== 13 · NxtWave placement outcomes (dark) ========== -->
 <section class="sec ink track" id="track">
   <div class="wrap track-in">
     <div>
-      <p class="eyebrow">NxtWave track record</p>
-      <p class="big-n"><b>3,000+</b> companies have hired NxtWave learners.</p>
-      <p class="sub">On track to onboard 5,000+ companies in the next two years. This is the wider NxtWave network NIATians graduate into.</p>
+      <p class="eyebrow">NxtWave placement outcomes</p>
+      <h2 class="h2 reveal"><span>Where NxtWave learners</span><span><em>are working now.</em></span></h2>
+      <p class="sub">Top placements from NxtWave programs, the network NIATians graduate into.</p>
     </div>
   </div>
   <div class="pl-band" id="plband" data-lenis-prevent-horizontal tabindex="0" aria-label="Top placements. Drag or scroll sideways."><div class="pl-track" id="pltrack"></div></div>
   <div class="wrap pl-ctrl"><button class="rbtn light" id="plprev" type="button" aria-label="Scroll left">←</button><button class="rbtn light" id="plnext" type="button" aria-label="Scroll right">→</button><span class="mono">Drag, scroll or use the arrows</span></div>
+  <div class="wrap track-shark">
+    <div class="shark dark-shark">
+      <img src="img/sharktank.webp" alt="Anupam Mittal on Shark Tank India" loading="lazy">
+      <div>
+        <p class="tag">As mentioned on Shark Tank India</p>
+        <p class="quote" id="sharkq">No one has ever created a teaching methodology like NxtWave.</p>
+        <p class="who">Anupam Mittal · Founder and CEO, People Group and Shaadi.com</p>
+      </div>
+    </div>
+  </div>
   <div class="wrap"><p class="fine">Outcomes are from multiple NxtWave programs, including online upskilling cohorts and placement support programs. They are kept separate from NIATian results above.</p></div>
 </section>
 
-<!-- ========== 11 · Talk to a NIATian + FAQ (light) ========== -->
-<section class="sec cream" id="talk">
+<!-- ========== 14 · FAQs (light) ========== -->
+<section class="sec white" id="faq">
   <div class="wrap">
-    <div class="talk">
-      <div class="talk-copy">
-        <p class="eyebrow">Talk to us</p>
-        <h2 class="h2 reveal"><span>Got questions?</span><span><em>Ask a NIATian.</em></span></h2>
-        <p class="sub">Honest. Unfiltered. Insider. Only students.</p>
-        <ul class="asks" aria-label="People usually ask"><li>Hostels?</li><li>A normal day?</li><li>Internships?</li><li>Fees?</li><li>The NAT exam?</li></ul>
-        <details class="sched">
-          <summary>Busy now? <b>Pick a 15-minute slot</b></summary>
-          <div class="slots">
-            <p class="ph-label">Pick a day</p>
-            <div class="chips" id="days" role="radiogroup" aria-label="Day"></div>
-            <p class="ph-label">Pick a time</p>
-            <div class="chips" id="times" role="radiogroup" aria-label="Time"></div>
-            <button class="btn btn-red" id="book" type="button">Book your slot</button>
-            <p class="book-msg" id="bookmsg" role="status"></p>
-          </div>
-        </details>
-      </div>
-      <div class="ph2-wrap">
-        <a class="ph2 is-dial" id="ph2" href="tel:+918008900908" aria-label="Call a NIATian on +91 8008 9009 08">
-          <span class="ph2-body" aria-hidden="true">
-            <span class="ph2-isl"></span>
-            <span class="ph2-sb"><b id="phclock">9:41</b><span class="ph2-ic"><i class="sig"><i></i><i></i><i></i><i></i></i><i class="wifi"></i><i class="bat"><i></i></i></span></span>
-            <span class="ph2-scr s-dial">
-              <span class="ph2-num" id="phnum">&nbsp;</span>
-              <span class="ph2-hint">NIAT student line</span>
-              <span class="ph2-keys"><span class="k" data-k="1"><b>1</b><small>&nbsp;</small></span><span class="k" data-k="2"><b>2</b><small>ABC</small></span><span class="k" data-k="3"><b>3</b><small>DEF</small></span><span class="k" data-k="4"><b>4</b><small>GHI</small></span><span class="k" data-k="5"><b>5</b><small>JKL</small></span><span class="k" data-k="6"><b>6</b><small>MNO</small></span><span class="k" data-k="7"><b>7</b><small>PQRS</small></span><span class="k" data-k="8"><b>8</b><small>TUV</small></span><span class="k" data-k="9"><b>9</b><small>WXYZ</small></span><span class="k" data-k="*"><b>*</b><small>&nbsp;</small></span><span class="k" data-k="0"><b>0</b><small>+</small></span><span class="k" data-k="#"><b>#</b><small>&nbsp;</small></span></span>
-              <span class="ph2-go"><i class="ph2-btn green"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></i></span>
-            </span>
-            <span class="ph2-scr s-call">
-              <span class="ph2-who"><b>NIAT · Talk to a NIATian</b><span id="phstat">calling…</span></span>
-              <span class="ph2-av"><img src="img/talk-trio.webp" alt=""><i></i><i></i><i></i></span>
-              <span class="ph2-say" id="phsay"></span>
-              <span class="ph2-wave" id="phwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="ph2-ctl"><i class="c">mute</i><i class="c">keypad</i><i class="c">speaker</i></span>
-              <span class="ph2-go"><i class="ph2-btn red"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor" transform="rotate(135 12 12)"/></svg></i></span>
-            </span>
-            <span class="ph2-home"></span>
-          </span>
-        </a>
-        <p class="ph2-cap">Tap the phone to call <b>+91 8008 9009 08</b></p>
-      </div>
-    </div>
-
-    <div class="faq-wrap" id="faq">
+    <div class="faq-wrap">
       <h2 class="h2 reveal"><span>Questions,</span><span><em>answered.</em></span></h2>
       <div>
         <div class="tabs light" role="tablist" id="faqtabs" aria-label="FAQ category"></div>

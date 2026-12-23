@@ -40,9 +40,13 @@ const W = () => window.World;
 const labelsEl = $('#labels'), pinPool = [];
 const canvas = $('#world');
 let storyT = 0, storyS = 0;
-const STORY_END = 10.3 * (mobile() ? 11 / 10 : 12 / 11);   // storyS eases after storyT, so nothing in the intro ever jumps
+const STORY_END = 6.5;   // storyS eases after storyT, so nothing in the intro ever jumps
 ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: s => { storyT = s.progress * STORY_END; } });
-// the story runs to t 10.3; the last screen of scroll (10.3 to STORY_END) is the next section sliding up over the summit
+// the story: 0-3 the rooftop and the drone, 3-6.5 the NIAT film with the outcomes as numbers
+// the map has its own section above the universities; it drives the same 3D world through t 3-6
+const atlas = $('#atlas'), atlasBeats = $$('[data-t]', atlas).map(el => { const [a, b] = el.dataset.t.split(',').map(Number); return { el, a, b }; });
+let atlasT = 3, atlasS = 3, mode = 'story';
+ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { atlasT = 3.18 + s.progress * 2.8; } });
 
 // rotating domains in the hero
 const rot = $$('#rot b'); let ri = 0;
@@ -51,6 +55,22 @@ setInterval(() => { rot[ri].classList.remove('on'); rot[ri].classList.add('off')
 
 // the hero cover: the words alone first; scrolling opens a lens from the centre, straight through them
 const cover = $('#cover'), coverIn = $('#coverin'), cue = $('#cue'), stageEl = $('.stage');
+const hv = $('#hv'), vstory = $('#vstory');
+hv.src = innerWidth < 760 ? 'vid/hero-story-m.mp4' : 'vid/hero-story.mp4';
+let hvDur = 24.7, hvWant = 0, hvBusy = false;
+hv.addEventListener('loadedmetadata', () => { hvDur = hv.duration || hvDur; });
+hv.addEventListener('seeked', () => { hvBusy = false; if (Math.abs(hv.currentTime - hvWant) > .04) seekHv(); });
+function seekHv() { if (hv.readyState < 1) return; hvBusy = true; hv.currentTime = hvWant; }
+function filmTick(t) {
+  // the drone dives into its own lens; the film opens out of it, and your scroll plays it
+  hvWant = seg(t, 3.0, 6.2) * hvDur * .9;
+  if (t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
+  const o = seg(t, 2.86, 3.22);
+  vstory.style.visibility = o > 0 ? 'visible' : 'hidden';
+  vstory.style.clipPath = o < 1 ? `circle(${(ease(o) * 75).toFixed(2)}% at 50% 50%)` : 'none';
+  vstory.style.transform = `scale(${(1.12 - seg(t, 2.9, 6.3) * .12).toFixed(4)})`;
+  stageEl.style.setProperty('--filmshade', seg(t, 3.2, 3.5).toFixed(3));
+}
 function coverTick(t) {
   const k = ease(seg(t, .22, .7)), Wd = innerWidth, H = innerHeight;
   const r = k * Math.hypot(Wd, H) * .56;
@@ -69,7 +89,7 @@ function countIn(el) {
   const n = +el.dataset.n, pre = el.dataset.pre || '', suf = el.dataset.suf || '', dec = String(n).includes('.') ? 2 : 0;
   if (still) return;
   const t0 = performance.now();
-  const step = () => { const e = clamp((performance.now() - t0) / 1100); el.textContent = pre + (n * (1 - Math.pow(1 - e, 3))).toFixed(dec) + suf; if (e < 1) requestAnimationFrame(step); };
+  const step = () => { const e = clamp((performance.now() - t0) / 1100); const v = n * (1 - Math.pow(1 - e, 3)); el.textContent = pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-IN')) + suf; if (e < 1) requestAnimationFrame(step); };
   step();
 }
 
@@ -183,28 +203,20 @@ function shipAnim() {
   };
   run();
 }
-function curTick(t) {
-  // the sheet glides up over the map, holds for four years, then glides away
-  const inK = ease(seg(t, 5.72, 6.3)), outK = ease(seg(t, 9.0, 9.45));
-  const on = inK > 0 && outK < 1;
-  cur.classList.toggle('on', on);
-  cur.style.transform = `translateY(${((1 - inK) * 100 - outK * 100).toFixed(3)}%)`;
-  cur.style.borderRadius = `${((1 - inK) * 40 + outK * 40).toFixed(1)}px ${((1 - inK) * 40 + outK * 40).toFixed(1)}px 0 0`;
-  const k = seg(t, 6.3, 9.0);
+// the sheet holds the screen for four years: one phase per stretch of scroll
+let curK = 0, curOn = false;
+ScrollTrigger.create({ trigger: '#curric', start: 'top top', end: 'bottom bottom', onUpdate: s => { curK = s.progress; } });
+ScrollTrigger.create({ trigger: '#curric', start: 'top bottom', end: 'bottom top', onToggle: s => { curOn = s.isActive; } });
+function curTick() {
+  const k = curK;
+  cur.classList.add('on');
   yearsFill.style.transform = innerWidth <= 1000 ? `scaleX(${k.toFixed(4)})` : `scaleY(${k.toFixed(4)})`;
-  if (on) showPhase(Math.min(3, Math.floor(k * 4)));
+  if (curOn) showPhase(Math.min(3, Math.floor(k * 4 * .999)));
   else if (shownPhase !== -1) { stopAnims(); shownPhase = -1; }
 }
 
-function storyTick() {
-  const now = performance.now(), dt = Math.min(.1, (now - (storyTick.last || now)) / 1000); storyTick.last = now;
-  storyS += (storyT - storyS) * (1 - Math.exp(-dt * (Math.abs(storyT - storyS) > 2.5 ? 16 : 7)));
-  if (Math.abs(storyT - storyS) < .0005) storyS = storyT;
-  const t = storyS, w = W();
-  if (w) { w.t = Math.min(10, t); w.exit = ease(seg(t, 10.15, 10.8)); }
-  coverTick(t); factsTick(t); curTick(t);
-  stageEl.style.setProperty('--shade', (seg(t, .5, .8) * (1 - seg(t, 2.72, 2.95))).toFixed(3));
-  for (const b of beats) {
+function beatsTick(list, t) {
+  for (const b of list) {
     const span = b.b - b.a, fin = Math.min(.26, span * .32);
     const kin = b.a <= 0 ? 1 : ease(seg(t, b.a, b.a + fin)), kout = ease(seg(t, b.b - fin, b.b));
     const k = kin * (1 - kout);
@@ -214,48 +226,65 @@ function storyTick() {
     b.el.style.opacity = k.toFixed(3);
     if (!b.el.classList.contains('beat-facts')) b.el.style.translate = `0 ${((1 - kin) * 40 - kout * 40).toFixed(1)}px`;
   }
+}
+function storyTick() {
+  const now = performance.now(), dt = Math.min(.1, (now - (storyTick.last || now)) / 1000); storyTick.last = now;
+  const sm = (v, to) => { v += (to - v) * (1 - Math.exp(-dt * (Math.abs(to - v) > 2.5 ? 16 : 7))); return Math.abs(to - v) < .0005 ? to : v; };
+  storyS = sm(storyS, storyT); atlasS = sm(atlasS, atlasT);
+  const t = storyS, w = W();
+  const sr = story.getBoundingClientRect(), ar = atlas.getBoundingClientRect();
+  const storyOn = sr.bottom > 0, atlasOn = ar.top < innerHeight && ar.bottom > 0;
+  const m = atlasOn ? 'atlas' : 'story';
+  if (w) {
+    if (m !== mode && w.ts !== undefined) w.ts = m === 'atlas' ? atlasS : Math.min(2.99, t);
+    w.t = m === 'atlas' ? atlasS : Math.min(2.99, t);
+    w.active = m === 'atlas' || (storyOn && t < 3.3);
+  }
+  mode = m;
+  coverTick(t); filmTick(t); factsTick(atlasS); curTick();
+  stageEl.style.setProperty('--shade', (seg(t, .5, .8) * (1 - seg(t, 2.72, 2.95))).toFixed(3));
+  beatsTick(beats, t); beatsTick(atlasBeats, atlasS);
   // map labels follow their campus lights
-  const L = (w && w.labels) || [];
+  const at = atlasS, L = (w && m === 'atlas' && w.labels) || [];
   while (pinPool.length < L.length) { const p = document.createElement('span'); p.className = 'pin'; labelsEl.appendChild(p); pinPool.push(p); }
   pinPool.forEach((p, i) => {
     const l = L[i];
-    if (!l || t < 3 || t > 6) { p.style.opacity = 0; return; }
+    if (!l || at < 3 || at > 6) { p.style.opacity = 0; return; }
     if (p.textContent !== l.name) p.textContent = l.name;
-    p.style.opacity = l.o * seg(t, 3.25, 3.5) * (1 - seg(t, 5.75, 5.95)) * (mobile() ? seg(t, 5.3, 5.4) : 1);
+    p.style.opacity = l.o * seg(at, 3.25, 3.5) * (1 - seg(at, 5.75, 5.95)) * (mobile() ? seg(at, 5.3, 5.4) : 1);
     p.style.transform = `translate(${l.x}px,${l.y}px) translate(-50%,-130%)`;
   });
-  const past = story.getBoundingClientRect().bottom < innerHeight * .02;
-  if (w) w.active = !past;
-  canvas.style.opacity = past ? 0 : 1;
-  labelsEl.style.opacity = past ? 0 : 1;
+  const show = m === 'atlas' || (storyOn && t < 3.3);
+  canvas.style.opacity = show ? 1 : 0;
+  labelsEl.style.opacity = m === 'atlas' ? 1 : 0;
 }
 
 /* ---------- header, rail, skip ---------- */
 const railLis = $$('.rail li'), railFill = $('#railfill'), rail = $('.rail'), nav = $('#nav'), skip = $('#skip');
-const secCh = [['#become', 3], ['#life', 4], ['#how', 4], ['#voices', 4], ['#campuses', 4], ['#trust', 4], ['#talk', 5]].map(([s, c]) => [$(s), c]);
+const secCh = [['#key', 1], ['#life', 2], ['#atlas', 3], ['#curric', 4], ['#faq', 5]].map(([s, c]) => [$(s), c]);
 let lastY = 0;
 function chromeTick() {
   const y = scrollY, H = document.documentElement.scrollHeight - innerHeight, t = storyS;
   railFill.style.transform = `scaleX(${clamp(y / H)})`;
   const sb = story.getBoundingClientRect().bottom;
   let ch = 0;
-  if (sb > innerHeight * .5) ch = t < 3 ? 0 : t < 6 ? 1 : 2;
+  if (sb > innerHeight * .5) ch = 0;
   else for (const [el, c] of secCh) if (el.getBoundingClientRect().top < innerHeight * .5) ch = c;
   railLis.forEach((li, i) => li.classList.toggle('on', i === ch));
   const inStory = sb > 70;
-  const lightStory = t < .5 || (t > 6.1 && t < 9.1);   // the cream cover and the curriculum sheet
+  const lightStory = t < .5;   // the cream cover
   const top = inStory ? null : document.elementsFromPoint(innerWidth / 2, 40).find(e => e.matches && e.matches('.sec, .cta'));
   const darkTop = top ? top.matches('.dark, .ink, .cta') : false;
   nav.classList.toggle('solid', inStory ? lightStory : true);
   nav.classList.toggle('on-dark', inStory ? false : darkTop);
   const bot = inStory ? null : document.elementsFromPoint(40, innerHeight - 30).find(e => e.matches && e.matches('.sec, .cta'));
   rail.classList.toggle('light', inStory ? lightStory : !!(bot && !bot.matches('.dark, .ink, .cta')));
-  skip.classList.toggle('gone', sb < innerHeight * 2.05 || (mobile() && t > .4));
+  skip.classList.toggle('gone', sb < innerHeight * 1.3 || (mobile() && t > .4));
   nav.classList.toggle('hide', y > lastY + 4 && !inStory && y > 400);
   if (y < lastY - 4) nav.classList.remove('hide');
   lastY = y;
 }
-skip.addEventListener('click', () => lenis.scrollTo('#become', { duration: 2 }));
+skip.addEventListener('click', () => lenis.scrollTo('#key', { duration: 2 }));
 gsap.ticker.add(() => { storyTick(); chromeTick(); });
 
 /* ================= 3 · twelve roles, a photo follows your cursor ================= */
@@ -397,14 +426,43 @@ function how() {
 
 /* ================= 7 · voices: two rows that drift with the scroll ================= */
 function voices() {
-  const a = D.parents.map(n => `<figure class="vo wide"><img src="${IMG(n)}" alt="NIAT parents on camera" loading="lazy"><span class="play" aria-hidden="true">▶</span><figcaption>Parents</figcaption></figure>`).join('');
-  const b = [1, 2, 3, 4].map(n => `<figure class="vo tall"><img src="${IMG('recruiter-' + n)}" alt="A recruiter on hiring NIATians" loading="lazy"><span class="play" aria-hidden="true">▶</span><figcaption>Recruiter</figcaption></figure>`).join('');
-  $('#vo1').innerHTML = a + a; $('#vo2').innerHTML = b + b + b;
-  const t1 = $('#vo1'), t2 = $('#vo2');
-  ScrollTrigger.create({ trigger: '#voices', start: 'top bottom', end: 'bottom top', onUpdate: s => {
-    t1.style.transform = `translateX(${-s.progress * 30}%)`;
-    t2.style.transform = `translateX(${-40 + s.progress * 30}%)`;
+  const a = D.parents.map(n => `<figure class="vo wide"><img src="${IMG(n)}" alt="NIAT parents on camera" loading="lazy"><span class="play" aria-hidden="true">▶</span><figcaption>Parent</figcaption></figure>`).join('');
+  const t1 = $('#vo1'); t1.innerHTML = a + a;
+  ScrollTrigger.create({ trigger: '#parents', start: 'top bottom', end: 'bottom top', onUpdate: s => { t1.style.transform = `translateX(${-s.progress * 30}%)`; } });
+}
+/* ================= 3 · key achievements: the peak wins, year first ================= */
+const KEY = [['aastha', '2nd year', 'ISRO'], ['vedant', '2nd year', 'OpenTelemetry, US'], ['icpc', '12 NIATians', 'ICPC Regionals'],
+  ['gsoc', 'NIATian', 'Google Summer of Code'], ['editco', '2nd years', 'Startup, ₹30 lakh+'], ['buildathon', 'NIATians', 'OpenAI Academy buildathon']];
+function keyAch() {
+  const box = $('#kgrid');
+  box.innerHTML = KEY.map(([id, yr, to], i) => {
+    const x = D.spot.find(z => z.id === id); if (!x) return '';
+    return `<a class="kc${i < 2 ? ' big' : ''}${x.img ? '' : ' np'}" href="#proof" data-id="${id}">
+      ${x.img ? `<img src="${IMG(x.img)}" alt="${esc(x.who)}" loading="lazy">` : `<span class="kc-poster">${esc(x.big)}</span>`}
+      <span class="kc-yr"><b>${esc(yr)}</b><i aria-hidden="true">→</i><b>${esc(to)}</b></span>
+      <span class="kc-b"><b class="kc-big">${esc(x.big)} <small>${esc(x.unit)}</small></b><span class="kc-h">${esc(x.h)}</span><span class="kc-who">${esc(x.who)}</span></span>
+    </a>`;
+  }).join('');
+  box.addEventListener('click', e => { const a = e.target.closest('.kc'); if (!a) return; e.preventDefault(); e.stopPropagation(); spotGo(D.spot.findIndex(z => z.id === a.dataset.id)); }, true);
+  gsap.from('#kgrid .kc', { y: 50, opacity: 0, stagger: .07, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 85%' } });
+}
+/* ================= 6 · the hiring network ================= */
+function hiring() {
+  const n = $('#hiren');
+  ScrollTrigger.create({ trigger: '#hiring', start: 'top 70%', once: true, onEnter: () => {
+    if (still) return; const t0 = performance.now();
+    const step = () => { const e = clamp((performance.now() - t0) / 1600); n.textContent = Math.round(3000 * (1 - Math.pow(1 - e, 3))).toLocaleString('en-IN') + '+'; if (e < 1) requestAnimationFrame(step); };
+    step();
   } });
+  // a field of 3,000 dots, one per company, filling in as you arrive
+  const wall = $('#hirewall'); wall.innerHTML = '<i></i>'.repeat(300);
+  gsap.from('#hirewall i', { scale: 0, opacity: 0, stagger: { each: .004, from: 'random' }, duration: .5, ease: 'back.out(2)', scrollTrigger: { trigger: wall, start: 'top 90%' } });
+}
+/* ================= 12c · hiring managers ================= */
+function hirers() {
+  const box = $('#hrgrid');
+  box.innerHTML = [1, 2, 3, 4].map(n => `<figure class="hr"><div class="hr-ph"><img src="${IMG('recruiter-' + n)}" alt="A hiring manager on NIATians" loading="lazy"><span class="play" aria-hidden="true">▶</span></div><figcaption><span>Hiring manager</span><b>On hiring NIATians</b></figcaption></figure>`).join('');
+  gsap.from('#hrgrid .hr', { y: 60, opacity: 0, stagger: .08, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 85%' } });
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */
@@ -571,7 +629,7 @@ function dial() {
 }
 
 /* ---------- boot ---------- */
-roles(); spotlight(); life(); how(); voices(); campuses(); trust(); track(); talk(); dial(); crowd();
+roles(); spotlight(); keyAch(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
