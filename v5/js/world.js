@@ -676,8 +676,10 @@ function frame() {
     if (t < 9) return;
     cam.clearViewOffset();
     const s = ease(seg(t, 9, 10));
-    droneC.position.set(2.6 - s * .4, SPIRE_H + 3.6 + Math.sin(time * 2) * .08, 1.2);
-    droneC.rotation.set(.08, -.6 + Math.sin(time * .5) * .1, 0);
+    // as the next section slides up, the drone dives down towards it and slips behind it
+    const ex = World.exit || 0, ex2 = ex;
+    droneC.position.set(2.6 - s * .4 - ex * 1.6, SPIRE_H + 3.6 + Math.sin(time * 2) * .08 * (1 - ex) - ex2 * 7.5, 1.2 + ex * 5.5);
+    droneC.rotation.set(.08 + ex * .55, -.6 + Math.sin(time * .5) * .1 * (1 - ex) + ex * .5, -ex * .25);
     spinProps(droneC, 1, dt);
     cam.position.set(m.sx * 1.2, SPIRE_H + 3.3 - s * .4 + m.sy * .5, 17 - s * 4.5);
     cam.lookAt(0, SPIRE_H + 1.9, 0); cam.fov = 46; fitFov();

@@ -39,8 +39,10 @@ const story = $('#story'), beats = $$('[data-t]', story).map(el => {
 const W = () => window.World;
 const labelsEl = $('#labels'), pinPool = [];
 const canvas = $('#world');
-let storyT = 0, storyS = 0;   // storyS eases after storyT, so nothing in the intro ever jumps
-ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: s => { storyT = s.progress * 10.3; } });
+let storyT = 0, storyS = 0;
+const STORY_END = 10.3 * (mobile() ? 11 / 10 : 12 / 11);   // storyS eases after storyT, so nothing in the intro ever jumps
+ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: s => { storyT = s.progress * STORY_END; } });
+// the story runs to t 10.3; the last screen of scroll (10.3 to STORY_END) is the next section sliding up over the summit
 
 // rotating domains in the hero
 const rot = $$('#rot b'); let ri = 0;
@@ -199,7 +201,7 @@ function storyTick() {
   storyS += (storyT - storyS) * (1 - Math.exp(-dt * (Math.abs(storyT - storyS) > 2.5 ? 16 : 7)));
   if (Math.abs(storyT - storyS) < .0005) storyS = storyT;
   const t = storyS, w = W();
-  if (w) w.t = Math.min(10, t);
+  if (w) { w.t = Math.min(10, t); w.exit = ease(seg(t, 10.15, 10.8)); }
   coverTick(t); factsTick(t); curTick(t);
   stageEl.style.setProperty('--shade', (seg(t, .5, .8) * (1 - seg(t, 2.72, 2.95))).toFixed(3));
   for (const b of beats) {
@@ -248,7 +250,7 @@ function chromeTick() {
   nav.classList.toggle('on-dark', inStory ? false : darkTop);
   const bot = inStory ? null : document.elementsFromPoint(40, innerHeight - 30).find(e => e.matches && e.matches('.sec, .cta'));
   rail.classList.toggle('light', inStory ? lightStory : !!(bot && !bot.matches('.dark, .ink, .cta')));
-  skip.classList.toggle('gone', sb < innerHeight * 1.2 || (mobile() && t > .4));
+  skip.classList.toggle('gone', sb < innerHeight * 2.05 || (mobile() && t > .4));
   nav.classList.toggle('hide', y > lastY + 4 && !inStory && y > 400);
   if (y < lastY - 4) nav.classList.remove('hide');
   lastY = y;
