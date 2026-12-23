@@ -454,15 +454,53 @@ function hiring() {
     const step = () => { const e = clamp((performance.now() - t0) / 1600); n.textContent = Math.round(3000 * (1 - Math.pow(1 - e, 3))).toLocaleString('en-IN') + '+'; if (e < 1) requestAnimationFrame(step); };
     step();
   } });
-  // a field of 3,000 dots, one per company, filling in as you arrive
-  const wall = $('#hirewall'); wall.innerHTML = '<i></i>'.repeat(300);
-  gsap.from('#hirewall i', { scale: 0, opacity: 0, stagger: { each: .004, from: 'random' }, duration: .5, ease: 'back.out(2)', scrollTrigger: { trigger: wall, start: 'top 90%' } });
+  // the logo wall: four rows drifting in opposite directions
+  const L = ['google', 'accenture', 'deloitte', 'amazon', 'bank-of-america', 'bosch', 'nvidia', 'samsung', 'infosys', 'tcs', 'jio', 'tech-mahindra', 'goldman-sachs', 'oracle', 'wipro', 'apollo', 'sap', 'capgemini',
+    'cyient', 'hcl', 'tata-elxsi', 'needl-ai', 'fareportal', 'cognizant', 'cgi', 'merkle', 'mindtree', 'delhivery', 'fractal', 'napier', 'gep', 'prodapt', 'tanla', 'globallogic', 'ntt-data'];
+  const rows = [0, 1, 2, 3].map(r => L.filter((_, k) => k % 4 === r));
+  $('#logowall').innerHTML = rows.map((r, k) => {
+    const cells = r.map(n => `<span class="lw"><img src="img/logos/${n}.svg" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`).join('');
+    return `<div class="lw-row${k % 2 ? ' rev' : ''}" style="--d:${36 + k * 6}s"><div class="lw-track">${cells}${cells.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>`;
+  }).join('');
 }
 /* ================= 12c · hiring managers ================= */
+const HR = [['hr-01', 'Chaitanya Arikati', 'Head of Talent Acquisition', 'Abjayon', '1:42'], ['hr-02', 'Raja Sekhar', 'Senior HR Executive', 'West Agile Labs', '2:11'],
+  ['hr-03', 'Pavan Kumar', 'Founder & CEO', 'ProCorp', '1:53'], ['hr-04', 'Vinay Nawale', 'Head of Human Resources', 'GS Tech Technologies', '1:37'],
+  ['hr-05', 'Gopal Parvathaneni', 'Chairman & CEO', 'EPSoft', '1:33'], ['hr-06', 'Vasu Adunutula', 'Co-Founder', 'Cybersophy', '1:11'],
+  ['hr-07', 'Vamshi Priya', 'HR Recruiter', 'Tvisha', '2:03'], ['hr-08', 'Omkar Tadepalli', 'MD & CEO', 'Caprus IT', '1:50'],
+  ['hr-09', 'Pradeep Kanneganti', 'CEO & Founder', 'Coretek Labs', '2:12'], ['hr-10', 'Anukriti Rai', 'Solutions Engineer', 'Nuron', '1:37']];
 function hirers() {
-  const box = $('#hrgrid');
-  box.innerHTML = [1, 2, 3, 4].map(n => `<figure class="hr"><div class="hr-ph"><img src="${IMG('recruiter-' + n)}" alt="A hiring manager on NIATians" loading="lazy"><span class="play" aria-hidden="true">▶</span></div><figcaption><span>Hiring manager</span><b>On hiring NIATians</b></figcaption></figure>`).join('');
-  gsap.from('#hrgrid .hr', { y: 60, opacity: 0, stagger: .08, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 85%' } });
+  // a cover-flow of hiring managers: the one in front is in colour, the rest fan out behind
+  const stage = $('#cfstage'), who = $('#cfwho'), n = HR.length;
+  stage.innerHTML = HR.map(([img, name, role, co, dur], i) => `<figure class="cfc" data-i="${i}"><img src="${IMG(img)}" alt="${esc(name)}, ${esc(role)}, ${esc(co)}" loading="lazy" draggable="false">
+    <span class="cfc-play" aria-hidden="true">▶</span><span class="cfc-dur">${dur}</span></figure>`).join('');
+  const cards = $$('.cfc', stage);
+  let cur = 1, timer = 0;
+  const place = () => {
+    const wide = innerWidth > 760, gap = wide ? 150 : 70;
+    cards.forEach((c, i) => {
+      let d = i - cur; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+      const a = Math.abs(d), sgn = Math.sign(d);
+      c.style.transform = `translateX(${d * gap - (a ? sgn * a * a * (wide ? 6 : 4) : 0)}px) translateZ(${-a * 120}px) rotateY(${-sgn * Math.min(a, 3) * 16}deg)`;
+      c.style.zIndex = 20 - a; c.style.opacity = a > 4 ? 0 : 1 - a * .12;
+      c.classList.toggle('on', d === 0);
+      c.style.filter = d === 0 ? 'none' : `grayscale(1) brightness(${(1 - a * .14).toFixed(2)})`;
+    });
+    const [, name, role, co] = HR[cur];
+    who.innerHTML = `<b>${esc(name)}</b><span>${esc(role)}</span><em>${esc(co)}</em>`;
+  };
+  const go = k => { cur = (k + n) % n; place(); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 4200); };
+  $('#cfprev').addEventListener('click', () => { go(cur - 1); auto(); });
+  $('#cfnext').addEventListener('click', () => { go(cur + 1); auto(); });
+  stage.addEventListener('click', e => { const c = e.target.closest('.cfc'); if (c) { go(+c.dataset.i); auto(); } });
+  $('#cf').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { go(cur - 1); auto(); } if (e.key === 'ArrowRight') { go(cur + 1); auto(); } });
+  let sx = null;
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); auto(); } });
+  addEventListener('resize', place);
+  place();
+  if (!still) ScrollTrigger.create({ trigger: '#cf', start: 'top bottom', end: 'bottom top', onToggle: t => { if (t.isActive) auto(); else clearInterval(timer); } });
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */
