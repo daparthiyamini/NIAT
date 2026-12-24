@@ -1809,3 +1809,17 @@ em{font-style:normal;color:var(--red)}
 .pb-rows li:hover .pb-pay em{background:linear-gradient(100deg,#fff 30%,#FFC24D 50%,#fff 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pbshine 1.2s linear}
 @keyframes pbshine{from{background-position:100% 0}to{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.pb-trail{display:none}.pb-spot.hov .pb-months i{animation:none}}
+
+/* life tabs */
+.life-tabs{align-self:flex-end;gap:6px;padding:5px;border-radius:999px;background:#fff;border:1px solid var(--line2);box-shadow:0 8px 24px rgba(15,22,38,.06)}
+.life-tabs .chip{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;font-weight:600;color:var(--slate)}
+.life-tabs .chip small{font:600 11px/1 var(--m);color:#94A3B8}
+.life-tabs .chip.on{background:#0F1626;color:#fff}.life-tabs .chip.on small{color:#FFC24D}
+.life-tabs .chip:not(.on):hover{background:#F4EDE4}
+.mosaic .tile{transition:opacity .32s,filter .32s}
+.mosaic.swap .tile{opacity:0;filter:blur(6px)}
+.mosaic.deal .tile{animation:lifedeal .7s var(--ease) both}
+.mosaic.deal .tile:nth-child(2){animation-delay:.04s}.mosaic.deal .tile:nth-child(3){animation-delay:.08s}.mosaic.deal .tile:nth-child(4){animation-delay:.12s}.mosaic.deal .tile:nth-child(5){animation-delay:.16s}.mosaic.deal .tile:nth-child(6){animation-delay:.2s}.mosaic.deal .tile:nth-child(7){animation-delay:.24s}.mosaic.deal .tile:nth-child(8){animation-delay:.28s}.mosaic.deal .tile:nth-child(9){animation-delay:.32s}.mosaic.deal .tile:nth-child(10){animation-delay:.36s}.mosaic.deal .tile:nth-child(n+11){animation-delay:.4s}
+@keyframes lifedeal{from{opacity:0;transform:translateY(30px) scale(.94) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@media (max-width:760px){.life-tabs{align-self:stretch;overflow-x:auto;flex-wrap:nowrap;border-radius:16px}.life-tabs .chip{white-space:nowrap}}
+@media (max-width:760px){.life-tabs{justify-content:flex-start;scrollbar-width:none}}
