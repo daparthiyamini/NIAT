@@ -2026,3 +2026,15 @@ em{font-style:normal;color:var(--red)}
   .syl-nav button{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){.syl-pg,.syl-learn ol li,.syl-tech li,.syl-proj{animation:none}}
+
+/* phones: locked stages are as tall as the screen you can actually see, not the space behind Safari's toolbar */
+@supports (height:100svh){@media (max-width:760px){
+  .stage,.life-pin,.atlas-stage,.cur-pin,.hf-stage,.hx-stage{height:100svh}
+  .hx-mob .hx-stage{height:auto}
+}}
+/* phone: the cabinet title stays readable; the lens opening is a desktop moment */
+@media (max-width:760px){
+  .cabx .hx-intro{-webkit-mask:none!important;mask:none!important;visibility:visible!important}
+  .cabx .hx-it{transform:none!important}.cabx .hx-it>*{opacity:1!important}
+}
+@media (max-width:760px){.cabx .hx-stage{height:auto!important;overflow:visible}}
