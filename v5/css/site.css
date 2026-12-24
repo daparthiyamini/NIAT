@@ -2036,3 +2036,11 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 .pb-rows li.on{box-shadow:none!important}
 /* internships: no month blocks under the period */
 .pb-months{display:none!important}
+/* internships: the gold light that sweeps the amount now sweeps the whole row */
+.pb-rows li{position:relative;overflow:hidden;isolation:isolate}
+.pb-rows li::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,194,77,.16) 45%,rgba(255,236,190,.28) 50%,rgba(255,194,77,.16) 55%,transparent 70%) 0 0/250% 100% no-repeat;background-position:150% 0;opacity:0}
+.pb-rows li:hover::after{opacity:1;animation:pbrowshine 1.2s linear}
+.pb-rows li:hover{box-shadow:inset 0 0 0 1px rgba(255,194,77,.28)!important}
+.pb-rows li:hover .pb-who b,.pb-rows li:hover b{background:linear-gradient(100deg,#fff 30%,#FFC24D 50%,#fff 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pbshine 1.2s linear}
+@keyframes pbrowshine{from{background-position:150% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.pb-rows li:hover::after,.pb-rows li:hover b{animation:none}}
