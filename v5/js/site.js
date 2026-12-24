@@ -772,7 +772,42 @@ function dial() {
 }
 
 /* ---------- boot ---------- */
-roles(); certificate(); spotlight(); keyAch(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
+roles(); certificate(); spotlight(); keyAch(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+function paid() {
+  // the stipend board: a spotlight on one NIATian, and a ledger of every intern, sorted by what they earned
+  const num = s => { const m = String(s).match(/[\d,]+/g); return m ? +m[m.length - 1].replace(/,/g, '') : 0; };
+  const all = D.interns.map(([img, n, role, amt, dur]) => ({ img, n, role, amt, dur, k: /backend/i.test(role) ? 'Backend' : /full|mern/i.test(role) ? 'Full stack' : 'SDE, AI and more' }))
+    .concat(D.earners.map(([img, n, amt]) => ({ img, n, role: 'Total across internships', amt, dur: '', k: 'Top earners' })))
+    .map(x => ({ ...x, v: num(x.amt) })).sort((a, b) => b.v - a.v);
+  const max = all[0].v, board = $('#paidboard'), spot = $('.pb-spot', board), list = $('.pb-rows', board), tabs = $('.pb-tabs', board);
+  const TABS = ['All', 'Top earners', 'Backend', 'Full stack', 'SDE, AI and more'];
+  tabs.innerHTML = TABS.map((t, i) => `<button type="button" class="${i ? '' : 'on'}" data-k="${t}">${t}<small>${i ? all.filter(x => x.k === t).length : all.length}</small></button>`).join('');
+  let rows = [], cur = -1, hold = false, timer;
+  const show = i => {
+    if (i === cur || !rows[i]) return; cur = i; const x = rows[i].x;
+    rows.forEach((r, j) => r.el.classList.toggle('on', j === i));
+    const months = Math.min(12, num(x.dur.split('–').pop()) || 0);
+    spot.innerHTML = `<div class="pb-img"><img src="${IMG(x.img)}" alt="${esc(x.n)}"></div>
+      <figcaption><span class="pb-role">${esc(x.role)}</span><b>${esc(x.n)}</b>
+      <p class="pb-amt">${esc(x.amt)}</p>
+      ${months ? `<div class="pb-months" style="--m:${months}">${'<i></i>'.repeat(months)}</div><small>${esc(x.dur)} of paid work</small>` : '<small>Earned across internships, while still studying</small>'}</figcaption>`;
+  };
+  const render = k => {
+    const xs = all.filter(x => k === 'All' || x.k === k);
+    list.innerHTML = xs.map(x => `<li tabindex="0"><img src="${IMG(x.img)}" alt="" loading="lazy"><div class="pb-who"><b>${esc(x.n)}</b><span>${esc(x.role)}${x.dur ? ' · ' + esc(x.dur) : ''}</span></div>
+      <div class="pb-bar"><i style="--w:${(x.v / max * 100).toFixed(1)}%"></i></div><em>${esc(x.amt)}</em></li>`).join('');
+    rows = $$('li', list).map((el, i) => ({ el, x: xs[i] }));
+    rows.forEach((r, i) => { const go = () => { hold = true; show(i); }; r.el.addEventListener('pointerenter', go); r.el.addEventListener('focus', go); r.el.addEventListener('click', go); });
+    cur = -1; show(0); list.scrollTop = 0;
+    requestAnimationFrame(() => list.classList.add('drawn'));
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', tabs).forEach(t => t.classList.toggle('on', t === b)); list.classList.remove('drawn'); hold = false; render(b.dataset.k); });
+  list.addEventListener('pointerleave', () => { hold = false; });
+  render('All');
+  // while nobody is pointing at it, the spotlight walks down the board
+  const io = new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting && !still) timer = setInterval(() => { if (!hold) show((cur + 1) % Math.min(rows.length, 8)); }, 3200); });
+  io.observe(board);
+}
 })();

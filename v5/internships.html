@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIAT · Student internships</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+body{margin:0;background:#FFF8F5;font-family:var(--g);color:var(--slate)}
+.dp-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,5vw,72px);background:rgba(255,255,255,.7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #F1E4DE}
+.dp-nav a{color:var(--red);font-weight:700;text-decoration:none}
+.ip-head{max-width:1240px;margin:0 auto;padding:56px clamp(20px,5vw,40px) 10px}
+.ip-head p{margin:0 0 10px;font:700 12px/1 var(--g);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.ip-head h1{margin:0;font:700 clamp(36px,5vw,64px)/1.02 var(--g);letter-spacing:-.03em}.ip-head h1 em{font-style:normal;color:var(--red)}
+.ip-head .sum{margin-top:16px;font-size:18px;color:#475569}
+.ip-grid{max-width:1240px;margin:0 auto;padding:30px clamp(20px,5vw,40px) 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.ip-grid .pd{width:auto}
+.fine{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,40px) 60px;font-size:12px;color:#94A3B8}
+</style>
+</head>
+<body>
+<nav class="dp-nav"><a href="index.html#paid">← Back to NIAT</a><img src="img/logo.svg" alt="NIAT" width="150" height="36"></nav>
+<header class="ip-head"><p>Student internships · cumulative stipends</p><h1>NIATians. <em>Already getting paid.</em></h1><p class="sum">₹2.92 crore+ in stipends across 200+ paid internships. Here are some of them.</p></header>
+<main class="ip-grid" id="grid"></main>
+<p class="fine">Stipend data is cumulative. Internship timelines and stipends vary with learner effort, skills and performance. Enrolment in NIAT does not guarantee an internship or stipend.</p>
+<script src="js/data.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = window.D; const all = D.interns.map(([img, n, role, amt, dur]) => ({ img, n, role, amt, dur })).concat(D.earners.map(([img, n, amt]) => ({ img, n, role: 'Total stipend earned', amt, dur: '' })));
+document.getElementById('grid').innerHTML = all.map(x => `<article class="pd"><img src="img/${x.img}.webp" alt="" loading="lazy"><div><b>${esc(x.n)}</b><span>${esc(x.role)}</span><p><em>${esc(x.amt)}</em>${x.dur ? `<small>${esc(x.dur)}</small>` : ''}</p></div></article>`).join('');
+</script>
+</body>
+</html>
