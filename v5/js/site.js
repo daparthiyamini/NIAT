@@ -302,19 +302,33 @@ const DREAMS = [
   ['abroad', 'Work abroad someday', 'Global contests and global internships', 'icpc-srilanka', 'NIATians compete abroad and earn stipends from US projects.'],
   ['explore', 'Figure out what I really want', 'Try AI, robotics, product and more', 'ai-tokens', 'Explore first, then choose the path that fits you.']];
 function roles() {
-  const ol = $('#roles'), peek = $('#rolepeek'), pimg = $('img', peek), pt = $('figcaption b', peek), ps = $('figcaption span', peek);
-  ol.innerHTML = DREAMS.map(([id, t, line], i) => `<li class="role"><a href="dream.html?d=${id}" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t"><mark>${esc(t)}</mark></span><span class="p">${esc(line)}</span><span class="go" aria-hidden="true">→</span></a></li>`).join('');
-  DREAMS.forEach(d => { const im = new Image(); im.src = IMG(d[3]); });
-  let px = 0, py = 0, x = 0, y = 0, on = false;
-  const show = i => { const d = DREAMS[i]; pimg.src = IMG(d[3]); pt.textContent = d[1]; ps.textContent = d[4]; peek.classList.add('on'); on = true; };
-  ol.addEventListener('pointerover', e => { const b = e.target.closest('a'); if (b) show(+b.dataset.i); });
-  ol.addEventListener('pointerleave', () => { peek.classList.remove('on'); on = false; });
-  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
-  const tick = () => { requestAnimationFrame(tick); if (!on) { x = px; y = py; return; } x += (px - x) * .16; y += (py - y) * .16;
-    const vx = px - x, w = peek.offsetWidth, left = x + 28 + w > innerWidth - 12 ? x - w - 28 : x + 28;
-    peek.style.transform = `translate(${left}px,${y - 160}px) rotate(${clamp(vx * .08, -8, 8)}deg)`; };
-  tick();
-  gsap.from('.role', { y: 30, opacity: 0, stagger: .04, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: ol, start: 'top 85%' } });
+  // a dream picker: "I want to…" and a goal, beside a real photo of NIATians already doing it
+  const box = $('#roles'); if (!box) return;
+  box.innerHTML = `<div class="dr-pick"><p class="dr-iw">I want to…</p>
+      <div class="dr-chips" role="tablist" aria-label="Your goal">${DREAMS.map(([id, t], i) => `<button type="button" role="tab" class="dr-chip" data-i="${i}" aria-selected="false"><span>${esc(t)}</span><i></i></button>`).join('')}</div></div>
+    <a class="dr-card" href="dream.html?d=${DREAMS[0][0]}">
+      <div class="dr-ph">${DREAMS.map((d, i) => `<img src="${IMG(d[3])}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}" data-i="${i}">`).join('')}</div>
+      <div class="dr-copy"><p class="dr-k"></p><h3 class="dr-h"></h3><p class="dr-p"></p><span class="dr-go">Explore this path <b>→</b></span></div>
+    </a>`;
+  const chips = $$('.dr-chip', box), card = $('.dr-card', box), imgs = $$('.dr-ph img', box), k = $('.dr-k', box), h = $('.dr-h', box), pr = $('.dr-p', box);
+  let cur = -1, timer = null, user = false;
+  const show = i => {
+    if (i === cur) return; cur = i; const [id, t, line, , proof] = DREAMS[i];
+    chips.forEach((c, j) => { c.classList.toggle('on', j === i); c.setAttribute('aria-selected', j === i); });
+    imgs.forEach((im, j) => im.classList.toggle('on', j === i));
+    card.href = `dream.html?d=${id}`;
+    k.textContent = line; h.textContent = t; pr.textContent = proof;
+    card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+    if (mobile() && user) { const c = chips[i], r = $('.dr-chips', box); r.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
+  };
+  const stop = () => { clearInterval(timer); timer = null; box.classList.remove('auto'); };
+  const take = i => { user = true; stop(); show(i); };
+  chips.forEach((c, i) => { c.addEventListener('click', () => take(i)); c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') take(i); }); });
+  show(0);
+  if (!still) ScrollTrigger.create({ trigger: box, start: 'top 75%', end: 'bottom 15%',
+    onToggle: st => { if (st.isActive && !user && !timer) { box.classList.add('auto'); timer = setInterval(() => show((cur + 1) % DREAMS.length), 3600); } else if (!st.isActive) stop(); } });
+  gsap.from($$('.dr-chip', box), { y: 18, opacity: 0, stagger: .035, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } });
+  gsap.from(card, { y: 40, opacity: 0, scale: .96, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } });
 }
 
 /* ================= 4 · achievements: a row of posters, one result each ================= */
