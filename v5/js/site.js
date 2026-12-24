@@ -313,6 +313,7 @@ function roles() {
 /* ================= 4 · achievements: a row of posters, one result each ================= */
 function spotGo(i) {
   if (i < 0) return;
+  if (window.achFocus) return window.achFocus(D.spot[i] && D.spot[i].id);
   const c = $$('#prtrack .wf')[i]; if (!c) return;
   lenis.scrollTo(c, { offset: -innerHeight / 2 + c.offsetHeight / 2, duration: 1.4 });
   $$('#prtrack .wf.ping').forEach(x => x.classList.toggle('ping', false));
@@ -554,7 +555,7 @@ function trust() {
   gsap.from('.adv-q', { y: 40, opacity: 0, duration: 1, delay: .3, ease: 'power3.out', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   // the front page: briefs set like a newspaper column, pieces settle in as you arrive
   $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
-  gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
+  if ($('#paper')) gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
 }
 
 /* ================= 10 · NxtWave track record: drag it, scroll it, or let it drift ================= */
@@ -611,6 +612,17 @@ function talk() {
 }
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
+function paid() {
+  // internships: a drag-to-scroll rail of every NIATian intern, with a link to the full page
+  const all = D.interns.map(([img, n, role, amt, dur]) => ({ img, n, role, amt, dur })).concat(D.earners.map(([img, n, amt]) => ({ img, n, role: 'Total stipend earned', amt, dur: '' })));
+  const rail = $('#paidrail');
+  rail.innerHTML = '<div class="paid-track">' + all.map(x => `<article class="pd"><img src="${IMG(x.img)}" alt="" loading="lazy"><div><b>${esc(x.n)}</b><span>${esc(x.role)}</span><p><em>${esc(x.amt)}</em>${x.dur ? `<small>${esc(x.dur)}</small>` : ''}</p></div></article>`).join('') + '</div>';
+  let down = false, sx = 0, sl = 0;
+  rail.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sl = rail.scrollLeft; rail.classList.add('drag'); });
+  addEventListener('pointerup', () => { down = false; rail.classList.remove('drag'); });
+  rail.addEventListener('pointermove', e => { if (down) rail.scrollLeft = sl - (e.clientX - sx); });
+}
+
 function certificate() {
   // type your name onto the certificate, then stamp it
   const form = $('#certform'), inp = $('#certname'), name = $('#ccname'), card = $('#certc'), stamps = $('#ccstamps'), ghost = $('#ccghost'), art = $('#certart'), date = $('#ccdate');
@@ -754,7 +766,8 @@ function dial() {
 }
 
 /* ---------- boot ---------- */
-roles(); certificate(); spotlight(); keyAch(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
+roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
+function achievements() {}
