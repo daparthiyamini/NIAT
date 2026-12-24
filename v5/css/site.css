@@ -1523,3 +1523,15 @@ em{font-style:normal;color:var(--red)}
 @keyframes lifedeal{from{opacity:0;transform:translateY(30px) scale(.94) rotate(-1.5deg)}to{opacity:1;transform:none}}
 @media (max-width:760px){.life-tabs{align-self:stretch;overflow-x:auto;flex-wrap:nowrap;border-radius:16px}.life-tabs .chip{white-space:nowrap}}
 @media (max-width:760px){.life-tabs{justify-content:flex-start;scrollbar-width:none}}
+
+/* section titles: word-by-word rise, underline drawn under the highlight, words lift on hover */
+.hwords .hwd{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(.45em) rotate(3deg);transform-origin:0 100%;
+  transition:opacity .7s var(--ease),filter .7s var(--ease),transform .8s var(--ease),color .3s;transition-delay:calc(var(--i) * 55ms + 80ms)}
+.hwords.hon .hwd{opacity:1;filter:none;transform:none}
+.hwords.hon .hwd:hover{transform:translateY(-.09em);transition-delay:0s;transition-duration:.25s}
+.hwords em{background:linear-gradient(90deg,currentColor,currentColor) 0 94%/0 .07em no-repeat;transition:background-size 1s var(--ease) .9s;padding-bottom:.04em}
+.hwords.hon em{background-size:100% .07em}
+.hwords em .hwd:hover{color:#F59E0B}
+.hwords:not(em) .hwd:hover{color:var(--red,#B91C1C)}
+.talk .hwords .hwd:hover,.dark .hwords .hwd:hover{color:#FFE7A8}
+@media (prefers-reduced-motion:reduce){.hwords .hwd{opacity:1;filter:none;transform:none;transition:none}.hwords em{background-size:100% .07em}}
