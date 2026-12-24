@@ -2034,3 +2034,5 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 }
 /* internships: the selected row is shown by its soft background only, no gold edge */
 .pb-rows li.on{box-shadow:none!important}
+/* internships: no month blocks under the period */
+.pb-months{display:none!important}
