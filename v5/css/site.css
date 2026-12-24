@@ -1925,3 +1925,5 @@ em{font-style:normal;color:var(--red)}
 /* the chapter progress bar is gone */
 .rail{display:none!important}
 .hx-wl{display:none!important}
+/* titles: no underline under the highlight */
+.hwords em,.hwords.hon em{background:none!important;padding-bottom:0}
