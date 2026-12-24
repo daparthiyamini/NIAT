@@ -504,9 +504,12 @@ function hiring() {
     'cyient', 'hcl', 'tata-elxsi', 'needl-ai', 'fareportal', 'cognizant', 'cgi', 'merkle', 'mindtree', 'delhivery', 'fractal', 'napier', 'gep', 'prodapt', 'tanla', 'globallogic', 'ntt-data'];
   const rows = [0, 1, 2].map(r => L.filter((_, k) => k % 3 === r));
   $('#logowall').innerHTML = rows.map((r, k) => {
-    const cells = r.map(n => `<span class="lw"><img src="img/logos/${n}.svg" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`).join('');
+    const cells = r.map(n => `<span class="lw"><img src="img/logos/t/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`).join('');
     return `<div class="lw-row${k % 2 ? ' rev' : ''}" style="--d:${36 + k * 6}s"><div class="lw-track">${cells}${cells.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>`;
   }).join('');
+  // every logo at the same visual weight: wide wordmarks run lower, square marks stand taller
+  const fit = im => { const r = im.naturalWidth / im.naturalHeight || 3, m = mobile() ? .72 : 1; im.style.height = Math.round(Math.min(46, Math.max(20, 58 / Math.sqrt(r))) * m) + 'px'; };
+  $$('#logowall img').forEach(im => im.complete ? fit(im) : im.addEventListener('load', () => fit(im), { once: true }));
 }
 /* ================= 12c · hiring managers ================= */
 // hiring managers: name, role, company, logo, clip length, and the key point of their clip
