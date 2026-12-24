@@ -612,29 +612,70 @@ function talk() {
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
 function crowd() {
-  const el = $('#crowd'), cta = $('#apply');
-  const faces = [...Array(29)].map((_, i) => `intern-${String(i + 7).padStart(2, '0')}`).concat(['vedant', 'vaibhavi', 'aastha', 'place-51', 'place-52', 'place-53', 'place-54', 'place-56', 'place-57']);
+  // a crowd of real NIATians fading back into the dark; as you arrive, the lights drop on everyone but one
+  const box = $('#throng'), rowsEl = $('#throws'), tag = $('#thtag'), cv = $('#thdust'), cta = $('#apply');
+  const N = 29, pic = k => `img/crowd/c${String(k % N + 1).padStart(2, '0')}.webp`;
+  let one = null, dim = 0;
   const build = () => {
-    const cw = mobile() ? 76 : 98, ch = mobile() ? 90 : 116;
-    const n = Math.ceil(cta.offsetWidth / cw) * Math.ceil(cta.offsetHeight / ch);
-    el.innerHTML = [...Array(n)].map((_, i) => `<div class="face"><img src="${IMG(faces[(i * 7) % faces.length])}" alt="" loading="lazy"></div>`).join('');
+    const W = box.clientWidth, H = box.clientHeight, R = mobile() ? 6 : 7;
+    let html = '', k = 3;
+    for (let r = 0; r < R; r++) {
+      const t = r / (R - 1), e = Math.pow(t, 1.7);
+      const h = H * (0.13 + e * (mobile() ? .42 : .5)), fw = h * .8, step = fw * (.7 + t * .12);
+      const bottom = H * (0.5 - t * .6), n = Math.ceil(W / step) + 2, off = (r % 2 ? step / 2 : 0) - step;
+      const lum = (0.16 + e * .5).toFixed(2), tint = (1 - e).toFixed(2);
+      for (let c = 0; c < n; c++) {
+        const x = off + c * step + fw / 2 + ((c * 37 + r * 11) % 9 - 4) * h * .012;
+        html += `<img class="th" src="${pic(k)}" alt="" draggable="false" loading="lazy" style="left:${x.toFixed(0)}px;bottom:${bottom.toFixed(0)}px;height:${h.toFixed(0)}px;z-index:${r * 2 + 1};--l:${lum};--tn:${tint}" data-r="${r}">`;
+        k += 7;
+      }
+    }
+    rowsEl.innerHTML = html;
+    // the one: front row, a little right of centre so the words have the left
+    const front = $$('.th[data-r="' + (R - 1) + '"]', rowsEl);
+    const want = W * (mobile() ? .5 : .62);
+    const cx = f => parseFloat(f.style.left);
+    one = front.reduce((b, f) => Math.abs(cx(f) - want) < Math.abs(cx(b) - want) ? f : b, front[0]);
+    one.classList.add('one');
+    one.src = 'img/crowd/c06.webp';
+    place();
+  };
+  const place = () => {
+    if (!one) return;
+    const x = parseFloat(one.style.left), oh = parseFloat(one.style.height), y = box.clientHeight - parseFloat(one.style.bottom) - oh;
+    tag.style.left = x + 'px'; tag.style.top = Math.max(16, y - 10) + 'px';
+    box.style.setProperty('--ox', x + 'px'); box.style.setProperty('--oy', (y + oh * .35) + 'px');
   };
   build();
-  let shine = null;
-  const pickOne = () => {
-    const all = $$('.face', el), r = el.getBoundingClientRect();
-    // a face that the words and cards don't cover, away from the dark left side
-    const block = $$('.cta-in > *, .foot', cta).map(b => b.getBoundingClientRect());
-    const hit = b => block.some(k => b.left < k.right + 12 && b.right > k.left - 12 && b.top < k.bottom + 12 && b.bottom > k.top - 12);
-    const right = all.filter(f => { const b = f.getBoundingClientRect(); return b.left > r.left + r.width * (mobile() ? .05 : .4) && b.right < r.right - 8 && b.top > r.top + 8 && !hit(b); });
-    const f = right[Math.random() * right.length | 0]; if (!f) return;
-    if (shine) shine.classList.remove('shine');
-    shine = f; f.classList.add('shine');
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 250); });
+  // hover lights anyone up, briefly
+  rowsEl.addEventListener('pointerover', e => { const f = e.target.closest('.th'); if (f && f !== one) f.classList.add('lit'); });
+  rowsEl.addEventListener('pointerout', e => { const f = e.target.closest('.th'); if (f) f.classList.remove('lit'); });
+  // the lights go down as the section comes in
+  const setDim = p => { dim = p; box.style.setProperty('--dim', p.toFixed(3)); box.classList.toggle('lit-one', p > .55); };
+  if (still) setDim(1);
+  else ScrollTrigger.create({ trigger: cta, start: 'top 85%', end: 'top 15%', scrub: true, onUpdate: s => setDim(s.progress) });
+  // star dust: drifting specks across the crowd, thickest around the one
+  const g = cv.getContext('2d'); let dots = [], vis = false;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = box.clientWidth * d; cv.height = box.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0);
+    dots = [...Array(mobile() ? 110 : 220)].map((_, i) => ({ near: i % 3 === 0, x: Math.random(), y: Math.random(), v: .2 + Math.random() * .6, s: .5 + Math.random() * 1.6, p: Math.random() * 6.28 })); };
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
+  const draw = now => {
+    requestAnimationFrame(draw); if (!vis) return;
+    const W = box.clientWidth, H = box.clientHeight, ox = parseFloat(box.style.getPropertyValue('--ox')) || W / 2, oy = parseFloat(box.style.getPropertyValue('--oy')) || H / 2;
+    g.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      let x, y;
+      if (d.near) { const a = d.p + now * .00025 * d.v, rr = (40 + d.x * 140) * (mobile() ? .7 : 1); x = ox + Math.cos(a) * rr * .7; y = oy + Math.sin(a) * rr - ((now * .02 * d.v + d.y * 300) % 300) * .4; }
+      else { x = d.x * W; y = (d.y * H - now * .006 * d.v) % H; if (y < 0) y += H; }
+      const tw = .45 + .55 * Math.sin(now * .003 * d.v + d.p);
+      const a = d.near ? tw * (.25 + dim * .75) : tw * (.5 - dim * .25);
+      g.fillStyle = d.near ? `rgba(255,214,140,${a.toFixed(3)})` : `rgba(190,210,255,${(a * .7).toFixed(3)})`;
+      g.beginPath(); g.arc(x, y, d.s * (d.near ? 1.2 : 1), 0, 6.283); g.fill();
+    }
   };
-  pickOne();
-  if (!still) setInterval(() => { if (cta.getBoundingClientRect().top < innerHeight) pickOne(); }, 2800);
-  el.parentElement.addEventListener('pointerover', e => { const f = e.target.closest && e.target.closest('.face'); if (f) { if (shine) shine.classList.remove('shine'); shine = f; f.classList.add('shine'); } });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); pickOne(); }, 300); });
+  if (!still) requestAnimationFrame(draw);
 }
 
 function dial() {
