@@ -1816,3 +1816,4 @@ em{font-style:normal;color:var(--red)}
   .tr-stage.split .tr-card>*{align-self:stretch}.tr-stage.split .tr-card>:first-child{align-self:flex-start}
   .tr-stage{height:min(600px,46vw,calc(100vh - 96px - 236px))!important}
 }
+.hf-lg img{height:100%}.hf-lg img[src*="openai"]{height:26px}
