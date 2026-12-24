@@ -859,7 +859,7 @@ function achievements() {
       <span class="ex-obj">${e.fig ? `<img src="img/fig/${e.fig}.webp" alt="">` : e.kind === 'cup' ? CUP : e.kind === 'medal' ? MEDAL : PLAQUE}</span>
       <span class="ex-plinth"><b>${esc(S[e.id].big)}</b><small>${esc(e.plate)}</small></span></button>`;
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
-  const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon'], ['Collaboration', 'BASE44', 'AI app-building, in every kit'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
+  const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon', 'openai'], ['Collaboration', 'BASE44', 'AI app-building, in every kit', 'base44'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer', 'wef'], ['Partnered', 'NSDC', 'To upskill 3 million students', 'nsdc']];
   root.innerHTML = `<div class="hf">
     <div class="hx cabx">
       <div class="hx-stage cab-stage">
@@ -889,8 +889,11 @@ function achievements() {
     </div>
     <div class="hf-press wrap">
       <h3>On the record. <em>Collaborations and press.</em></h3>
-      <div class="hf-collab">${COLLAB.map(([k, b, t]) => `<div class="hf-plaque"><span>${k}</span><b>${b}</b><p>${t}</p></div>`).join('')}</div>
-      <div class="hf-clips">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .5}deg"><time>${esc(d)}</time><p>${esc(t)}</p></article>`).join('')}</div>
+      <div class="hf-collab">${COLLAB.map(([k, b, t, l]) => `<div class="hf-plaque"><span>${k}</span><i class="hf-lg"><img src="img/press/${l}.svg" alt="${b}" onerror="this.parentNode.remove()"></i><b>${b}</b><p>${t}</p></div>`).join('')}</div>
+      <div class="hf-cutsbar"><p class="hf-cutsk">In the papers</p><div class="hf-cutsnav"><button type="button" data-d="-1" aria-label="Previous clippings">←</button><button type="button" data-d="1" aria-label="More clippings">→</button></div></div>
+      <div class="hf-cuts" tabindex="0" aria-label="Press clippings"><div class="hf-cutstrack">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .6}deg;--e:${i % 3}">
+        <i class="tape"></i><header><span>NIAT · In the news</span><time>${esc(d)}</time></header>
+        <p>${esc(t)}</p><footer><span></span><span></span><span></span></footer></article>`).join('')}</div></div>
     </div>
   </div>`;
   // the cabinet: the title opens through its full stop, then the lights come on shelf by shelf
@@ -932,6 +935,15 @@ function achievements() {
   cards.forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
   window.achFocus = id => { const c = cards.find(x => x.dataset.id === id); if (!c) return lenis.scrollTo('#key');
     lenis.scrollTo(c, { offset: -innerHeight / 2 + c.offsetHeight / 2, duration: 1.4 }); setTimeout(() => { c.classList.add('ping'); setTimeout(() => c.classList.remove('ping'), 1600); }, 900); };
+  // the clippings rail: drag it, or use the arrows
+  const cuts = $('.hf-cuts', root);
+  if (cuts) {
+    let dn = false, sx = 0, sl = 0, moved = 0;
+    cuts.addEventListener('pointerdown', e => { dn = true; moved = 0; sx = e.clientX; sl = cuts.scrollLeft; cuts.classList.add('drag'); });
+    addEventListener('pointerup', () => { dn = false; cuts.classList.remove('drag'); });
+    cuts.addEventListener('pointermove', e => { if (!dn) return; moved = Math.abs(e.clientX - sx); cuts.scrollLeft = sl - (e.clientX - sx); });
+    $$('.hf-cutsnav button', root).forEach(b => b.addEventListener('click', () => cuts.scrollBy({ left: +b.dataset.d * cuts.clientWidth * .8, behavior: 'smooth' })));
+  }
   // frames and clippings rise in as they come into view
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.hf-w, .hf-clip, .hf-plaque', root).forEach((el, k) => { el.style.setProperty('--d', (k % 5) * 70 + 'ms'); io.observe(el); });
