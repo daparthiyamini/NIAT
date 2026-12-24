@@ -229,3 +229,17 @@ Object.assign(window.D, {
     ['—', 'NIAT’s new campaign ‘Built By Skills’ puts the spotlight back on skills'],
   ],
 });
+
+// where each NIATian interned (from niatindia.com); a logo file when one is published
+window.D.company = {
+  'Varanasi Manoj Kumar': ['Mage Data', 'magedata.webp'], 'Akki Reddy Sai Amar Chaitanya': ['Mage Data', 'magedata.webp'], 'Paarth Chhattani': ['Mage Data', 'magedata.webp'],
+  'Pratik Agarwal': ['Mage Data', 'magedata.webp'], 'Prakhar Kaushik': ['Mage Data', 'magedata.webp'], 'Uday Pratap Singh': ['Verona Matchmaking', 'verona.webp'],
+  'Sankirth Bhatt': ['Kapiva', 'kapiva.svg'], 'Deekshith J': ['Kapiva', 'kapiva.svg'], 'Poornesh Batula': ['Eduexpo', ''], 'Boddeti Shankar': ['Intexm Media', 'intexm.svg'],
+  'Sirasapalli Vagdevi': ['BrainWave', 'brainwave.webp'], 'Aliya Kousar': ['Happy People AI', 'happypeople.webp'], 'Battula Tejasree': ['Happy People AI', 'happypeople.webp'],
+  'Duggu Vaibhavi': ['Deccan AI', 'deccanai.webp'], 'Mummidi Ramcharan': ['Decoding Impact', 'decodingimpact.webp'], 'Kasi Sravani': ['EditCo', 'editco.webp'],
+  'Hemant Suresh Rathod': ['Niyutam', 'niyutam.webp'], 'Lokesh Chindam': ['Pooja Store', ''], 'I Gagan': ['Pooja Store', ''],
+  'Kotrike Avinash Gupta': ['Wendor', 'wendor.webp'], 'Goniabba Harshitha': ['Blurgs AI', 'blurgs.webp'], 'Kotha Amulya': ['DAT', 'dat.webp'],
+  'Nakirikanti Sai Vivek': ['Mage Data', 'magedata.webp'], 'Francis': ['Mage Data', 'magedata.webp'], 'A. Prakyath Reddy': ['Mage Data', 'magedata.webp'],
+  'Voora Venkata Sai Ganesh': ['Icogz', 'icogz.webp'], 'Dangeti Kushal Mohith': ['IntelxLabs', 'intelxlabs.webp'], 'Ch Tejeswar Raju': ['Kushi Baby', 'kushibaby.webp'],
+  'Challa Rishitha Reddy': ['Codegres', 'codegres.webp'],
+};
