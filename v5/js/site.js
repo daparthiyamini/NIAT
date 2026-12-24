@@ -604,6 +604,52 @@ function talk() {
 }
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
+function certificate() {
+  // type your name onto the certificate, then stamp it
+  const form = $('#certform'), inp = $('#certname'), name = $('#ccname'), card = $('#certc'), stamps = $('#ccstamps'), ghost = $('#ccghost'), art = $('#certart'), date = $('#ccdate');
+  // a gold-foil seal: scalloped rim, engraved ring text, red ribbon tails
+  const rim = [...Array(64)].map((_, k) => { const a = k / 64 * Math.PI * 2, r = k % 2 ? 54 : 58; return `${(60 + Math.cos(a) * r).toFixed(1)},${(60 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+  const SEAL = `<svg viewBox="0 0 120 150"><defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A8"/><stop offset=".3" stop-color="#D4A93C"/><stop offset=".55" stop-color="#FFF1BE"/><stop offset=".8" stop-color="#B8862B"/><stop offset="1" stop-color="#E9C866"/></linearGradient>
+    <linearGradient id="gold2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C99A35"/><stop offset=".5" stop-color="#F3D98A"/><stop offset="1" stop-color="#A97A22"/></linearGradient>
+    <path id="sealp" d="M60 60m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0"/></defs>
+    <path d="M44 92 L34 146 L46 136 L54 148 L60 96Z" fill="#8E1218"/><path d="M76 92 L86 146 L74 136 L66 148 L60 96Z" fill="#A3161D"/>
+    <polygon points="${rim}" fill="url(#gold)" stroke="#9C7020" stroke-width=".6"/>
+    <circle cx="60" cy="60" r="45" fill="url(#gold2)" stroke="#8E6518" stroke-width=".8"/>
+    <circle cx="60" cy="60" r="41" fill="none" stroke="#7A5512" stroke-width=".6" stroke-dasharray="1.2 1.6"/>
+    <circle cx="60" cy="60" r="27" fill="url(#gold)" stroke="#8E6518" stroke-width=".8"/>
+    <text font-size="7.6" font-weight="700" letter-spacing="1.6" fill="#6B4A0E" font-family="Cormorant,serif"><textPath href="#sealp">INDUSTRY READY · NIAT · CLASS OF 2031 ·</textPath></text>
+    <text x="60" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#6B4A0E" font-family="Cormorant,serif" letter-spacing="1">NIAT</text>
+    <text x="60" y="74" text-anchor="middle" font-size="5.5" font-weight="700" letter-spacing="1.4" fill="#6B4A0E" font-family="Cormorant,serif">EST. 2023</text></svg>`;
+  ghost.innerHTML = SEAL;
+  const fit = () => { const t = name.textContent; name.style.fontSize = t.length > 20 ? 'clamp(26px,2.6vw,38px)' : t.length > 14 ? 'clamp(32px,3.2vw,46px)' : ''; };
+  name.addEventListener('animationend', () => name.classList.remove('ink'));
+  inp.addEventListener('input', () => {
+    const v = inp.value.trim();
+    name.textContent = v || 'Your name here'; name.classList.toggle('typed', !!v); fit();
+    name.classList.remove('ink'); void name.offsetWidth; name.classList.add('ink');
+  });
+  const stamp = (x, y) => {
+    if (!inp.value.trim()) { inp.focus(); form.classList.remove('nudge'); void form.offsetWidth; form.classList.add('nudge'); }
+    const r = card.getBoundingClientRect();
+    if (x === undefined) { const sl = $('.cc-slot', card), b = sl.getBoundingClientRect(), k = r.width / card.offsetWidth; x = (b.left + b.width / 2 - r.left) / k; y = (b.top + b.height / 2 - r.top) / k; }
+    const el = document.createElement('div');
+    el.className = 'cc-stamp'; el.innerHTML = SEAL + '<i class="cc-burst"></i>';
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--rot', (Math.random() * 30 - 15).toFixed(1) + 'deg');
+    stamps.replaceChildren(el); card.classList.add('sealed');
+    const d = new Date(); date.textContent = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); date.classList.add('set');
+    setTimeout(() => { card.classList.remove('thud'); void card.offsetWidth; card.classList.add('thud'); }, 260);
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); stamp(); });
+  card.addEventListener('click', e => { const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth; stamp((e.clientX - r.left) / k, (e.clientY - r.top) / k); });
+  // the stamp follows the pointer over the certificate
+  if (matchMedia('(hover:hover)').matches) {
+    card.addEventListener('pointermove', e => { const r = art.getBoundingClientRect(); ghost.style.transform = `translate(${e.clientX - r.left}px,${e.clientY - r.top}px)`; art.classList.add('aim'); });
+    card.addEventListener('pointerleave', () => art.classList.remove('aim'));
+    card.addEventListener('pointerdown', () => { ghost.classList.add('down'); setTimeout(() => ghost.classList.remove('down'), 200); });
+  }
+}
+
 function crowd() {
   // a crowd of real NIATians fading back into the dark; as you arrive, the lights drop on everyone but one
   const box = $('#throng'), rowsEl = $('#throws'), tag = $('#thtag'), cv = $('#thdust'), cta = $('#apply');
@@ -701,7 +747,7 @@ function dial() {
 }
 
 /* ---------- boot ---------- */
-roles(); spotlight(); keyAch(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
+roles(); certificate(); spotlight(); keyAch(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();

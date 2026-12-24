@@ -470,24 +470,35 @@
     <div class="cert-copy">
       <p class="eyebrow">Industry-ready certificate</p>
       <h2 class="h2 reveal"><span>A degree, and proof</span><span><em>you’re industry-ready.</em></span></h2>
-      <p class="sub">Your partner university awards the UGC-approved degree. Alongside it, you earn NIAT’s industry-ready certification and IIT Kharagpur OCN micro-specialisations.</p>
-      <ul class="ticks">
-        <li>UGC-approved degree from your partner university</li>
-        <li>NIAT industry-ready certificate</li>
-        <li>IIT Kharagpur OCN micro-specialisations: Foundations of Generative AI, and Generative &amp; Agentic AI</li>
-      </ul>
+      <p class="sub">Your university’s degree, plus two credentials that show you can do the work.</p>
+      <div class="cert-tags"><span>UGC-approved degree</span><span>NIAT industry-ready certificate</span><span>IIT Kharagpur OCN micro-specialisations</span></div>
+      <form class="cert-try" id="certform" autocomplete="off">
+        <label for="certname">Put your name on it</label>
+        <div class="ct-row"><input id="certname" maxlength="26" placeholder="Type your name" spellcheck="false"><button class="ct-btn" type="submit">Stamp it</button></div>
+        <p class="ct-hint">Or click anywhere on the certificate to stamp it yourself.</p>
+      </form>
       <p class="fine">IIT Kharagpur provides the micro-specialisation courses; it does not award or endorse NIAT’s certification.</p>
     </div>
-    <div class="cert-art" aria-hidden="true">
-      <div class="certc c2"><span>IIT Kharagpur OCN</span><b>Micro-specialisation</b><i>Generative &amp; Agentic AI</i></div>
-      <div class="certc c1">
-        <img src="img/logo.svg" alt="" width="150" height="36">
-        <p class="cc-k">Certificate of industry readiness</p>
-        <p class="cc-to">Awarded to</p>
-        <b class="cc-name">Your name here</b>
-        <p class="cc-for">for completing the four phases: Decode, Develop, Architect, Ship.</p>
-        <div class="cc-foot"><span>NIAT · NxtWave</span><span class="cc-seal">NIAT</span><span>Class of 2031</span></div>
+    <div class="cert-art" id="certart">
+      <div class="certc c2" aria-hidden="true"><span>IIT Kharagpur OCN</span><b>Micro-specialisation</b><i>Generative &amp; Agentic AI</i></div>
+      <div class="certc c1" id="certc" role="img" aria-label="Your NIAT certificate">
+        <div class="cc-frame">
+          <i class="cc-corner tl"></i><i class="cc-corner tr"></i><i class="cc-corner bl"></i><i class="cc-corner br"></i>
+          <img class="cc-logo" src="img/logo.svg" alt="" width="140" height="34">
+          <p class="cc-title">Certificate</p>
+          <p class="cc-k">of Industry Readiness</p>
+          <p class="cc-to">This is to certify that</p>
+          <b class="cc-name" id="ccname">Your name here</b>
+          <p class="cc-for">has completed the four phases of the NIAT programme, Decode, Develop, Architect and Ship, and is ready to build for industry.</p>
+          <div class="cc-foot">
+            <span class="cc-sig"><em>NxtWave</em><small>Programme Director</small></span>
+            <span class="cc-slot" aria-hidden="true">seal</span>
+            <span class="cc-sig"><em class="cc-date" id="ccdate">&nbsp;</em><small>Date of award</small></span>
+          </div>
+        </div>
+        <div class="cc-stamps" id="ccstamps"></div>
       </div>
+      <div class="cc-ghost" id="ccghost" aria-hidden="true"></div>
     </div>
   </div>
 </section>
