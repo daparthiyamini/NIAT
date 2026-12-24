@@ -1356,3 +1356,9 @@ em{font-style:normal;color:var(--red)}
 .nav.glass.on-dark,.nav.glass:not(.solid){background:rgba(24,8,10,.42);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .ch-n.rise{animation:chrise .55s cubic-bezier(.2,.8,.2,1) both}@keyframes chrise{from{opacity:0;transform:translateY(24px)}}
 .hire-n.rise{animation:chrise .6s cubic-bezier(.2,.8,.2,1) both}
+/* life tiles: clean photos, the caption only on hover, over a soft gradient */
+.tile figcaption{left:0;right:0;bottom:0;display:block;padding:40px 16px 14px;font:600 15px/1.25 var(--g);color:#fff;background:linear-gradient(to top,rgba(10,8,12,.85),rgba(10,8,12,.35) 55%,transparent);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s var(--ease);pointer-events:none}
+.tile:hover figcaption,.tile:focus-visible figcaption{opacity:1;transform:none}
+.tile:hover video{transform:scale(1.04)}.tile video{transition:transform 1s var(--ease)}
+@media (hover:none){.tile figcaption{opacity:1;transform:none;padding-top:28px;font-size:13px}}
+.tile figcaption{z-index:2}
