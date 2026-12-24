@@ -721,7 +721,7 @@ function dial() {
   // a real call, the way you make one every day: dial, ring, connect, talk
   const ph = $('#ph2'), num = $('#phnum'), stat = $('#phstat'), say = $('#phsay'), clock = $('#phclock');
   const keys = Object.fromEntries($$('.ph2-keys .k', ph).map(k => [k.dataset.k, k]));
-  const DIGITS = '+918008900908', fmt = d => d.replace(/^(\+91)(\d{0,4})(\d{0,4})(\d{0,2})$/, (m, a, b, c, e) => [a, b, c, e].filter(Boolean).join(' ')) || d;
+  const DIGITS = '+919999999999', fmt = d => d.replace(/^(\+91)(\d{0,5})(\d{0,5})()$/, (m, a, b, c, e) => [a, b, c, e].filter(Boolean).join(' ')) || d;
   const LINES = ['Hi! I’m a 2nd-year NIATian.', 'Ask me about hostels, classes,', 'internships, anything really.'];
   let timers = [], running = false, vis = false;
   const at = (fn, ms) => timers.push(setTimeout(fn, ms));

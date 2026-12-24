@@ -1301,3 +1301,17 @@ em{font-style:normal;color:var(--red)}
 .hiring .fine{color:rgba(255,255,255,.62);margin:0}
 @media (max-width:900px){.hire-top{grid-template-columns:1fr}.hire-stats b{flex-basis:96px}}
 @media (max-width:760px){.lw{width:118px;height:52px;padding:10px 14px}.lw img{max-height:26px}}
+
+/* talk: a clear call-now button */
+.call-now{display:inline-flex;align-items:center;gap:14px;margin:26px 0 6px;padding:12px 24px 12px 12px;border-radius:99px;background:#fff;color:var(--red);text-decoration:none;box-shadow:0 14px 34px rgba(0,0,0,.25);transition:transform .35s var(--ease),box-shadow .35s}
+.call-now:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.32)}
+.cn-ic{position:relative;width:48px;height:48px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;flex:none}
+.cn-ic svg{width:22px;height:22px;animation:ring 2.4s ease-in-out infinite}
+.cn-ic::before,.cn-ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #16A34A;animation:cnpulse 2.4s ease-out infinite}
+.cn-ic::after{animation-delay:1.2s}
+@keyframes cnpulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+@keyframes ring{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-14deg)}10%,20%,30%{transform:rotate(14deg)}}
+.cn-t{display:flex;flex-direction:column;gap:3px}
+.cn-t b{font:700 19px/1 var(--g)}
+.cn-t small{font-size:13px;color:#64748B}
+@media (prefers-reduced-motion:reduce){.cn-ic svg,.cn-ic::before,.cn-ic::after{animation:none}}
