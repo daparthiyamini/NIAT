@@ -835,16 +835,17 @@ function achievements() {
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon'], ['Collaboration', 'BASE44', 'AI app-building, in every kit'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
   root.innerHTML = `<div class="hf">
-    <header class="hx-mhead wrap"><p class="eyebrow">The NIAT hall of fame</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2></header>
     <div class="hx" style="--n:${HEAD.length}">
       <div class="hx-stage">
+        <div class="hx-intro" aria-hidden="false"><div class="hx-it"><p class="eyebrow">The NIAT hall of fame</p>
+          <h2 class="hx-title">All eyes on <em>NIATians<b class="hx-dot">.</b></em></h2>
+          <p class="hx-isub">The wins that should be on every parent’s mind, and why each one is rare.</p></div></div>
         <div class="hx-amb" aria-hidden="true">${HEAD.map((h, i) => `<i class="${i ? '' : 'on'}" style="${amb(h) ? `background-image:url(${amb(h)})` : ''}"></i>`).join('')}</div>
         <div class="hx-vig" aria-hidden="true"></div>
         <div class="hx-frames">${HEAD.map((h, i) => { const x = S[h.id]; return `<figure class="hx-frame${i ? '' : ' on'}${h.imgs && h.imgs.length > 1 ? ' multi' : ''}">
           <div class="hx-mat"><div class="hx-media">${media(h)}</div></div>
           <figcaption class="hx-plaque"><span>No. ${String(i + 1).padStart(2, '0')}</span><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
         <div class="hx-side">
-          <header class="hx-head"><p class="eyebrow">The NIAT hall of fame</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2></header>
           <div class="hx-texts">${HEAD.map((h, i) => { const x = S[h.id]; return `<article class="hx-text${i ? '' : ' on'}">
             <p class="hx-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
             <h3>${esc(x.h)}</h3>
@@ -873,14 +874,20 @@ function achievements() {
   </div>`;
   // the hall: scroll walks you from exhibit to exhibit
   const hx = $('.hx', root), frames = $$('.hx-frame', root), texts = $$('.hx-text', root), ambs = $$('.hx-amb i', root), idx = $$('.hx-index button', root);
-  let cur = 0, st;
+  let cur = 0, st; const intro = $('.hx-intro', root), dot = $('.hx-dot', root);
   const go = i => { if (i === cur) return; const back = i < cur; cur = i;
     [frames, texts, ambs, idx].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
     frames.forEach((f, j) => { const v = $('video', f); if (v) { if (j === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }); };
   st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
-    const f = t.progress * HEAD.length, i = Math.min(HEAD.length - 1, Math.floor(f)); go(i);
+    // first the title, then the full stop opens like a lens onto the hall
+    const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));
+    const r = intro.getBoundingClientRect(), d = dot.getBoundingClientRect();
+    intro.style.setProperty('--dx', (d.left - r.left + d.width * .5).toFixed(1) + 'px'); intro.style.setProperty('--dy', (d.top - r.top + d.height * .72).toFixed(1) + 'px');
+    intro.style.setProperty('--r', (o * Math.hypot(r.width, r.height) * 1.05).toFixed(1) + 'px');
+    intro.style.setProperty('--t', seg(q, .05, .55).toFixed(3)); intro.classList.toggle('gone', o >= 1);
+    const f = clamp((t.progress - FI) / (1 - FI)) * HEAD.length, i = Math.min(HEAD.length - 1, Math.floor(f)); go(i);
     idx[i].style.setProperty('--p', Math.min(1, f - i).toFixed(3)); } });
-  idx.forEach((b, i) => b.addEventListener('click', () => lenis.scrollTo(st.start + (st.end - st.start) * (i + .5) / HEAD.length, { duration: 1.2 })));
+  idx.forEach((b, i) => b.addEventListener('click', () => { const FI = 1.3 / (HEAD.length + 1.3); lenis.scrollTo(st.start + (st.end - st.start) * (FI + (1 - FI) * (i + .5) / HEAD.length), { duration: 1.2 }); }));
   // the ICPC and IEEE exhibits hold more than one photograph: they cross-fade, slowly
   if (!still) setInterval(() => $$('.hx-frame.on.multi', root).forEach(f => { const im = $$('img', f), k = im.findIndex(x => x.classList.contains('on')); im[k].classList.remove('on'); im[(k + 1) % im.length].classList.add('on'); }), 3400);
   // the wall: filter, and a flashlight that follows the cursor
