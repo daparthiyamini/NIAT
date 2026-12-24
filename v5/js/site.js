@@ -815,22 +815,46 @@ document.fonts.ready.then(() => ScrollTrigger.refresh());
 function achievements() {
   // THE HALL OF FAME: a spotlight walks you through the headline wins one by one, then opens onto the whole wall, then the press
   const root = $('#achroot'), S = Object.fromEntries(D.spot.map(x => [x.id, x]));
-  const HEAD = [['icpc', 'icpc-amritapuri-bengaluru'], ['gsoc', null], ['aastha', 'aastha'], ['vedant', 'vedant'], ['vaibhavi', 'vaibhavi'], ['ieee', 'ieeeWin']];
-  const art = (x, img) => img ? `<img src="${IMG(img)}" alt="" loading="lazy">` : `<div class="hf-poster"><b>${esc(x.big)}</b><span>${esc(x.unit)}</span></div>`;
+  // eight exhibits, in the order a parent would want to hear them
+  const HEAD = [
+    { id: 'icpc', tag: 'ICPC', imgs: ['icpc-kanpur', 'icpc-amritapuri-bengaluru', 'icpc-amritapuri-kanpur', 'icpc-srilanka'], opens: 'A regional placing is one of the strongest lines a software résumé can carry. Top product companies read it first.' },
+    { id: 'gsoc', tag: 'GSoC', opens: 'Public, reviewed code in a real open-source project: proof anyone in the world can check, years before graduation.' },
+    { id: 'aastha', tag: 'ISRO', imgs: ['aastha'], opens: 'Her work was reviewed at India’s national space-tech hackathon, as a second-year student.' },
+    { id: 'vedant', tag: 'OpenTelemetry', imgs: ['vedant'], opens: 'A paid role on a global engineering project, paid in dollars, while still in college.' },
+    { id: 'vaibhavi', tag: 'Deccan AI', imgs: ['vaibhavi'], opens: 'Two extra years of real, paid engineering experience before most students write a first résumé.' },
+    { id: 'buildathon', tag: 'Buildathon', vid: 'ach-buildathon', opens: 'Building with GenAI, on stage, against India’s best student builders, and winning.' },
+    { id: 'editco', tag: 'EditCo', vid: 'ach-editco', opens: 'Real clients, real invoices and a company, before they finished their degree.' },
+    { id: 'ieee', tag: 'IEEE', imgs: ['ieeeWin', 'ieeeRun'], opens: 'Judged by working engineers, and two NIATian teams took both top spots.' },
+  ];
+  const POSTER = { buildathon: 'vid/ach-buildathon.webp', editco: 'vid/ach-editco.webp' };
+  const art = (x, img) => img ? `<img src="${IMG(img)}" alt="" loading="lazy">` : POSTER[x.id] ? `<img src="${POSTER[x.id]}" alt="" loading="lazy">` : `<div class="hf-poster"><b>${esc(x.big)}</b><span>${esc(x.unit)}</span></div>`;
+  const media = h => h.vid ? `<video src="vid/${h.vid}.mp4" poster="vid/${h.vid}.webp" muted loop playsinline preload="none"></video>`
+    : h.imgs ? h.imgs.map((m, k) => `<img class="${k ? '' : 'on'}" src="${IMG(m)}" alt="" loading="lazy">`).join('')
+    : `<div class="hx-poster"><span>Google</span><b>Summer of Code</b><i>Selected · ${esc(S[h.id].who)}</i></div>`;
+  const amb = h => h.vid ? `vid/${h.vid}.webp` : h.imgs ? IMG(h.imgs[0]) : '';
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon'], ['Collaboration', 'BASE44', 'AI app-building, in every kit'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
   root.innerHTML = `<div class="hf">
-    <header class="hf-head wrap"><p class="eyebrow">Student achievements</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2>
-      <p class="sub">Scroll, and the spotlight walks you through the biggest wins: what each one is, and why it is rare.</p></header>
-    <div class="hf-pin" style="--n:${HEAD.length}">
-      <div class="hf-stage">
-        <div class="hf-beam" aria-hidden="true"></div>
-        <div class="hf-frames">${HEAD.map(([id, img], i) => `<figure class="hf-frame${i ? '' : ' on'}" data-i="${i}">${art(S[id], img)}<figcaption>${esc(S[id].who)}</figcaption></figure>`).join('')}</div>
-        <div class="hf-texts">${HEAD.map(([id], i) => { const x = S[id]; return `<article class="hf-text${i ? '' : ' on'}" data-i="${i}">
-          <p class="hf-k"><span>${String(i + 1).padStart(2, '0')} / ${String(HEAD.length).padStart(2, '0')}</span>${esc(x.cat)} · ${esc(x.when)}</p>
-          <p class="hf-big">${esc(x.big)} <small>${esc(x.unit)}</small></p><h3>${esc(x.h)}</h3>
-          <dl><dt>What it is</dt><dd>${esc(x.what)}</dd><dt>Why it’s rare</dt><dd><mark>${esc(x.rare)}</mark></dd></dl></article>`; }).join('')}</div>
-        <ol class="hf-dots">${HEAD.map((_, i) => `<li${i ? '' : ' class="on"'}></li>`).join('')}</ol>
+    <header class="hx-mhead wrap"><p class="eyebrow">The NIAT hall of fame</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2></header>
+    <div class="hx" style="--n:${HEAD.length}">
+      <div class="hx-stage">
+        <div class="hx-amb" aria-hidden="true">${HEAD.map((h, i) => `<i class="${i ? '' : 'on'}" style="${amb(h) ? `background-image:url(${amb(h)})` : ''}"></i>`).join('')}</div>
+        <div class="hx-vig" aria-hidden="true"></div>
+        <div class="hx-frames">${HEAD.map((h, i) => { const x = S[h.id]; return `<figure class="hx-frame${i ? '' : ' on'}${h.imgs && h.imgs.length > 1 ? ' multi' : ''}">
+          <div class="hx-mat"><div class="hx-media">${media(h)}</div></div>
+          <figcaption class="hx-plaque"><span>No. ${String(i + 1).padStart(2, '0')}</span><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
+        <div class="hx-side">
+          <header class="hx-head"><p class="eyebrow">The NIAT hall of fame</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2></header>
+          <div class="hx-texts">${HEAD.map((h, i) => { const x = S[h.id]; return `<article class="hx-text${i ? '' : ' on'}">
+            <p class="hx-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
+            <h3>${esc(x.h)}</h3>
+            <p class="hx-big">${esc(x.big)}<small>${esc(x.unit)}</small></p>
+            <div class="hx-why"><p class="hx-wl">Why it matters</p>
+              <blockquote>${esc(x.rare)}</blockquote>
+              <dl><dt>What it is</dt><dd>${esc(x.what)}</dd><dt>What it opens</dt><dd>${esc(h.opens)}</dd></dl></div>
+          </article>`; }).join('')}</div>
+        </div>
+        <nav class="hx-index" aria-label="Exhibits">${HEAD.map((h, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small>${esc(h.tag)}<i></i></button>`).join('')}</nav>
       </div>
     </div>
     <div class="hf-wall wrap" id="hfwall">
@@ -847,13 +871,18 @@ function achievements() {
       <div class="hf-clips">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .5}deg"><time>${esc(d)}</time><p>${esc(t)}</p></article>`).join('')}</div>
     </div>
   </div>`;
-  // the spotlight sequence
-  const frames = $$('.hf-frame', root), texts = $$('.hf-text', root), dots = $$('.hf-dots li', root), beam = $('.hf-beam', root);
-  let cur = 0;
+  // the hall: scroll walks you from exhibit to exhibit
+  const hx = $('.hx', root), frames = $$('.hx-frame', root), texts = $$('.hx-text', root), ambs = $$('.hx-amb i', root), idx = $$('.hx-index button', root);
+  let cur = 0, st;
   const go = i => { if (i === cur) return; const back = i < cur; cur = i;
-    [frames, texts, dots].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
-    beam.style.setProperty('--sw', (i % 2 ? 6 : -6) + 'deg'); };
-  ScrollTrigger.create({ trigger: $('.hf-pin', root), start: 'top top', end: 'bottom bottom', onUpdate: t => go(Math.min(HEAD.length - 1, Math.floor(t.progress * HEAD.length))) });
+    [frames, texts, ambs, idx].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
+    frames.forEach((f, j) => { const v = $('video', f); if (v) { if (j === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }); };
+  st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
+    const f = t.progress * HEAD.length, i = Math.min(HEAD.length - 1, Math.floor(f)); go(i);
+    idx[i].style.setProperty('--p', Math.min(1, f - i).toFixed(3)); } });
+  idx.forEach((b, i) => b.addEventListener('click', () => lenis.scrollTo(st.start + (st.end - st.start) * (i + .5) / HEAD.length, { duration: 1.2 })));
+  // the ICPC and IEEE exhibits hold more than one photograph: they cross-fade, slowly
+  if (!still) setInterval(() => $$('.hx-frame.on.multi', root).forEach(f => { const im = $$('img', f), k = im.findIndex(x => x.classList.contains('on')); im[k].classList.remove('on'); im[(k + 1) % im.length].classList.add('on'); }), 3400);
   // the wall: filter, and a flashlight that follows the cursor
   const wall = $('#hfwall'), cards = $$('.hf-w', wall);
   $$('.hf-cats button', wall).forEach(b => b.addEventListener('click', () => {
