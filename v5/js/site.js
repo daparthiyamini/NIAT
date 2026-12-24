@@ -57,14 +57,18 @@ setInterval(() => { rot[ri].classList.remove('on'); rot[ri].classList.add('off')
 const cover = $('#cover'), coverIn = $('#coverin'), cue = $('#cue'), stageEl = $('.stage');
 const hv = $('#hv'), vstory = $('#vstory');
 hv.src = innerWidth < 760 ? 'vid/hero-story-m.mp4' : 'vid/hero-story.mp4';
-let hvDur = 24.7, hvWant = 0, hvBusy = false;
+let hvDur = 24.7, hvWant = 0, hvBusy = false, hvFree = false;
 hv.addEventListener('loadedmetadata', () => { hvDur = hv.duration || hvDur; });
-hv.addEventListener('seeked', () => { hvBusy = false; if (Math.abs(hv.currentTime - hvWant) > .04) seekHv(); });
+hv.addEventListener('seeked', () => { hvBusy = false; if (!hvFree && Math.abs(hv.currentTime - hvWant) > .04) seekHv(); });
 function seekHv() { if (hv.readyState < 1) return; hvBusy = true; hv.currentTime = hvWant; }
 function filmTick(t) {
   // the drone dives into its own lens; the film opens out of it, and your scroll plays it
   hvWant = seg(t, 3.0, 6.2) * hvDur * .9;
-  if (t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
+  // at "NIAT in numbers" the film stops following the scroll and plays in full, from the start, on a loop
+  const free = t >= 5.95;
+  if (free && !hvFree) { hvFree = true; hv.loop = true; hv.style.opacity = 0; hvBusy = false; hv.currentTime = 0; hv.play().catch(() => {}); setTimeout(() => { hv.style.opacity = ''; }, 250); }
+  else if (!free && hvFree) { hvFree = false; hv.loop = false; hv.pause(); }
+  if (!hvFree && t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
   const o = seg(t, 2.86, 3.22);
   vstory.style.visibility = o > 0 ? 'visible' : 'hidden';
   vstory.style.clipPath = o < 1 ? `circle(${(ease(o) * 75).toFixed(2)}% at 50% 50%)` : 'none';
