@@ -1489,3 +1489,4 @@ em{font-style:normal;color:var(--red)}
   .tr-stage.split .tr-card li{grid-template-columns:120px 1fr}
 }
 @keyframes splitin{from{opacity:0;transform:translateY(14px)}}
+#hv{transition:opacity .25s}
