@@ -14,6 +14,8 @@ const mobile = () => innerWidth < 760;
 
 /* ---------- smooth scroll ---------- */
 gsap.registerPlugin(ScrollTrigger);
+// phones: the address bar showing or hiding must not re-measure the page and make locked sections jump
+ScrollTrigger.config({ ignoreMobileResize: true });
 const lenis = new Lenis({ lerp: .065, wheelMultiplier: .8, touchMultiplier: 1.4, smoothWheel: !still });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
@@ -45,8 +47,9 @@ ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', o
 // the story: 0-3 the rooftop and the drone, 3-6.5 the NIAT film with the outcomes as numbers
 // the map has its own section above the universities; it drives the same 3D world through t 3-6
 const atlas = $('#atlas'), atlasBeats = $$('[data-t]', atlas).map(el => { const [a, b] = el.dataset.t.split(',').map(Number); return { el, a, b }; });
-let atlasT = 3, atlasS = 3, mode = 'story';
-ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { const q = innerWidth < 761 ? .16 + s.progress * .84 : s.progress; atlasT = 3.18 + q * 2.8; } });
+const atlas0 = 3.18 + (innerWidth < 761 ? .34 * 2.8 : 0);
+let atlasT = atlas0, atlasS = atlas0, mode = 'story';
+ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { const q = innerWidth < 761 ? .34 + s.progress * .66 : s.progress; atlasT = 3.18 + q * 2.8; } });
 
 // rotating domains in the hero
 const rot = $$('#rot b'); let ri = 0;
@@ -965,6 +968,25 @@ function achievements() {
   const go = i => { if (i === cur) return; const back = i < cur; cur = i;
     [frames, texts, ambs, idx].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
     frames.forEach((f, j) => { const v = $('video', f); if (v) { if (j === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }); };
+  // on a phone the hall is not a long locked scroll: the exhibits become a row of cards you swipe
+  if (innerWidth < 761) {
+    root.classList.add('hx-mob');
+    const rail = document.createElement('div'); rail.className = 'hx-rail';
+    rail.innerHTML = frames.map((f, i) => `<article class="hx-card${i ? '' : ' in'}">${f.outerHTML.replace(/class="hx-frame[^"]*"/, m => m.replace('hx-frame', 'hx-frame on'))}${texts[i].outerHTML}</article>`).join('');
+    const bar = document.createElement('div'); bar.className = 'hx-mbar';
+    bar.innerHTML = `<span class="hx-cnt"><b>01</b> / ${String(frames.length).padStart(2, '0')}</span><span class="hx-mdots">${frames.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span><span class="hx-swipe">Swipe</span>`;
+    intro.after(rail, bar);
+    const cards = $$('.hx-card', rail), dots = $$('.hx-mdots i', bar), cnt = $('.hx-cnt b', bar);
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const c = e.target, on = e.intersectionRatio > .6; c.classList.toggle('in', on);
+      const v = $('video', c); if (v) { if (on) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }
+      if (on) { const i = cards.indexOf(c); dots.forEach((d, j) => d.classList.toggle('on', j === i)); cnt.textContent = String(i + 1).padStart(2, '0'); bar.classList.add('used'); }
+    }), { root: rail, threshold: [0, .6, 1] });
+    cards.forEach(c => io.observe(c));
+    const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { root.classList.add('hx-seen'); io2.disconnect(); } }), { threshold: .3 });
+    io2.observe(intro);
+    st = { start: 0, end: 0 };
+  } else
   st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
     // first the title, then the full stop opens like a lens onto the hall
     const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));

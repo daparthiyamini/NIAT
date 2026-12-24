@@ -1928,3 +1928,52 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
   .tr-after .tr-card h4{font-size:clamp(22px,min(2.1vw,3.6vh),32px);margin-bottom:clamp(10px,1.6vh,18px)}
   .tr-after .tr-card li{padding:clamp(5px,1vh,10px) 0;font-size:clamp(13px,1.8vh,15px)}
 }
+
+/* ===== phone: the hall of fame as a swipe row of exhibit cards, no locked scroll ===== */
+@media (max-width:760px){
+  .hx-mob .hx{height:auto!important}
+  .hx-mob .hx-stage{position:relative;height:auto;display:block;padding:76px 0 46px;overflow:hidden}
+  .hx-mob .hx-amb,.hx-mob .hx-vig,.hx-mob .hx-frames,.hx-mob .hx-side,.hx-mob .hx-index{display:none!important}
+  .hx-mob .hx-intro{position:relative;inset:auto;-webkit-mask:none;mask:none;visibility:visible!important;background:none;padding:6px 0 26px}
+  .hx-mob .hx-it{transform:none!important}
+  .hx-mob .hx-it>*{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1),filter .8s}
+  .hx-mob.hx-seen .hx-it>*{opacity:1;transform:none;filter:none}
+  .hx-mob.hx-seen .hx-it>:nth-child(2){transition-delay:.12s}.hx-mob.hx-seen .hx-it>:nth-child(3){transition-delay:.24s}
+  .hx-mob .hx-it .eyebrow{opacity:1}
+  .hx-mob .hx-title{font-size:clamp(40px,12vw,56px)}
+  .hx-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 8vw 10px;overscroll-behavior-x:contain}
+  .hx-rail::-webkit-scrollbar{display:none}
+  .hx-card{flex:0 0 84vw;scroll-snap-align:center;display:flex;flex-direction:column;border-radius:18px;padding:14px 14px 18px;background:linear-gradient(180deg,rgba(40,30,14,.85),rgba(16,12,7,.92));border:1px solid rgba(231,196,106,.28);box-shadow:0 24px 50px rgba(0,0,0,.45);
+    transform:scale(.93);opacity:.55;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  .hx-card.in{transform:none;opacity:1}
+  .hx-card .hx-frame{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
+  .hx-card .hx-mat{height:auto;width:100%;aspect-ratio:5/4}
+  .hx-card .hx-plaque{margin-top:12px;min-width:0;width:100%}
+  .hx-card .hx-plaque small{display:none}
+  .hx-card .hx-text{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto;margin-top:14px}
+  .hx-card .hx-text h3{font-size:22px;line-height:1.15}
+  .hx-card .hx-big{margin:6px 0 4px}
+  .hx-card .hx-why{margin-top:10px}
+  .hx-card .hx-why dl dt:first-of-type,.hx-card .hx-why dl dd:first-of-type{display:none}
+  .hx-card.in .hx-media::after{animation:sheen 1.6s .2s cubic-bezier(.2,.8,.2,1)}
+  .hx-mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 8vw 0;font:600 12px/1 var(--m);color:rgba(247,231,188,.7);letter-spacing:.12em}
+  .hx-cnt b{color:#F7E7BC}
+  .hx-mdots{display:flex;gap:5px}.hx-mdots i{width:6px;height:6px;border-radius:3px;background:rgba(231,196,106,.3);transition:width .35s,background .35s}.hx-mdots i.on{width:20px;background:#E7C46A}
+  .hx-swipe{animation:swipehint 1.8s ease-in-out infinite}.hx-mbar.used .hx-swipe{opacity:.35;animation:none}
+  @keyframes swipehint{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+}
+
+/* phones: locked stages are as tall as the screen you can actually see, not the space behind Safari's toolbar */
+@supports (height:100svh){@media (max-width:760px){
+  .stage,.life-pin,.atlas-stage,.cur-pin,.hf-stage,.hx-stage{height:100svh}
+  .hx-mob .hx-stage{height:auto}
+}}
+@media (max-width:760px){
+  .hx-card{padding:12px 12px 16px}
+  .hx-card .hx-mat{aspect-ratio:16/11}
+  .hx-card .hx-plaque{margin-top:10px;padding:8px 12px}.hx-card .hx-plaque b{font-size:14px}
+  .hx-card .hx-text{margin-top:10px}
+  .hx-card .hx-text h3{font-size:20px}
+  .hx-card .hx-why blockquote{font-size:15px;line-height:1.35}
+  .hx-card .hx-why dd{font-size:12.5px;line-height:1.4}
+}
