@@ -457,7 +457,7 @@ function hiring() {
   // the logo wall: four rows drifting in opposite directions
   const L = ['google', 'accenture', 'deloitte', 'amazon', 'bank-of-america', 'bosch', 'nvidia', 'samsung', 'infosys', 'tcs', 'jio', 'tech-mahindra', 'goldman-sachs', 'oracle', 'wipro', 'apollo', 'sap', 'capgemini',
     'cyient', 'hcl', 'tata-elxsi', 'needl-ai', 'fareportal', 'cognizant', 'cgi', 'merkle', 'mindtree', 'delhivery', 'fractal', 'napier', 'gep', 'prodapt', 'tanla', 'globallogic', 'ntt-data'];
-  const rows = [0, 1, 2, 3].map(r => L.filter((_, k) => k % 4 === r));
+  const rows = [0, 1, 2].map(r => L.filter((_, k) => k % 3 === r));
   $('#logowall').innerHTML = rows.map((r, k) => {
     const cells = r.map(n => `<span class="lw"><img src="img/logos/${n}.svg" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`).join('');
     return `<div class="lw-row${k % 2 ? ' rev' : ''}" style="--d:${36 + k * 6}s"><div class="lw-track">${cells}${cells.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>`;

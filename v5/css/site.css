@@ -1283,3 +1283,21 @@ em{font-style:normal;color:var(--red)}
 @media (max-width:760px){.cc-frame{padding:20px 18px 16px}.cc-title{letter-spacing:.22em}.cc-for{font-size:13.5px}.cc-sig em{min-width:80px;font-size:18px}.cc-slot{width:64px;height:64px}.cc-stamp{width:96px;height:120px;margin:-48px 0 0 -48px}.cc-stamp::after{left:8px;width:80px;height:80px}}
 .cert-art{height:520px}@media (max-width:900px){.cert-art{height:480px}}
 @media (max-width:760px){.certc.c1{inset:18px 14px 24px 8px}}
+
+/* hiring network: compact, higher contrast */
+.sec.hiring{padding:clamp(64px,8vw,96px) 0 clamp(40px,5vw,56px);background:radial-gradient(60% 80% at 0% 0%,rgba(255,178,24,.10),transparent 60%),radial-gradient(50% 70% at 100% 100%,rgba(161,29,33,.22),transparent 60%),linear-gradient(160deg,#0E1630,#070B18)}
+.hire-top{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;margin-bottom:clamp(30px,4vw,44px)}
+.hire-big{display:block;margin:6px 0 0}
+.hire-n{display:block;font-size:clamp(72px,9vw,136px);line-height:.9;background:linear-gradient(180deg,#fff,#FFE3A3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hire-big p{max-width:440px;margin:16px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:rgba(255,255,255,.9)}
+.hire-stats{margin:0;grid-template-columns:1fr;gap:0;border-top:1px solid rgba(255,255,255,.18)}
+.hire-stats li{flex-direction:row;align-items:center;gap:20px;padding:18px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.18);border-radius:0;background:none}
+.hire-stats b{flex:0 0 clamp(120px,11vw,160px);font-size:clamp(28px,2.6vw,38px);color:#FFC24D}
+.hire-stats span{font-size:15px;line-height:1.45;color:rgba(255,255,255,.88)}
+.logo-wall{gap:10px;margin:0 0 22px}
+.lw-track{gap:10px}
+.lw{width:150px;height:64px;padding:12px 18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.lw img{max-height:32px}
+.hiring .fine{color:rgba(255,255,255,.62);margin:0}
+@media (max-width:900px){.hire-top{grid-template-columns:1fr}.hire-stats b{flex-basis:96px}}
+@media (max-width:760px){.lw{width:118px;height:52px;padding:10px 14px}.lw img{max-height:26px}}
