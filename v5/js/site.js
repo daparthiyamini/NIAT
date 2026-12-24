@@ -453,9 +453,9 @@ function how() {
   const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
   const threads = () => {
     const r = art.getBoundingClientRect(); if (!r.width) return;
-    const hx = r.width * .5, hy = r.height * .5;
+    const hx = r.width * .5, hy = r.height * (art.classList.contains('has-photo') ? .4 : .5);
     svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+    svgT.innerHTML = $$('.qs li', art).filter(li => li.offsetWidth).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
       const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
       return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
   };
@@ -617,9 +617,9 @@ function track() {
   const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
   const threads = () => {
     const r = art.getBoundingClientRect(); if (!r.width) return;
-    const hx = r.width * .5, hy = r.height * .5;
+    const hx = r.width * .5, hy = r.height * (art.classList.contains('has-photo') ? .4 : .5);
     svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+    svgT.innerHTML = $$('.qs li', art).filter(li => li.offsetWidth).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
       const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
       return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
   };

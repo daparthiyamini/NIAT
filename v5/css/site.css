@@ -1845,3 +1845,22 @@ em{font-style:normal;color:var(--red)}
 }
 @media (prefers-reduced-motion:reduce){.hero-h .hh-a,.hero-h .rot,.cover-in .hero-cta{animation:none}}
 @media (min-width:761px){.cover-in .hero-cta{gap:14px;margin-top:38px}.cover-in .hero-cta .btn{padding:17px 32px;font-size:17px;border-radius:12px}}
+
+/* without NIAT: a real student, threads of worry rising, the questions around him */
+.tr-art.has-photo .sad{display:none}
+.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;
+  -webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent);animation:photobreath 9s ease-in-out infinite}
+@keyframes photobreath{50%{transform:scale(1.03)}}
+.tr-art.has-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,16,14,.25),transparent 30%,transparent 70%,rgba(20,16,14,.35))}
+.tr-art.has-photo .threads path{stroke:rgba(255,255,255,.6)}
+.tr-art.has-photo .qs{z-index:2}
+.tr-art.has-photo .qs li{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (max-width:760px){.tr-photo{object-position:50% 44%;-webkit-mask:none;mask:none}.tr-art.has-photo{height:340px}}
+@media (prefers-reduced-motion:reduce){.tr-photo{animation:none}}
+@media (max-width:760px){
+  .tr-art.has-photo{height:380px}
+  .tr-art.has-photo .qs{inset:3% 3% 40%}
+  .tr-art.has-photo .qs li{font-size:10.5px;padding:6px 9px;max-width:46%}
+  .tr-art.has-photo .qs li:nth-child(n+5){display:none}
+}
+@media (max-width:760px){.tr-art.has-photo .tr-photo{display:block}}
