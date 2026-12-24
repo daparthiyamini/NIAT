@@ -408,11 +408,23 @@ function how() {
   // First a beat to read "without", then the sweep, then a beat to read "with", and only then the page moves on.
   ScrollTrigger.matchMedia({
     '(min-width: 761px)': () => ScrollTrigger.create({
-      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 2.2), pin: true, pinSpacing: true, anticipatePin: 1,
-      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .22, .86)))); },
+      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 3), pin: true, pinSpacing: true, anticipatePin: 1,
+      // read "without", sweep to "with", read it, then both stories slide apart to sit side by side
+      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .16, .58)))); stage.classList.toggle('split', s.progress > .7); },
     }),
     '(max-width: 760px)': () => ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(s.progress < .5 ? 100 : 0); } }),
   });
+  // threads run from the student's head out to every question on their mind
+  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
+  const threads = () => {
+    const r = art.getBoundingClientRect(); if (!r.width) return;
+    const hx = r.width * .5, hy = r.height * .5;
+    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
+      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
+  };
+  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
   const tick = () => {
     requestAnimationFrame(tick);
     x += (target - x) * .16;
@@ -566,6 +578,17 @@ function track() {
   $('#plnext').addEventListener('click', () => { band.scrollBy({ left: 280, behavior: 'smooth' }); pause(); });
   $('#plprev').addEventListener('click', () => { band.scrollBy({ left: -280, behavior: 'smooth' }); pause(); });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(band);
+  // threads run from the student's head out to every question on their mind
+  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
+  const threads = () => {
+    const r = art.getBoundingClientRect(); if (!r.width) return;
+    const hx = r.width * .5, hy = r.height * .5;
+    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
+      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
+  };
+  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
   const tick = () => {
     requestAnimationFrame(tick);
     const third = tr.scrollWidth / 3;
