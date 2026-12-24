@@ -631,12 +631,15 @@ function talk() {
 
 /* ================= final: a crowd in black and white, one NIATian in colour ================= */
 function paid() {
-  // the stipend board: a spotlight on one NIATian, and a ledger of every intern, sorted by what they earned
+  // the stipend board: a spotlight on one NIATian, and a ledger of every intern: the stipend, the period, the company
   const num = s => { const m = String(s).match(/[\d,]+/g); return m ? +m[m.length - 1].replace(/,/g, '') : 0; };
-  const all = D.interns.map(([img, n, role, amt, dur]) => ({ img, n, role, amt, dur, k: /backend/i.test(role) ? 'Backend' : /full|mern/i.test(role) ? 'Full stack' : 'SDE, AI and more' }))
-    .concat(D.earners.map(([img, n, amt]) => ({ img, n, role: 'Total across internships', amt, dur: '', k: 'Top earners' })))
-    .map(x => ({ ...x, v: num(x.amt) })).sort((a, b) => b.v - a.v);
-  const max = all[0].v, board = $('#paidboard'), spot = $('.pb-spot', board), list = $('.pb-rows', board), tabs = $('.pb-tabs', board);
+  const CO = D.company || {};
+  const period = dur => dur ? dur.replace(/\s*months?$/, '').trim() + (/^1$/.test(dur.replace(/\s*months?$/, '').trim()) ? '-month' : '-month') + ' internship' : 'Total stipend earned';
+  const all = D.interns.map(([img, n, role, amt, dur]) => ({ img, n, role: role.replace(/,\s*[^,]+$/, ''), amt, dur, k: /backend/i.test(role) ? 'Backend' : /full|mern/i.test(role) ? 'Full stack' : 'SDE, AI and more' }))
+    .concat(D.earners.map(([img, n, amt]) => ({ img, n, role: 'Across internships', amt, dur: '', k: 'Top earners' })))
+    .map(x => ({ ...x, v: num(x.amt), co: CO[x.n] || ['', ''], per: period(x.dur) })).sort((a, b) => b.v - a.v);
+  const logo = (c, cls) => c[1] ? `<span class="${cls}"><img src="img/clogo/${c[1]}" alt="${esc(c[0])}" loading="lazy"></span>` : c[0] ? `<span class="${cls} txt">${esc(c[0])}</span>` : '';
+  const board = $('#paidboard'), spot = $('.pb-spot', board), list = $('.pb-rows', board), tabs = $('.pb-tabs', board);
   const TABS = ['All', 'Top earners', 'Backend', 'Full stack', 'SDE, AI and more'];
   tabs.innerHTML = TABS.map((t, i) => `<button type="button" class="${i ? '' : 'on'}" data-k="${t}">${t}<small>${i ? all.filter(x => x.k === t).length : all.length}</small></button>`).join('');
   let rows = [], cur = -1, hold = false, timer;
@@ -645,20 +648,21 @@ function paid() {
     rows.forEach((r, j) => r.el.classList.toggle('on', j === i));
     const months = Math.min(12, num(x.dur.split('–').pop()) || 0);
     spot.innerHTML = `<div class="pb-img"><img src="${IMG(x.img)}" alt="${esc(x.n)}"></div>
-      <figcaption><span class="pb-role">${esc(x.role)}</span><b>${esc(x.n)}</b>
-      <p class="pb-amt">${esc(x.amt)}</p>
-      ${months ? `<div class="pb-months" style="--m:${months}">${'<i></i>'.repeat(months)}</div><small>${esc(x.dur)} of paid work</small>` : '<small>Earned across internships, while still studying</small>'}</figcaption>`;
+      <figcaption>${logo(x.co, 'pb-logo big')}<b>${esc(x.n)}</b><span class="pb-role">${esc(x.role)}${x.co[0] ? ' · ' + esc(x.co[0]) : ''}</span>
+      <p class="pb-amt">${esc(x.amt)}</p><p class="pb-per">${esc(x.per)}</p>
+      ${months ? `<div class="pb-months">${'<i></i>'.repeat(months)}</div>` : ''}</figcaption>`;
   };
   const render = k => {
     const xs = all.filter(x => k === 'All' || x.k === k);
-    list.innerHTML = xs.map(x => `<li tabindex="0"><img src="${IMG(x.img)}" alt="" loading="lazy"><div class="pb-who"><b>${esc(x.n)}</b><span>${esc(x.role)}${x.dur ? ' · ' + esc(x.dur) : ''}</span></div>
-      <div class="pb-bar"><i style="--w:${(x.v / max * 100).toFixed(1)}%"></i></div><em>${esc(x.amt)}</em></li>`).join('');
+    list.innerHTML = xs.map(x => `<li tabindex="0"><img src="${IMG(x.img)}" alt="" loading="lazy">
+      <div class="pb-who"><b>${esc(x.n)}</b><span>${esc(x.role)}</span></div>
+      <div class="pb-co">${logo(x.co, 'pb-logo')}</div>
+      <div class="pb-pay"><em>${esc(x.amt)}</em><small>${esc(x.per)}</small></div></li>`).join('');
     rows = $$('li', list).map((el, i) => ({ el, x: xs[i] }));
     rows.forEach((r, i) => { const go = () => { hold = true; show(i); }; r.el.addEventListener('pointerenter', go); r.el.addEventListener('focus', go); r.el.addEventListener('click', go); });
     cur = -1; show(0); list.scrollTop = 0;
-    requestAnimationFrame(() => list.classList.add('drawn'));
   };
-  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', tabs).forEach(t => t.classList.toggle('on', t === b)); list.classList.remove('drawn'); hold = false; render(b.dataset.k); });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', tabs).forEach(t => t.classList.toggle('on', t === b)); hold = false; render(b.dataset.k); });
   list.addEventListener('pointerleave', () => { hold = false; });
   render('All');
   // while nobody is pointing at it, the spotlight walks down the board
