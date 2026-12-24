@@ -554,7 +554,7 @@ function trust() {
   gsap.from('.arch', { yPercent: 18, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   gsap.from('.adv-q', { y: 40, opacity: 0, duration: 1, delay: .3, ease: 'power3.out', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   // the front page: briefs set like a newspaper column, pieces settle in as you arrive
-  $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
+  if ($('#briefs')) $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
   if ($('#paper')) gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
 }
 
@@ -769,5 +769,68 @@ function dial() {
 roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+function achievements() {
+  // THE NIAT TIMES: every win as a clean front page. Latest on the ticker, the biggest as stories, all of them in brief, the press at the foot.
+  const root = $('#achroot'), S = Object.fromEntries(D.spot.map(x => [x.id, x]));
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const why = x => `<aside class="tm-why"><b>Why it matters</b><p><i>What it is.</i> ${esc(x.what)}</p><p><i>Why it’s rare.</i> ${esc(x.rare)}</p></aside>`;
+  const TICK = [['Nov ’26', 'ICPC: 12 NIATians, 4 teams qualify for the Regionals'], ['Sep ’26', 'Vedant Malode: ₹1.2 lakh US stipend at OpenTelemetry'], ['Oct ’26', 'Vaibhavi signs with Deccan AI as an SDE intern, in 2nd year'],
+    ['Oct ’26', 'IEEE Ignite, Jaipur: NIATians take winner and runner-up'], ['Oct ’26', 'First prize at ITECHNO ’26'], ['Oct ’26', 'Second prize at Hacktoberfest']];
+  const tick = TICK.map(([d, t]) => `<span><em>${d}</em>${esc(t)}</span>`).join('<i>◆</i>');
+  const story = (id, head, cls = '') => { const x = S[id]; return `<article class="tm-st ${cls}" data-id="${id}">
+      <p class="tm-kick">${esc(x.cat)} · ${esc(x.when)}</p><h3>${head}</h3>
+      ${x.img ? `<figure><img src="${IMG(x.img)}" alt="" loading="lazy"><figcaption>${esc(x.who)}</figcaption></figure>` : `<p class="tm-fig">${esc(x.big)}<small>${esc(x.unit)}</small></p><p class="tm-who">${esc(x.who)}</p>`}
+      <p class="tm-body">${esc(x.why)}</p>${why(x)}</article>`; };
+  const ORDER = ['icpc', 'vedant', 'vaibhavi', 'aastha', 'buildathon', 'gsoc', 'editco', 'ieee', 'itechno', 'hacktober', 'duggu', 'avinash', 'lmih', 'webaura', 'neuronexas'];
+  const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon, with NxtWave (NIAT)'], ['Collaboration', 'BASE44', 'The AI app-building platform, in every NIATian’s kit'],
+    ['Recognised', 'World Economic Forum', 'NxtWave named a Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
+  root.innerHTML = `<div class="times">
+    <header class="tm-mast">
+      <div class="tm-top"><span>Vol. IV · Student achievements edition</span><span>Est. 2023 · Hyderabad</span><span>Price: one good idea</span></div>
+      <h2 class="tm-title">The NIAT Times</h2>
+      <div class="tm-date"><span>${today}</span><span>All the wins that matter, in one place</span><span>200+ paid interns · ₹2.92 Cr+ · 2,080+ projects</span></div>
+    </header>
+    <div class="tm-tick" aria-label="Latest highlights"><b>Latest</b><div class="tm-tick-in"><div class="tm-tick-run">${tick}<i>◆</i>${tick}<i>◆</i></div></div></div>
+    <div class="tm-front">
+      <article class="tm-lead" data-id="icpc">
+        <p class="tm-kick">Competitive programming · ICPC Regionals · Nov ’26</p>
+        <h3>Twelve NIATians, four teams, one stage: the ICPC Regionals</h3>
+        <p class="tm-deck">From Amritapuri to Kanpur, Bengaluru and Sri Lanka, NIAT sent four teams into the world’s oldest university programming contest.</p>
+        <figure><img src="img/icpc-amritapuri-bengaluru.webp" alt="NIATian ICPC team" loading="lazy"><figcaption>ICPC Amritapuri &amp; Bengaluru team. Regionals: Amritapuri · Kanpur · Bengaluru · Sri Lanka.</figcaption></figure>
+        <div class="tm-cols one"><p>${esc(S.icpc.why)} Four teams, from four regional sites, in a single season.</p></div>
+        ${why(S.icpc)}
+      </article>
+      <div class="tm-right">
+        ${story('vedant', '₹1.2 lakh, paid from the US, in second year', 'tm-pic')}
+        ${story('vaibhavi', 'Signed: an SDE internship at Deccan AI', 'tm-pic tm-sm')}
+      </div>
+    </div>
+    <div class="tm-band">
+      ${story('aastha', 'Selected by ISRO for the Bharatiya Antariksh Hackathon')}
+      ${story('buildathon', 'NIATians win ₹3.5 lakh at India’s largest GenAI buildathon')}
+      ${story('gsoc', 'Into Google Summer of Code')}
+      ${story('editco', 'Four 2nd-years, one agency, ₹30 lakh+')}
+    </div>
+    <div class="tm-brief">
+      <div class="tm-list"><h4>In brief: every win this year</h4><p class="tm-hint">Hover any line to read why it matters.</p>
+        <ol>${ORDER.map(id => { const x = S[id]; return `<li data-id="${id}" tabindex="0"><span class="c">${esc(x.cat)}</span><span class="h">${esc(x.h)}</span><span class="b">${esc(x.big)}</span></li>`; }).join('')}</ol></div>
+      <aside class="tm-ex" id="tmex" aria-live="polite"></aside>
+    </div>
+    <div class="tm-press">
+      <div class="tm-collab">${COLLAB.map(([k, b, t]) => `<div class="tm-ad"><span>${k}</span><b>${b}</b><p>${t}</p></div>`).join('')}</div>
+      <div class="tm-news"><h4>Also in the news</h4><ol>${D.media.map(([d, t]) => `<li><time>${esc(d)}</time><span>${esc(t)}</span></li>`).join('')}</ol></div>
+    </div>
+    <footer class="tm-foot"><span>Continued: NIATians who are already getting paid</span><a href="#paid">Read the internships page →</a></footer>
+  </div>`;
+  // the explainer column follows whatever you point at in the brief
+  const ex = $('#tmex'), list = $$('.tm-list li', root);
+  const show = id => { const x = S[id]; list.forEach(l => l.classList.toggle('on', l.dataset.id === id));
+    ex.innerHTML = `<p class="tm-kick">The explainer</p><h5>${esc(x.h)}</h5><p class="tm-exfig">${esc(x.big)} <small>${esc(x.unit)}</small></p><p><b>What it is.</b> ${esc(x.what)}</p><p><b>Why it’s rare.</b> ${esc(x.rare)}</p><p class="tm-exwho">${esc(x.who)}</p>`;
+    ex.classList.remove('flip'); void ex.offsetWidth; ex.classList.add('flip'); };
+  list.forEach(l => { l.addEventListener('pointerenter', () => show(l.dataset.id)); l.addEventListener('focus', () => show(l.dataset.id)); });
+  show('gsoc');
+  window.achFocus = id => { const el = $(`.tm-st[data-id="${id}"], .tm-lead[data-id="${id}"]`, root) || $(`.tm-list li[data-id="${id}"]`, root); if (!el) return lenis.scrollTo('#key');
+    lenis.scrollTo(el, { offset: -120, duration: 1.4 }); if (el.matches('li')) show(id); setTimeout(() => { el.classList.add('ping'); setTimeout(() => el.classList.remove('ping'), 1600); }, 900); };
+  if (!still) gsap.from($$('.tm-mast, .tm-tick, .tm-lead, .tm-right > *, .tm-band > *, .tm-brief, .tm-press', root), { y: 36, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: root, start: 'top 75%' } });
+}
 })();
-function achievements() {}
