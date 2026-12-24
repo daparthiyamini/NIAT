@@ -647,10 +647,11 @@ function paid() {
     if (i === cur || !rows[i]) return; cur = i; const x = rows[i].x;
     rows.forEach((r, j) => r.el.classList.toggle('on', j === i));
     const months = Math.min(12, num(x.dur.split('–').pop()) || 0);
+    spot.dataset.k = x.k;
     spot.innerHTML = `<div class="pb-img"><img src="${IMG(x.img)}" alt="${esc(x.n)}"></div>
       <figcaption>${logo(x.co, 'pb-logo big')}<b>${esc(x.n)}</b><span class="pb-role">${esc(x.role)}${x.co[0] ? ' · ' + esc(x.co[0]) : ''}</span>
       <p class="pb-amt">${esc(x.amt)}</p><p class="pb-per">${esc(x.per)}</p>
-      ${months ? `<div class="pb-months">${'<i></i>'.repeat(months)}</div>` : ''}</figcaption>`;
+      ${months ? `<div class="pb-months">${'<i></i>'.repeat(months)}</div><p class="pb-pm">≈ ₹${Math.round(x.v / months).toLocaleString('en-IN')} every month</p>` : ''}</figcaption><span class="pb-glare"></span>`;
   };
   const render = k => {
     const xs = all.filter(x => k === 'All' || x.k === k);
@@ -664,6 +665,24 @@ function paid() {
   };
   tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', tabs).forEach(t => t.classList.toggle('on', t === b)); hold = false; render(b.dataset.k); });
   list.addEventListener('pointerleave', () => { hold = false; });
+  // hover: the card leans to the cursor, a light follows it, and the cursor leaves a trail of that internship's own marks
+  const MARKS = { Backend: ['{ }', 'API', 'SQL', '200 OK', 'GET /', 'db'], 'Full stack': ['</>', 'npm', 'UI', 'API', 'div', 'git'], 'SDE, AI and more': ['AI', 'fn()', 'ML', '∑', '0 1', '=>'], 'Top earners': ['₹', '₹', '₹', '₹'] };
+  let last = 0;
+  if (matchMedia('(hover:hover)').matches && !still) {
+    spot.addEventListener('pointermove', e => {
+      const r = spot.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      spot.style.setProperty('--mx', px * 100 + '%'); spot.style.setProperty('--my', py * 100 + '%');
+      spot.style.transform = `perspective(1100px) rotateY(${(px - .5) * 7}deg) rotateX(${(.5 - py) * 6}deg)`;
+      const now = performance.now(); if (now - last < 90) return; last = now;
+      const set = MARKS[spot.dataset.k] || MARKS.Backend, m = document.createElement('i');
+      m.className = 'pb-trail' + (spot.dataset.k === 'Top earners' ? ' coin' : '');
+      m.textContent = set[Math.random() * set.length | 0];
+      m.style.left = e.clientX - r.left + 'px'; m.style.top = e.clientY - r.top + 'px'; m.style.setProperty('--dx', (Math.random() - .5) * 60 + 'px');
+      spot.appendChild(m); setTimeout(() => m.remove(), 1100);
+    });
+    spot.addEventListener('pointerenter', () => { spot.classList.add('hov'); hold = true; });
+    spot.addEventListener('pointerleave', () => { spot.classList.remove('hov'); spot.style.transform = ''; hold = false; });
+  }
   render('All');
   // while nobody is pointing at it, the spotlight walks down the board
   const io = new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting && !still) timer = setInterval(() => { if (!hold) show((cur + 1) % Math.min(rows.length, 8)); }, 3200); });
