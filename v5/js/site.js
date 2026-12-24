@@ -350,43 +350,72 @@ function spotlight() {
 }
 
 /* ================= 5 · life: photos and real fest clips fly into place ================= */
-const LIFE = [ // photos and clips from niatindia.com's Life of NIATians
-  { v: 'dance-performance', cap: 'Fest night performance', at: [1, 1, 2, 2] },
+const LIFE_FESTS = [ // photos and clips from niatindia.com's Life of NIATians
+  { v: 'life-dance-performance', cap: 'Fest night performance', at: [1, 1, 2, 2] },
   { img: 'life/l02', cap: 'Fest day, the whole crew', at: [3, 1, 1, 1] },
   { img: 'life/l05', cap: 'Photo booth, mid-fest', at: [4, 1, 1, 1] },
   { img: 'life/l06', cap: 'Live drums on the fest stage', at: [5, 1, 2, 1] },
-  { v: 'navvari-dance-slowmo', cap: 'Navvari dance', at: [7, 1, 1, 2] },
+  { v: 'life-navvari-dance-slowmo', cap: 'Navvari dance', at: [7, 1, 1, 2] },
   { img: 'life/l01', cap: 'Navratri on campus', at: [3, 2, 2, 1] },
   { img: 'life/l03', cap: 'Dandiya on the lawns', at: [5, 2, 1, 1] },
   { img: 'life/l04', cap: 'The Navratri squad', at: [6, 2, 1, 1] },
   { img: 'life/l07', cap: 'Garba, dressed for it', at: [1, 3, 1, 1] },
-  { v: 'garba', cap: 'Garba night', at: [2, 3, 2, 1] },
+  { v: 'life-garba', cap: 'Garba night', at: [2, 3, 2, 1] },
   { img: 'life/l08', cap: 'Concert night', at: [4, 3, 1, 1] },
-  { v: 'ramp-walk', cap: 'Fashion walk', at: [5, 3, 3, 1] },
+  { v: 'life-ramp-walk', cap: 'Fashion walk', at: [5, 3, 3, 1] },
 ];
+const LIFE_HACK = [ // contests, hackathons and buildathons NIATians took part in
+  { v: 'ach-v2', cap: 'GenAI Buildathon grand finale, first runner-up', at: [1, 1, 2, 2] },
+  { img: 'icpc-kanpur', cap: 'ICPC regionals, Kanpur', at: [3, 1, 1, 2] },
+  { img: 'itechno', cap: 'iTechno ’26 at Takshashila University', at: [4, 1, 2, 1] },
+  { img: 'hacktober', cap: 'Hacktoberfest 2025', at: [6, 1, 1, 1] },
+  { img: 'icpc-srilanka', cap: 'ICPC, Sri Lanka', at: [7, 1, 1, 2] },
+  { img: 'ieeeRun', cap: 'IEEE hackathon, on stage', at: [4, 2, 2, 1] },
+  { img: 'icpc-amritapuri-kanpur', cap: 'ICPC Amritapuri and Kanpur', at: [6, 2, 1, 1] },
+  { img: 'icpc-amritapuri-bengaluru', cap: 'ICPC Amritapuri and Bengaluru', at: [1, 3, 1, 1] },
+  { v: 'ach-v3', cap: 'Pitching to EditCo Media', at: [2, 3, 4, 1] },
+  { img: 'ieeeWin', cap: 'IEEE hackathon winners', at: [6, 3, 2, 1] },
+];
+const LIFE_CAMPUS = [ // the campuses NIATians study at
+  { img: 'campus-3', cap: 'A NIAT partner campus', at: [1, 1, 4, 2] },
+  { img: 'campus-1', cap: 'Green, quiet, built to study in', at: [5, 1, 3, 2] },
+  { v: 'ach-v1', cap: 'Classmates, cheering each other on', at: [1, 3, 3, 1] },
+  { img: 'campus-2', cap: 'Where the day starts', at: [4, 3, 4, 1] },
+];
+const LIFE_TABS = [['Fests & festivals', LIFE_FESTS], ['Hackathons & contests', LIFE_HACK], ['Campus', LIFE_CAMPUS]];
 function life() {
   const el = $('#mosaic'), chips = $('#lifechips');
-  el.innerHTML = LIFE.map(it => {
-    const [c, r, cs, rs] = it.at;
-    const media = it.v
-      ? `<video src="vid/life-${it.v}.mp4" poster="vid/life-${it.v}.webp" muted loop playsinline preload="none" aria-label="${esc(it.cap)}"></video>`
-      : `<img src="${IMG(it.img)}" alt="${esc(it.cap)}" loading="lazy">`;
-    return `<figure class="tile" tabindex="0" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}">${media}<figcaption>${esc(it.cap)}</figcaption></figure>`;
-  }).join('');
   // clips play only while you can see them, silently, like GIFs
   const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }), { threshold: .2 });
-  if (!still) $$('video', el).forEach(v => vio.observe(v));
-  chips.remove();
+  const draw = list => {
+    el.innerHTML = list.map(it => {
+      const [c, r, cs, rs] = it.at;
+      const media = it.v
+        ? `<video src="vid/${it.v}.mp4" poster="vid/${it.v}.webp" muted loop playsinline preload="none" aria-label="${esc(it.cap)}"></video>`
+        : `<img src="${IMG(it.img)}" alt="${esc(it.cap)}" loading="lazy">`;
+      return `<figure class="tile" tabindex="0" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}">${media}<figcaption>${esc(it.cap)}</figcaption></figure>`;
+    }).join('');
+    if (!still) $$('video', el).forEach(v => vio.observe(v));
+  };
+  draw(LIFE_FESTS);
+  // tabs switch what the collage shows: the tiles fade out and the new set deals in
+  chips.classList.add('life-tabs');
+  chips.innerHTML = LIFE_TABS.map(([t, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" aria-pressed="${!i}" data-i="${i}">${t}<small>${l.length}</small></button>`).join('');
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
+    $$('button', chips).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    el.classList.add('swap');
+    setTimeout(() => { draw(LIFE_TABS[+b.dataset.i][1]); el.classList.remove('swap'); el.classList.add('deal'); setTimeout(() => el.classList.remove('deal'), 900); }, still ? 0 : 320);
+  });
   if (mobile() || still) return;
-  const tiles = $$('.tile', el);
-  const from = tiles.map((_, i) => ({ x: (Math.sin(i * 12.9) * 60), y: 40 + (i % 4) * 25, r: Math.sin(i * 7.7) * 14, s: .6 }));
+  const from = i => ({ x: (Math.sin(i * 12.9) * 60), y: 40 + (i % 4) * 25, r: Math.sin(i * 7.7) * 14, s: .6 });
   ScrollTrigger.create({
     trigger: '#life', start: 'top top', end: 'bottom bottom', scrub: true,
     onUpdate: s => {
       const k = seg(s.progress, 0, .7), e = 1 - Math.pow(1 - k, 3);
-      tiles.forEach((t, i) => {
-        const f = from[i], d = clamp(e * 1.25 - i * .022);
-        t.style.transform = `translate(${f.x * (1 - d)}vw,${f.y * (1 - d)}vh) rotate(${f.r * (1 - d)}deg) scale(${f.s + (1 - f.s) * d})`;
+      $$('.tile', el).forEach((t, i) => {
+        const f = from(i), d = clamp(e * 1.25 - i * .022);
+        t.style.transform = d >= 1 ? '' : `translate(${f.x * (1 - d)}vw,${f.y * (1 - d)}vh) rotate(${f.r * (1 - d)}deg) scale(${f.s + (1 - f.s) * d})`;
       });
     },
   });
