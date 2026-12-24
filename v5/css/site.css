@@ -1763,3 +1763,21 @@ em{font-style:normal;color:var(--red)}
   .hire-stats span{font-size:14px!important}
   .lw{width:124px!important;height:58px!important;padding:0 12px!important;border-radius:12px!important}
 }
+
+/* phones: locked stages are as tall as the screen you can actually see, not the space behind Safari's toolbar */
+@supports (height:100svh){@media (max-width:760px){
+  .stage,.life-pin,.atlas-stage,.cur-pin,.hf-stage,.hx-stage{height:100svh}
+  .hx-mob .hx-stage{height:auto}
+}}
+}}
+/* phone: the locked curriculum fits the visible screen, all three builds included */
+@media (max-width:760px){
+  .curric .cur{padding-top:70px}
+  .curric .cur-top .h2,.curric .cur-h{font-size:24px;margin-bottom:6px}
+  .curric .cur-top .eyebrow{display:none}
+  .curric .cur-anim{height:24svh;min-height:150px}
+  .curric .cur-name{font-size:42px;line-height:1}
+  .curric .cur-title{font-size:14px;margin:4px 0 8px}
+  .curric .ph-builds{gap:6px}
+  .curric .ph-builds span{padding:6px 10px;font-size:12px}
+}

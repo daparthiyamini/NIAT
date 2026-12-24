@@ -14,6 +14,8 @@ const mobile = () => innerWidth < 760;
 
 /* ---------- smooth scroll ---------- */
 gsap.registerPlugin(ScrollTrigger);
+// phones: the address bar showing or hiding must not re-measure the page and make locked sections jump
+ScrollTrigger.config({ ignoreMobileResize: true });
 const lenis = new Lenis({ lerp: .065, wheelMultiplier: .8, touchMultiplier: 1.4, smoothWheel: !still });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
@@ -45,8 +47,9 @@ ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', o
 // the story: 0-3 the rooftop and the drone, 3-6.5 the NIAT film with the outcomes as numbers
 // the map has its own section above the universities; it drives the same 3D world through t 3-6
 const atlas = $('#atlas'), atlasBeats = $$('[data-t]', atlas).map(el => { const [a, b] = el.dataset.t.split(',').map(Number); return { el, a, b }; });
-let atlasT = 3, atlasS = 3, mode = 'story';
-ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { const q = innerWidth < 761 ? .16 + s.progress * .84 : s.progress; atlasT = 3.18 + q * 2.8; } });
+const atlas0 = 3.18 + (innerWidth < 761 ? .34 * 2.8 : 0);
+let atlasT = atlas0, atlasS = atlas0, mode = 'story';
+ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { const q = innerWidth < 761 ? .34 + s.progress * .66 : s.progress; atlasT = 3.18 + q * 2.8; } });
 
 // rotating domains in the hero
 const rot = $$('#rot b'); let ri = 0;
