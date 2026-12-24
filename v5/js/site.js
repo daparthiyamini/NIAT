@@ -84,13 +84,12 @@ function coverTick(t) {
   cover.classList.toggle('gone', k >= .999);
   const w = W(); if (w) w.view = { x: 0, y: 0 };
 }
-// a number counts up the moment its chapter arrives
+// the number is there the moment its chapter arrives: no counting, just a quick rise into place
 function countIn(el) {
   const n = +el.dataset.n, pre = el.dataset.pre || '', suf = el.dataset.suf || '', dec = String(n).includes('.') ? 2 : 0;
+  el.textContent = pre + (dec ? n.toFixed(dec) : n.toLocaleString('en-IN')) + suf;
   if (still) return;
-  const t0 = performance.now();
-  const step = () => { const e = clamp((performance.now() - t0) / 1100); const v = n * (1 - Math.pow(1 - e, 3)); el.textContent = pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-IN')) + suf; if (e < 1) requestAnimationFrame(step); };
-  step();
+  el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise');
 }
 
 // four facts over the map, one at a time
@@ -457,9 +456,7 @@ function keyAch() {
 function hiring() {
   const n = $('#hiren');
   ScrollTrigger.create({ trigger: '#hiring', start: 'top 70%', once: true, onEnter: () => {
-    if (still) return; const t0 = performance.now();
-    const step = () => { const e = clamp((performance.now() - t0) / 1600); n.textContent = Math.round(3000 * (1 - Math.pow(1 - e, 3))).toLocaleString('en-IN') + '+'; if (e < 1) requestAnimationFrame(step); };
-    step();
+    if (still) return; n.classList.add('rise');
   } });
   // the logo wall: four rows drifting in opposite directions
   const L = ['google', 'accenture', 'deloitte', 'amazon', 'bank-of-america', 'bosch', 'nvidia', 'samsung', 'infosys', 'tcs', 'jio', 'tech-mahindra', 'goldman-sachs', 'oracle', 'wipro', 'apollo', 'sap', 'capgemini',
