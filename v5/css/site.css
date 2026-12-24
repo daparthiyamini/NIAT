@@ -1629,3 +1629,73 @@ em{font-style:normal;color:var(--red)}
 @keyframes lifedeal{from{opacity:0;transform:translateY(30px) scale(.94) rotate(-1.5deg)}to{opacity:1;transform:none}}
 @media (max-width:760px){.life-tabs{align-self:stretch;overflow-x:auto;flex-wrap:nowrap;border-radius:16px}.life-tabs .chip{white-space:nowrap}}
 @media (max-width:760px){.life-tabs{justify-content:flex-start;scrollbar-width:none}}
+
+/* section titles: word-by-word rise, underline drawn under the highlight, words lift on hover */
+.hwords .hwd{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(.45em) rotate(3deg);transform-origin:0 100%;
+  transition:opacity .7s var(--ease),filter .7s var(--ease),transform .8s var(--ease),color .3s;transition-delay:calc(var(--i) * 55ms + 80ms)}
+.hwords.hon .hwd{opacity:1;filter:none;transform:none}
+.hwords.hon .hwd:hover{transform:translateY(-.09em);transition-delay:0s;transition-duration:.25s}
+.hwords em{background:linear-gradient(90deg,currentColor,currentColor) 0 94%/0 .07em no-repeat;transition:background-size 1s var(--ease) .9s;padding-bottom:.04em}
+.hwords.hon em{background-size:100% .07em}
+.hwords em .hwd:hover{color:#F59E0B}
+.hwords:not(em) .hwd:hover{color:var(--red,#B91C1C)}
+.talk .hwords .hwd:hover,.dark .hwords .hwd:hover{color:#FFE7A8}
+@media (prefers-reduced-motion:reduce){.hwords .hwd{opacity:1;filter:none;transform:none;transition:none}.hwords em{background-size:100% .07em}}
+/* mobile: the map facts sit low and compact so India stays visible */
+.desk-only{display:inline}
+@media (max-width:760px){
+  .desk-only{display:none}
+  .beat-facts{bottom:max(14px,2.5vh)!important;padding:4px 14px!important}
+  .beat-facts .fact{padding:10px 0!important}.beat-facts .fact b{font-size:19px!important}.beat-facts .fact h3{font-size:12.5px!important;line-height:1.25}
+}
+@media (max-width:760px){.beat-facts{width:auto!important;max-width:none!important;left:14px!important;right:14px!important}}
+/* ===== mobile first pass: shorter sections, swipe rows instead of tall grids, nothing overlapping ===== */
+@media (max-width:760px){
+  /* achievements wall: two swipeable rows instead of five screens of frames */
+  .fame{padding:22px 0 18px;margin-left:calc(var(--pad) * -1);margin-right:calc(var(--pad) * -1);border-radius:0}
+  .fame::before{left:20px;right:20px}
+  .fame-wall{grid-template-columns:none!important;grid-auto-flow:column!important;grid-template-rows:repeat(2,190px);grid-auto-columns:64vw;grid-auto-rows:auto;gap:18px 14px;
+    overflow-x:auto;scroll-snap-type:x mandatory;padding:6px var(--pad) 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fame-wall::-webkit-scrollbar{display:none}
+  .fame-wall>*{grid-column:auto!important;grid-row:auto!important;scroll-snap-align:start}
+  .fame-hint::after{content:" · swipe →"}
+  /* mentors: one swipe row */
+  .mentors{display:grid;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:42vw;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+    margin:0 calc(var(--pad) * -1);padding:0 var(--pad) 8px;scrollbar-width:none}
+  .mentors::-webkit-scrollbar{display:none}.mentor{scroll-snap-align:start}
+  /* newspaper briefs: a swipe row of clippings */
+  #briefs{display:grid;grid-auto-flow:column;grid-auto-columns:72vw;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0;list-style:none;scrollbar-width:none}
+  #briefs::-webkit-scrollbar{display:none}
+  #briefs li{scroll-snap-align:start;padding:12px 14px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.4)}
+  /* talk to us: the phone smaller, under the call button */
+  .ph2-wrap{zoom:.72;margin-top:-6px}
+  /* final call to action: the title clears the spotlit student */
+  .cta-head{margin-top:18px!important}
+  .throng{height:52vh;min-height:380px}
+}
+@media (max-width:760px){
+  /* newspaper: photos at a fixed, readable size; headline sized for a phone */
+  .paper{padding:18px 16px}
+  .pa.lead{display:block}
+  .pa-ph{flex:none!important;height:210px;min-height:0!important}
+  .pa-ph.sm{height:auto;aspect-ratio:16/9}
+  .pa-ph img{height:100%!important}
+  .pa.lead h3{font-size:26px!important;line-height:1.1}
+  .pa-big{font-size:34px}
+}
+@media (max-width:760px){.paper-grid{grid-template-columns:minmax(0,1fr)!important}.paper-grid>*{min-width:0}}
+@media (max-width:760px){.faq-wrap{grid-template-columns:minmax(0,1fr)!important}.faq-wrap>*{min-width:0}}
+/* desktop compare: heading + stage always fit the screen while pinned, the two stories sit in the middle, never cut at the bottom */
+@media (min-width:761px){
+  .vs .compare-head .h2{font-size:clamp(30px,min(3.4vw,6.2vh),52px)}
+  .tr-stage{height:min(600px,46vw,calc(100vh - 96px - 190px))!important;min-height:400px}
+  .tr-stage.split .tr-card{padding:clamp(16px,2.4vh,30px) clamp(20px,2.2vw,34px)!important;display:flex;flex-direction:column;justify-content:center}
+  .tr-stage.split .tr-card h4{font-size:clamp(20px,min(2vw,3.4vh),30px);margin-bottom:clamp(8px,1.4vh,16px)}
+  .tr-stage.split .tr-card li{padding:clamp(4px,.9vh,10px) 0;font-size:clamp(13px,1.75vh,15px)}
+  .tr-stage.split .tr-card li span{font-size:10.5px}
+  .tr-stage.split [class*="tr-tag"],.tr-stage.split .tr-card .tag{transform:scale(.85);transform-origin:0 50%}
+}
+@media (min-width:761px){
+  .tr-stage.split .tr-card>*{align-self:stretch}.tr-stage.split .tr-card>:first-child{align-self:flex-start}
+  .tr-stage{height:min(600px,46vw,calc(100vh - 96px - 236px))!important}
+}

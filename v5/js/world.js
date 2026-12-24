@@ -424,7 +424,7 @@ function camB(k) {
   // on wide screens: India sits right of the headline, then glides to the centre while the four facts frame it
   const f = W ? seg(k, .27, .34) * (1 - seg(k, .74, .8)) : 0, fe = ease(f);
   const a = ease(seg(k, .05, .55)), b = ease(seg(k, W ? .77 : .55, 1));
-  const wide = lerp(W ? -7 : 2, .5, fe);
+  const wide = lerp(W ? -7 : -.8, .5, fe);
   const pos = V(lerp(wide + 2, wide, a), lerp(50, 38, a) + fe * 6, lerp(18, 13, a));   // high, looking down from the sky
   const tgt = V(lerp(wide + 1, wide, a), 0, lerp(4, 0, a));
   pos.lerp(V(HYD[0] + 2, 13, HYD[1] + 8), b); tgt.lerp(V(HYD[0], 0, HYD[1]), b);
