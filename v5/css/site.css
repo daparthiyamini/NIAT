@@ -1362,3 +1362,14 @@ em{font-style:normal;color:var(--red)}
 .tile:hover video{transform:scale(1.04)}.tile video{transition:transform 1s var(--ease)}
 @media (hover:none){.tile figcaption{opacity:1;transform:none;padding-top:28px;font-size:13px}}
 .tile figcaption{z-index:2}
+/* the four facts frame a centred India, one on each side (wide screens) */
+@media (min-width:761px){
+  .beat-facts{display:block;left:0;right:0;top:0;bottom:0;width:auto;transform:none;pointer-events:none}
+  .beat-facts .fact{position:absolute;width:min(300px,24vw);border-top:1px solid rgba(255,255,255,.18)}
+  .beat-facts .fact:nth-of-type(1){left:var(--pad);top:16vh}
+  .beat-facts .fact:nth-of-type(2){right:var(--pad);top:16vh;text-align:right}
+  .beat-facts .fact:nth-of-type(3){left:var(--pad);bottom:12vh}
+  .beat-facts .fact:nth-of-type(4){right:var(--pad);bottom:12vh;text-align:right}
+}
+@media (min-width:761px){.beat-facts{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important}}
+@media (min-width:761px){.beat-facts .fact:nth-of-type(odd){right:auto}.beat-facts .fact:nth-of-type(even){left:auto}.beat-facts .fact:nth-of-type(n+3){top:auto}}
