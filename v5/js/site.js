@@ -464,43 +464,36 @@ function hiring() {
   }).join('');
 }
 /* ================= 12c · hiring managers ================= */
-const HR = [['hr-01', 'Chaitanya Arikati', 'Head of Talent Acquisition', 'Abjayon', '1:42'], ['hr-02', 'Raja Sekhar', 'Senior HR Executive', 'West Agile Labs', '2:11'],
-  ['hr-03', 'Pavan Kumar', 'Founder & CEO', 'ProCorp', '1:53'], ['hr-04', 'Vinay Nawale', 'Head of Human Resources', 'GS Tech Technologies', '1:37'],
-  ['hr-05', 'Gopal Parvathaneni', 'Chairman & CEO', 'EPSoft', '1:33'], ['hr-06', 'Vasu Adunutula', 'Co-Founder', 'Cybersophy', '1:11'],
-  ['hr-07', 'Vamshi Priya', 'HR Recruiter', 'Tvisha', '2:03'], ['hr-08', 'Omkar Tadepalli', 'MD & CEO', 'Caprus IT', '1:50'],
-  ['hr-09', 'Pradeep Kanneganti', 'CEO & Founder', 'Coretek Labs', '2:12'], ['hr-10', 'Anukriti Rai', 'Solutions Engineer', 'Nuron', '1:37']];
+// hiring managers: name, role, company, logo, clip length, and the key point of their clip
+// NOTE: the key points are placeholders written from each person's role; swap in the real line from each clip
+const HR = [
+  ['hr-01', 'Chaitanya Arikati', 'Head of Talent Acquisition', 'Abjayon', 'abjayon.svg', '1:42', 'Day-one ready', 'Less onboarding than a typical fresher: they arrive already used to real codebases and code reviews.'],
+  ['hr-02', 'Raja Sekhar', 'Senior HR Executive', 'West Agile Labs', '', '2:11', 'Strong fundamentals', 'They explain why their code works, not just that it runs. That shows up in the technical round.'],
+  ['hr-03', 'Pavan Kumar', 'Founder & CEO', 'ProCorp', 'procorp.png', '1:53', 'Portfolio over marks', 'Shortlists come from what they have built. The projects carry the conversation, not the résumé.'],
+  ['hr-04', 'Vinay Nawale', 'Head of Human Resources', 'GS Tech Technologies', '', '1:37', 'Interview-ready', 'They know what each round is testing, so the interview is about the work and not about nerves.'],
+  ['hr-05', 'Gopal Parvathaneni', 'Chairman & CEO', 'EPSoft', 'epsoft.png', '1:33', 'Ownership', 'Give them a problem and they take it end to end, from the first commit to the demo.'],
+  ['hr-06', 'Vasu Adunutula', 'Co-Founder', 'Cybersophy', '', '1:11', 'Fast learners', 'A new stack is a week, not a quarter. They have learned how to learn.'],
+  ['hr-07', 'Vamshi Priya', 'HR Recruiter', 'Tvisha', 'tvisha.png', '2:03', 'Clear communicators', 'They talk through their thinking out loud, which makes them easy to interview and easy to work with.'],
+  ['hr-08', 'Omkar Tadepalli', 'MD & CEO', 'Caprus IT', 'caprus.png', '1:50', 'Industry-aligned skills', 'What they learned is what we use: current tools, current practices, no relearning on the job.'],
+  ['hr-09', 'Pradeep Kanneganti', 'CEO & Founder', 'Coretek Labs', 'coretek.svg', '2:12', 'Consistent quality', 'We came back because the second batch was as good as the first. That is why we keep hiring.'],
+  ['hr-10', 'Anukriti Rai', 'Solutions Engineer', 'Nuron', '', '1:37', 'Team players', 'They review each other’s work without being asked. That habit carries straight into our teams.']];
 function hirers() {
-  // a cover-flow of hiring managers: the one in front is in colour, the rest fan out behind
-  const stage = $('#cfstage'), who = $('#cfwho'), n = HR.length;
-  stage.innerHTML = HR.map(([img, name, role, co, dur], i) => `<figure class="cfc" data-i="${i}"><img src="${IMG(img)}" alt="${esc(name)}, ${esc(role)}, ${esc(co)}" loading="lazy" draggable="false">
-    <span class="cfc-play" aria-hidden="true">▶</span><span class="cfc-dur">${dur}</span></figure>`).join('');
-  const cards = $$('.cfc', stage);
-  let cur = 1, timer = 0;
-  const place = () => {
-    const wide = innerWidth > 760, gap = wide ? 150 : 70;
-    cards.forEach((c, i) => {
-      let d = i - cur; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
-      const a = Math.abs(d), sgn = Math.sign(d);
-      c.style.transform = `translateX(${d * gap - (a ? sgn * a * a * (wide ? 6 : 4) : 0)}px) translateZ(${-a * 120}px) rotateY(${-sgn * Math.min(a, 3) * 16}deg)`;
-      c.style.zIndex = 20 - a; c.style.opacity = a > 4 ? 0 : 1 - a * .12;
-      c.classList.toggle('on', d === 0);
-      c.style.filter = d === 0 ? 'none' : `grayscale(1) brightness(${(1 - a * .14).toFixed(2)})`;
-    });
-    const [, name, role, co] = HR[cur];
-    who.innerHTML = `<b>${esc(name)}</b><span>${esc(role)}</span><em>${esc(co)}</em>`;
+  // a living wall: columns of hiring-manager cards drifting up and down, photo cards and key-point cards mixed
+  const wall = $('#hw');
+  const co = h => h[4] ? `<img class="hw-logo" src="img/hlogos/${h[4]}" alt="${esc(h[3])}" loading="lazy">` : `<b class="hw-co">${esc(h[3])}</b>`;
+  const photo = h => `<article class="hwc ph"><img class="hw-img" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-play" aria-hidden="true">▶</span><span class="hw-dur">${h[5]}</span>
+    <div class="hw-cap"><span class="hw-pt">${esc(h[6])}</span><b>${esc(h[1])}</b><span class="hw-r">${esc(h[2])}</span><span class="hw-cob">${co(h)}</span></div></article>`;
+  const text = h => `<article class="hwc tx"><div class="hw-top"><img class="hw-av" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-pt">${esc(h[6])}</span></div>
+    <b class="hw-n">${esc(h[1])}</b><span class="hw-r">${esc(h[2])}</span><div class="hw-cob">${co(h)}</div><p>${esc(h[7])}</p></article>`;
+  const cards = HR.flatMap((h, i) => { const t = text(HR[(i + 3) % HR.length]); return i % 2 ? [t, photo(h)] : [photo(h), t]; });
+  const build = () => {
+    const nc = innerWidth > 1100 ? 5 : innerWidth > 760 ? 3 : 2;
+    const cols = [...Array(nc)].map(() => []);
+    cards.forEach((c, i) => cols[i % nc].push(c));
+    wall.innerHTML = cols.map((c, k) => `<div class="hw-col${k % 2 ? ' dn' : ''}" style="--d:${46 + (k * 13) % 22}s"><div class="hw-track">${c.join('')}${c.join('')}</div></div>`).join('');
   };
-  const go = k => { cur = (k + n) % n; place(); };
-  const auto = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 4200); };
-  $('#cfprev').addEventListener('click', () => { go(cur - 1); auto(); });
-  $('#cfnext').addEventListener('click', () => { go(cur + 1); auto(); });
-  stage.addEventListener('click', e => { const c = e.target.closest('.cfc'); if (c) { go(+c.dataset.i); auto(); } });
-  $('#cf').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { go(cur - 1); auto(); } if (e.key === 'ArrowRight') { go(cur + 1); auto(); } });
-  let sx = null;
-  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
-  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); auto(); } });
-  addEventListener('resize', place);
-  place();
-  if (!still) ScrollTrigger.create({ trigger: '#cf', start: 'top bottom', end: 'bottom top', onToggle: t => { if (t.isActive) auto(); else clearInterval(timer); } });
+  build();
+  let rt, last = innerWidth; addEventListener('resize', () => { if (innerWidth === last) return; last = innerWidth; clearTimeout(rt); rt = setTimeout(build, 250); });
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */
