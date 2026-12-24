@@ -302,33 +302,24 @@ const DREAMS = [
   ['abroad', 'Work abroad someday', 'Global contests and global internships', 'icpc-srilanka', 'NIATians compete abroad and earn stipends from US projects.'],
   ['explore', 'Figure out what I really want', 'Try AI, robotics, product and more', 'ai-tokens', 'Explore first, then choose the path that fits you.']];
 function roles() {
-  // a dream picker: "I want to…" and a goal, beside a real photo of NIATians already doing it
+  // a wall of goals: one photo card per dream, each opens its own page
   const box = $('#roles'); if (!box) return;
-  box.innerHTML = `<div class="dr-pick"><p class="dr-iw">I want to…</p>
-      <div class="dr-chips" role="tablist" aria-label="Your goal">${DREAMS.map(([id, t], i) => `<button type="button" role="tab" class="dr-chip" data-i="${i}" aria-selected="false"><span>${esc(t)}</span><i></i></button>`).join('')}</div></div>
-    <a class="dr-card" href="dream.html?d=${DREAMS[0][0]}">
-      <div class="dr-ph">${DREAMS.map((d, i) => `<img src="${IMG(d[3])}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}" data-i="${i}">`).join('')}</div>
-      <div class="dr-copy"><p class="dr-k"></p><h3 class="dr-h"></h3><p class="dr-p"></p><span class="dr-go">Explore this path <b>→</b></span></div>
-    </a>`;
-  const chips = $$('.dr-chip', box), card = $('.dr-card', box), imgs = $$('.dr-ph img', box), k = $('.dr-k', box), h = $('.dr-h', box), pr = $('.dr-p', box);
-  let cur = -1, timer = null, user = false;
-  const show = i => {
-    if (i === cur) return; cur = i; const [id, t, line, , proof] = DREAMS[i];
-    chips.forEach((c, j) => { c.classList.toggle('on', j === i); c.setAttribute('aria-selected', j === i); });
-    imgs.forEach((im, j) => im.classList.toggle('on', j === i));
-    card.href = `dream.html?d=${id}`;
-    k.textContent = line; h.textContent = t; pr.textContent = proof;
-    card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
-    if (mobile() && user) { const c = chips[i], r = $('.dr-chips', box); r.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
-  };
-  const stop = () => { clearInterval(timer); timer = null; box.classList.remove('auto'); };
-  const take = i => { user = true; stop(); show(i); };
-  chips.forEach((c, i) => { c.addEventListener('click', () => take(i)); c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') take(i); }); });
-  show(0);
-  if (!still) ScrollTrigger.create({ trigger: box, start: 'top 75%', end: 'bottom 15%',
-    onToggle: st => { if (st.isActive && !user && !timer) { box.classList.add('auto'); timer = setInterval(() => show((cur + 1) % DREAMS.length), 3600); } else if (!st.isActive) stop(); } });
-  gsap.from($$('.dr-chip', box), { y: 18, opacity: 0, stagger: .035, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } });
-  gsap.from(card, { y: 40, opacity: 0, scale: .96, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } });
+  box.className = 'gw';
+  box.innerHTML = DREAMS.map(([id, t, line, img, proof], i) => `<a class="gw-c gw-${i}" href="dream.html?d=${id}" style="--i:${i}">
+      <img src="${IMG(img)}" alt="" loading="lazy" draggable="false">
+      <span class="gw-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      <span class="gw-copy"><small>${esc(line)}</small><b>${esc(t)}</b><em>${esc(proof)}</em><i>Explore this path →</i></span></a>`).join('');
+  const cards = $$('.gw-c', box);
+  // the card leans toward the cursor, like picking it up
+  if (!mobile()) cards.forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+      c.style.setProperty('--mx', (x + .5) * 100 + '%'); c.style.setProperty('--my', (y + .5) * 100 + '%'); });
+    c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+  });
+  // the wall opens card by card when it scrolls in (watch the wall itself: a fully clipped card never reports as visible)
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { cards.forEach(c => c.classList.add('in')); io.disconnect(); } }), { threshold: .08 });
+  io.observe(box);
 }
 
 /* ================= 4 · achievements: a row of posters, one result each ================= */
