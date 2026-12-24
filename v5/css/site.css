@@ -1864,3 +1864,5 @@ em{font-style:normal;color:var(--red)}
   .tr-art.has-photo .qs li:nth-child(n+5){display:none}
 }
 @media (max-width:760px){.tr-art.has-photo .tr-photo{display:block}}
+/* the chapter progress bar is gone */
+.rail{display:none!important}
