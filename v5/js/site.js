@@ -288,18 +288,32 @@ skip.addEventListener('click', () => lenis.scrollTo('#key', { duration: 2 }));
 gsap.ticker.add(() => { storyTick(); chromeTick(); });
 
 /* ================= 3 · twelve roles, a photo follows your cursor ================= */
+// the dreams students bring; each links to its own page (a placeholder page for now)
+const DREAMS = [
+  ['business', 'Start my own business', 'Startup cell, mentors and demo days', 'st-innfill', '100+ student startups have already come out of NIAT.'],
+  ['creator', 'Become a content creator', 'Clubs, stages and a camera-ready crowd', 'life-5', 'Film, write and post about what you build, with people who cheer you on.'],
+  ['earn', 'Earn while I study', 'Paid internships from your second year', 'vedant', '200+ NIATians in paid internships, ₹2.92 Cr+ in stipends.'],
+  ['parents', 'Make my parents proud', 'Results they can see early', 'parent-1', 'Internships, projects and wins your family can see, not just marks.'],
+  ['best-years', 'Have the best four years of my life', 'Fests, clubs, sports and friends', 'life-1', 'Dandiya nights, live stages and hackathons that run past midnight.'],
+  ['win', 'Win prestigious hackathons and competitions', 'ICPC, GSoC, buildathons and more', 'ieeeWin', '4 ICPC regionalist teams and a ₹3.5L OpenAI Buildathon win.'],
+  ['build', 'Build things people actually use', 'Real projects, shipped and used', 'robotics-student', '2,080+ projects built by NIATians so far.'],
+  ['top-tech', 'Work at a top tech company', 'The skills top companies hire for', 'aastha', 'Learn what the 3,000+ companies in the NxtWave network hire for.'],
+  ['speak', 'Get better at speaking up', 'Demo days, reviews and stage time', 'ieeeRun', 'Present your work again and again, until it feels normal.'],
+  ['abroad', 'Work abroad someday', 'Global contests and global internships', 'icpc-srilanka', 'NIATians compete abroad and earn stipends from US projects.'],
+  ['explore', 'Figure out what I really want', 'Try AI, robotics, product and more', 'ai-tokens', 'Explore first, then choose the path that fits you.']];
 function roles() {
-  const ol = $('#roles'), peek = $('#rolepeek'), pimg = $('img', peek), pcap = $('figcaption', peek);
-  ol.innerHTML = D.roles.map((r, i) => `<li class="role"><button type="button" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(r.r)}</span><span class="p">${esc(r.via)}</span></button></li>`).join('');
+  const ol = $('#roles'), peek = $('#rolepeek'), pimg = $('img', peek), pt = $('figcaption b', peek), ps = $('figcaption span', peek);
+  ol.innerHTML = DREAMS.map(([id, t, line], i) => `<li class="role"><a href="dream.html?d=${id}" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t"><mark>${esc(t)}</mark></span><span class="p">${esc(line)}</span><span class="go" aria-hidden="true">→</span></a></li>`).join('');
+  DREAMS.forEach(d => { const im = new Image(); im.src = IMG(d[3]); });
   let px = 0, py = 0, x = 0, y = 0, on = false;
-  const show = i => { const r = D.roles[i]; pimg.src = IMG(r.img); pcap.innerHTML = `<b>Already doing it</b>${esc(r.proof)}`; peek.classList.add('on'); on = true; };
-  ol.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  const show = i => { const d = DREAMS[i]; pimg.src = IMG(d[3]); pt.textContent = d[1]; ps.textContent = d[4]; peek.classList.add('on'); on = true; };
+  ol.addEventListener('pointerover', e => { const b = e.target.closest('a'); if (b) show(+b.dataset.i); });
   ol.addEventListener('pointerleave', () => { peek.classList.remove('on'); on = false; });
   addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
   const tick = () => { requestAnimationFrame(tick); if (!on) { x = px; y = py; return; } x += (px - x) * .16; y += (py - y) * .16;
-    const vx = px - x; peek.style.transform = `translate(${x + 26}px,${y - 140}px) rotate(${clamp(vx * .08, -8, 8)}deg) scale(1)`; };
+    const vx = px - x, w = peek.offsetWidth, left = x + 28 + w > innerWidth - 12 ? x - w - 28 : x + 28;
+    peek.style.transform = `translate(${left}px,${y - 160}px) rotate(${clamp(vx * .08, -8, 8)}deg)`; };
   tick();
-  ol.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; spotGo(D.spot.findIndex(s => s.id === D.roles[+b.dataset.i].spot)); lenis.scrollTo('#proof', { duration: 1.4 }); });
   gsap.from('.role', { y: 30, opacity: 0, stagger: .04, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: ol, start: 'top 85%' } });
 }
 

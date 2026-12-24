@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIAT · Your goal</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+body{margin:0;background:#FFF8F5;font-family:var(--g);color:var(--slate)}
+.dp-nav{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,5vw,72px);background:#fff;border-bottom:1px solid #F1E4DE}
+.dp-nav a{color:var(--red);font-weight:700;text-decoration:none}
+.dp-hero{position:relative;height:min(62vh,560px);overflow:hidden;background:#1d0b0b}
+.dp-hero img{width:100%;height:100%;object-fit:cover;opacity:.72}
+.dp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,6,6,.9),transparent 60%)}
+.dp-hero div{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:44px;z-index:1;color:#fff}
+.dp-hero p{margin:0 0 10px;font:700 13px/1 var(--g);letter-spacing:.14em;text-transform:uppercase;color:#FFB218}
+.dp-hero h1{margin:0;font:700 clamp(36px,6vw,76px)/1.02 var(--g);letter-spacing:-.03em;max-width:16ch}
+.dp-body{max-width:760px;margin:0 auto;padding:56px clamp(20px,5vw,40px) 90px}
+.dp-body .lead{font-size:clamp(19px,2vw,24px);line-height:1.5;margin:0 0 26px}
+.dp-soon{padding:22px 24px;border-radius:18px;background:#fff;border:1px dashed #E7C9BF;color:#64748B;line-height:1.6}
+.dp-cta{display:inline-block;margin-top:30px;padding:16px 26px;border-radius:99px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<nav class="dp-nav"><a href="index.html#become">← Back to NIAT</a><img src="img/logo.svg" alt="NIAT" width="150" height="36"></nav>
+<header class="dp-hero"><img id="dpimg" alt=""><div><p>Your goal</p><h1 id="dpt">Your goal</h1></div></header>
+<main class="dp-body">
+  <p class="lead" id="dpl"></p>
+  <div class="dp-soon">This page is a placeholder. The full story for this goal (stories from NIATians, how the programme gets you there, and the next steps) is coming soon.</div>
+  <a class="dp-cta" href="index.html#apply">Apply for NAT 2027</a>
+</main>
+<script>
+const D = {
+  business: ['Start my own business', 'st-innfill', '100+ student startups have already come out of NIAT.'],
+  creator: ['Become a content creator', 'life-5', 'Film, write and post about what you build, with people who cheer you on.'],
+  earn: ['Earn while I study', 'vedant', '200+ NIATians in paid internships, ₹2.92 Cr+ in stipends.'],
+  parents: ['Make my parents proud', 'parent-1', 'Internships, projects and wins your family can see, not just marks.'],
+  'best-years': ['Have the best four years of my life', 'life-1', 'Dandiya nights, live stages and hackathons that run past midnight.'],
+  win: ['Win prestigious hackathons and competitions', 'ieeeWin', '4 ICPC regionalist teams and a ₹3.5L OpenAI Buildathon win.'],
+  build: ['Build things people actually use', 'robotics-student', '2,080+ projects built by NIATians so far.'],
+  'top-tech': ['Work at a top tech company', 'aastha', 'Learn what the 3,000+ companies in the NxtWave network hire for.'],
+  speak: ['Get better at speaking up', 'ieeeRun', 'Present your work again and again, until it feels normal.'],
+  abroad: ['Work abroad someday', 'icpc-srilanka', 'NIATians compete abroad and earn stipends from US projects.'],
+  explore: ['Figure out what I really want', 'ai-tokens', 'Explore first, then choose the path that fits you.']
+};
+const d = D[new URLSearchParams(location.search).get('d')] || D.explore;
+document.title = 'NIAT · ' + d[0];
+document.getElementById('dpt').textContent = d[0];
+document.getElementById('dpl').textContent = d[2];
+document.getElementById('dpimg').src = 'img/' + d[1] + '.webp';
+</script>
+</body>
+</html>

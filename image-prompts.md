@@ -13,3 +13,15 @@ Photorealistic photo of the same kind of Indian student, about 20 years old, con
 ## Where to send them
 
 Send the finished images here in the chat. I'll crop, compress (WebP) and drop them into v7 in place of the current drawing.
+
+---
+
+## "What do you want to become?": two goals without a real photo yet
+
+These two use stand-in photos for now (`v5/img/life-5.webp` and `v5/img/ai-tokens.webp`). Generate these and send them; they'll replace the stand-ins. Landscape 3:2, at least 1200 px wide.
+
+**Become a content creator**
+> Photorealistic photo of an Indian engineering student, about 19, in a maroon polo shirt, filming a short video of a small robot they built, phone on a mini tripod, ring light on, in a bright modern campus lab. Two friends watch and laugh in the soft-focus background. Natural daylight, candid, shallow depth of field, shot on a 35mm lens. No text, no logos.
+
+**Figure out what I really want**
+> Photorealistic photo of an Indian college student, about 18, sitting on campus steps at golden hour with a laptop, looking up thoughtfully, notebook with sketches of a robot arm and an app screen beside them. Warm light, calm mood, candid, shallow depth of field, 50mm lens. No text, no logos.
