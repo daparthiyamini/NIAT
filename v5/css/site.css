@@ -1866,3 +1866,4 @@ em{font-style:normal;color:var(--red)}
 @media (max-width:760px){.tr-art.has-photo .tr-photo{display:block}}
 /* the chapter progress bar is gone */
 .rail{display:none!important}
+.hx-wl{display:none!important}
