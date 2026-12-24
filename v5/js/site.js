@@ -551,7 +551,7 @@ function trust() {
   gsap.from('.arch', { yPercent: 18, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   gsap.from('.adv-q', { y: 40, opacity: 0, duration: 1, delay: .3, ease: 'power3.out', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   // the front page: briefs set like a newspaper column, pieces settle in as you arrive
-  $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
+  if ($('#briefs')) $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
   if ($('#paper')) gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
 }
 
@@ -766,5 +766,60 @@ function dial() {
 roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+function achievements() {
+  // THE HALL OF FAME: a spotlight walks you through the headline wins one by one, then opens onto the whole wall, then the press
+  const root = $('#achroot'), S = Object.fromEntries(D.spot.map(x => [x.id, x]));
+  const HEAD = [['icpc', 'icpc-amritapuri-bengaluru'], ['gsoc', null], ['aastha', 'aastha'], ['vedant', 'vedant'], ['vaibhavi', 'vaibhavi'], ['ieee', 'ieeeWin']];
+  const art = (x, img) => img ? `<img src="${IMG(img)}" alt="" loading="lazy">` : `<div class="hf-poster"><b>${esc(x.big)}</b><span>${esc(x.unit)}</span></div>`;
+  const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
+  const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon'], ['Collaboration', 'BASE44', 'AI app-building, in every kit'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
+  root.innerHTML = `<div class="hf">
+    <header class="hf-head wrap"><p class="eyebrow">Student achievements</p><h2 class="h2"><span>All eyes on</span><span><em>NIATians.</em></span></h2>
+      <p class="sub">Scroll, and the spotlight walks you through the biggest wins: what each one is, and why it is rare.</p></header>
+    <div class="hf-pin" style="--n:${HEAD.length}">
+      <div class="hf-stage">
+        <div class="hf-beam" aria-hidden="true"></div>
+        <div class="hf-frames">${HEAD.map(([id, img], i) => `<figure class="hf-frame${i ? '' : ' on'}" data-i="${i}">${art(S[id], img)}<figcaption>${esc(S[id].who)}</figcaption></figure>`).join('')}</div>
+        <div class="hf-texts">${HEAD.map(([id], i) => { const x = S[id]; return `<article class="hf-text${i ? '' : ' on'}" data-i="${i}">
+          <p class="hf-k"><span>${String(i + 1).padStart(2, '0')} / ${String(HEAD.length).padStart(2, '0')}</span>${esc(x.cat)} · ${esc(x.when)}</p>
+          <p class="hf-big">${esc(x.big)} <small>${esc(x.unit)}</small></p><h3>${esc(x.h)}</h3>
+          <dl><dt>What it is</dt><dd>${esc(x.what)}</dd><dt>Why it’s rare</dt><dd><mark>${esc(x.rare)}</mark></dd></dl></article>`; }).join('')}</div>
+        <ol class="hf-dots">${HEAD.map((_, i) => `<li${i ? '' : ' class="on"'}></li>`).join('')}</ol>
+      </div>
+    </div>
+    <div class="hf-wall wrap" id="hfwall">
+      <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>Hover any frame to see why it matters.</p>
+        <div class="hf-cats" role="group" aria-label="Filter achievements">${CATS.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="hf-grid">${D.spot.map(x => `<figure class="hf-w${x.img ? '' : ' np'}" data-c="${esc(x.cat)}" data-id="${x.id}" tabindex="0">
+        <div class="hf-wimg">${art(x, x.img)}</div>
+        <figcaption><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span>${esc(x.h)}</span></figcaption>
+        <div class="hf-why"><p class="hf-k">${esc(x.cat)}</p><b>${esc(x.h)}</b><p><i>What it is.</i> ${esc(x.what)}</p><p><i>Why it’s rare.</i> ${esc(x.rare)}</p></div></figure>`).join('')}</div>
+    </div>
+    <div class="hf-press wrap">
+      <h3>On the record. <em>Collaborations and press.</em></h3>
+      <div class="hf-collab">${COLLAB.map(([k, b, t]) => `<div class="hf-plaque"><span>${k}</span><b>${b}</b><p>${t}</p></div>`).join('')}</div>
+      <div class="hf-clips">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .5}deg"><time>${esc(d)}</time><p>${esc(t)}</p></article>`).join('')}</div>
+    </div>
+  </div>`;
+  // the spotlight sequence
+  const frames = $$('.hf-frame', root), texts = $$('.hf-text', root), dots = $$('.hf-dots li', root), beam = $('.hf-beam', root);
+  let cur = 0;
+  const go = i => { if (i === cur) return; const back = i < cur; cur = i;
+    [frames, texts, dots].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
+    beam.style.setProperty('--sw', (i % 2 ? 6 : -6) + 'deg'); };
+  ScrollTrigger.create({ trigger: $('.hf-pin', root), start: 'top top', end: 'bottom bottom', onUpdate: t => go(Math.min(HEAD.length - 1, Math.floor(t.progress * HEAD.length))) });
+  // the wall: filter, and a flashlight that follows the cursor
+  const wall = $('#hfwall'), cards = $$('.hf-w', wall);
+  $$('.hf-cats button', wall).forEach(b => b.addEventListener('click', () => {
+    $$('.hf-cats button', wall).forEach(x => x.classList.toggle('on', x === b));
+    cards.forEach(c => c.classList.toggle('dim', b.dataset.c !== 'All' && c.dataset.c !== b.dataset.c)); }));
+  wall.addEventListener('pointermove', e => { const r = wall.getBoundingClientRect(); wall.style.setProperty('--mx', e.clientX - r.left + 'px'); wall.style.setProperty('--my', e.clientY - r.top + 'px'); wall.classList.add('lit'); });
+  wall.addEventListener('pointerleave', () => wall.classList.remove('lit'));
+  cards.forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
+  window.achFocus = id => { const c = cards.find(x => x.dataset.id === id); if (!c) return lenis.scrollTo('#key');
+    lenis.scrollTo(c, { offset: -innerHeight / 2 + c.offsetHeight / 2, duration: 1.4 }); setTimeout(() => { c.classList.add('ping'); setTimeout(() => c.classList.remove('ping'), 1600); }, 900); };
+  // frames and clippings rise in as they come into view
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.hf-w, .hf-clip, .hf-plaque', root).forEach((el, k) => { el.style.setProperty('--d', (k % 5) * 70 + 'ms'); io.observe(el); });
+}
 })();
-function achievements() {}
