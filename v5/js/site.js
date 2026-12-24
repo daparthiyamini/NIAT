@@ -46,7 +46,7 @@ ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', o
 // the map has its own section above the universities; it drives the same 3D world through t 3-6
 const atlas = $('#atlas'), atlasBeats = $$('[data-t]', atlas).map(el => { const [a, b] = el.dataset.t.split(',').map(Number); return { el, a, b }; });
 let atlasT = 3, atlasS = 3, mode = 'story';
-ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { atlasT = 3.18 + s.progress * 2.8; } });
+ScrollTrigger.create({ trigger: atlas, start: 'top top', end: 'bottom bottom', onUpdate: s => { const q = innerWidth < 761 ? .16 + s.progress * .84 : s.progress; atlasT = 3.18 + q * 2.8; } });
 
 // rotating domains in the hero
 const rot = $$('#rot b'); let ri = 0;
