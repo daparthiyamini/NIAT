@@ -420,9 +420,12 @@ function buildMap() {
 const HYD = mapXZ(78.47, 17.38);
 function camB(k) {
   // the whole country first, then a slow drift and a drop towards Hyderabad
-  const a = ease(seg(k, .05, .55)), b = ease(seg(k, .55, 1));
-  const wide = cam.aspect > 1.1 ? -7 : 2;   // on wide screens keep India to the right of the headline
-  const pos = V(lerp(wide + 2, wide, a), lerp(50, 38, a), lerp(18, 13, a));   // high, looking down from the sky
+  const W = cam.aspect > 1.1;
+  // on wide screens: India sits right of the headline, then glides to the centre while the four facts frame it
+  const f = W ? seg(k, .27, .34) * (1 - seg(k, .74, .8)) : 0, fe = ease(f);
+  const a = ease(seg(k, .05, .55)), b = ease(seg(k, W ? .77 : .55, 1));
+  const wide = lerp(W ? -7 : 2, .5, fe);
+  const pos = V(lerp(wide + 2, wide, a), lerp(50, 38, a) + fe * 6, lerp(18, 13, a));   // high, looking down from the sky
   const tgt = V(lerp(wide + 1, wide, a), 0, lerp(4, 0, a));
   pos.lerp(V(HYD[0] + 2, 13, HYD[1] + 8), b); tgt.lerp(V(HYD[0], 0, HYD[1]), b);
   return { pos, tgt };

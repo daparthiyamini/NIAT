@@ -347,39 +347,33 @@ function spotlight() {
 }
 
 /* ================= 5 · life: photos and real fest clips fly into place ================= */
-const LIFE = [
-  { v: 'dance-performance', cap: 'Fest night performance', g: 'Celebrate', at: [1, 1, 2, 2] },
-  { img: 'campus-1', cap: 'GMR Institute of Technology', g: 'Live', tag: 'Vizianagaram', at: [3, 1, 1, 1] },
-  { img: 'icpc-kanpur', cap: 'ICPC Regionals', g: 'Compete', tag: 'Kanpur', at: [4, 1, 1, 1] },
-  { img: 'life-6', cap: 'Live stage', g: 'Celebrate', tag: 'Fest', at: [5, 1, 2, 1] },
-  { v: 'navvari-dance-slowmo', cap: 'Navvari dance', g: 'Celebrate', at: [7, 1, 1, 2] },
-  { img: 'proj-neuronexas', cap: 'AI project demo', g: 'Build', tag: 'Build culture', at: [3, 2, 2, 1] },
-  { img: 'ieeeWin', cap: 'IEEE Ignite winners', g: 'Compete', tag: 'Hackathon', at: [5, 2, 1, 1] },
-  { img: 'robotics-student', cut: 1, cap: 'Robotics lab', g: 'Build', tag: 'Hardware build', at: [6, 2, 1, 1] },
-  { img: 'life-4', cap: 'Squad', g: 'Live', tag: 'Campus', at: [1, 3, 1, 1] },
-  { v: 'garba', cap: 'Garba night', g: 'Celebrate', at: [2, 3, 2, 1] },
-  { img: 'hacktober', cap: 'Hacktoberfest, 2nd prize', g: 'Compete', tag: 'Contest', at: [4, 3, 1, 1] },
-  { v: 'ramp-walk', cap: 'Fashion walk', g: 'Celebrate', at: [5, 3, 2, 1] },
-  { img: 'life-7', cap: 'Garba circle', g: 'Celebrate', tag: 'Fest', at: [7, 3, 1, 1] },
+const LIFE = [ // photos and clips from niatindia.com's Life of NIATians
+  { v: 'dance-performance', cap: 'Fest night performance', at: [1, 1, 2, 2] },
+  { img: 'life/l02', cap: 'Fest day, the whole crew', at: [3, 1, 1, 1] },
+  { img: 'life/l05', cap: 'Photo booth, mid-fest', at: [4, 1, 1, 1] },
+  { img: 'life/l06', cap: 'Live drums on the fest stage', at: [5, 1, 2, 1] },
+  { v: 'navvari-dance-slowmo', cap: 'Navvari dance', at: [7, 1, 1, 2] },
+  { img: 'life/l01', cap: 'Navratri on campus', at: [3, 2, 2, 1] },
+  { img: 'life/l03', cap: 'Dandiya on the lawns', at: [5, 2, 1, 1] },
+  { img: 'life/l04', cap: 'The Navratri squad', at: [6, 2, 1, 1] },
+  { img: 'life/l07', cap: 'Garba, dressed for it', at: [1, 3, 1, 1] },
+  { v: 'garba', cap: 'Garba night', at: [2, 3, 2, 1] },
+  { img: 'life/l08', cap: 'Concert night', at: [4, 3, 1, 1] },
+  { v: 'ramp-walk', cap: 'Fashion walk', at: [5, 3, 3, 1] },
 ];
 function life() {
   const el = $('#mosaic'), chips = $('#lifechips');
   el.innerHTML = LIFE.map(it => {
     const [c, r, cs, rs] = it.at;
     const media = it.v
-      ? `<video src="vid/life-${it.v}.mp4" poster="vid/life-${it.v}.webp" muted loop playsinline preload="none" aria-label="${esc(it.cap)}"></video><span class="vtag">Live clip</span>`
+      ? `<video src="vid/life-${it.v}.mp4" poster="vid/life-${it.v}.webp" muted loop playsinline preload="none" aria-label="${esc(it.cap)}"></video>`
       : `<img src="${IMG(it.img)}" alt="${esc(it.cap)}" loading="lazy">`;
-    return `<figure class="tile${it.cut ? ' cut' : ''}" data-g="${it.g}" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}">${media}<figcaption><b>${esc(it.cap)}</b><span>${esc(it.g)}${it.tag ? ' · ' + esc(it.tag) : ''}</span></figcaption></figure>`;
+    return `<figure class="tile" tabindex="0" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}">${media}<figcaption>${esc(it.cap)}</figcaption></figure>`;
   }).join('');
   // clips play only while you can see them, silently, like GIFs
   const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }), { threshold: .2 });
   if (!still) $$('video', el).forEach(v => vio.observe(v));
-  chips.innerHTML = ['All', 'Build', 'Compete', 'Celebrate', 'Live'].map((g, i) => `<button class="chip" type="button" aria-pressed="${i === 0}" data-g="${g}">${g}</button>`).join('');
-  chips.addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    $$('.chip', chips).forEach(c => c.setAttribute('aria-pressed', c === b));
-    $$('.tile', el).forEach(t => t.classList.toggle('dim', b.dataset.g !== 'All' && t.dataset.g !== b.dataset.g));
-  });
+  chips.remove();
   if (mobile() || still) return;
   const tiles = $$('.tile', el);
   const from = tiles.map((_, i) => ({ x: (Math.sin(i * 12.9) * 60), y: 40 + (i % 4) * 25, r: Math.sin(i * 7.7) * 14, s: .6 }));
@@ -415,11 +409,23 @@ function how() {
   // First a beat to read "without", then the sweep, then a beat to read "with", and only then the page moves on.
   ScrollTrigger.matchMedia({
     '(min-width: 761px)': () => ScrollTrigger.create({
-      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 2.2), pin: true, pinSpacing: true, anticipatePin: 1,
-      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .22, .86)))); },
+      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 3), pin: true, pinSpacing: true, anticipatePin: 1,
+      // read "without", sweep to "with", read it, then both stories slide apart to sit side by side
+      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .16, .58)))); stage.classList.toggle('split', s.progress > .7); },
     }),
     '(max-width: 760px)': () => ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(s.progress < .5 ? 100 : 0); } }),
   });
+  // threads run from the student's head out to every question on their mind
+  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
+  const threads = () => {
+    const r = art.getBoundingClientRect(); if (!r.width) return;
+    const hx = r.width * .5, hy = r.height * .5;
+    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
+      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
+  };
+  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
   const tick = () => {
     requestAnimationFrame(tick);
     x += (target - x) * .16;
@@ -573,6 +579,17 @@ function track() {
   $('#plnext').addEventListener('click', () => { band.scrollBy({ left: 280, behavior: 'smooth' }); pause(); });
   $('#plprev').addEventListener('click', () => { band.scrollBy({ left: -280, behavior: 'smooth' }); pause(); });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(band);
+  // threads run from the student's head out to every question on their mind
+  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
+  const threads = () => {
+    const r = art.getBoundingClientRect(); if (!r.width) return;
+    const hx = r.width * .5, hy = r.height * .5;
+    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+    svgT.innerHTML = $$('.qs li', art).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
+      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
+      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
+  };
+  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
   const tick = () => {
     requestAnimationFrame(tick);
     const third = tr.scrollWidth / 3;
