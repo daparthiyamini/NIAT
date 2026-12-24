@@ -861,7 +861,35 @@ function dial() {
 }
 
 /* ---------- boot ---------- */
+
+/* ---------- every section title: words rise out of a blur one by one, the highlight underlines itself, words lift under the cursor ---------- */
+function headings() {
+  const skip = '.ch-h, .cur-h, .mask, .hx-title, .hx-intro h2';
+  const hs = $$('section h2, .sec h2').filter(h => !h.matches(skip) && !h.closest('.hx-intro') && !h.dataset.words);
+  hs.forEach(h => {
+    h.dataset.words = '1'; let n = 0;
+    const walk = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        if (!c.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(w => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          const sp = document.createElement('span'); sp.className = 'hwd'; sp.style.setProperty('--i', n++); sp.textContent = w; frag.appendChild(sp);
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1 && !c.matches('svg, img, br')) walk(c);
+    });
+    walk(h);
+    h.classList.add('hwords');
+  });
+  if (still) { hs.forEach(h => h.classList.add('hon')); return; }
+  const hio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('hon'); hio.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  hs.forEach(h => hio.observe(h));
+}
+
 roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
+headings();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 function achievements() {
