@@ -1959,3 +1959,70 @@ em{font-style:normal;color:var(--red)}
   .hire-stats span{font-size:14px!important}
   .lw{width:124px!important;height:58px!important;padding:0 12px!important;border-radius:12px!important}
 }
+
+/* ===== the syllabus: year tabs over one sheet, no pinning ===== */
+.sec.syl{padding:clamp(64px,8vw,110px) 0;height:auto;background:#FBF6EF}
+.syl-head{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(26px,3.5vw,40px)}
+.syl-head .h2{margin:8px 0 0}
+.syl-sub{margin:0;max-width:44ch;font-size:clamp(15px,1.2vw,17px);line-height:1.55;color:#4B5565}
+.syl-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #E6DCCD;border-bottom:0;border-radius:20px 20px 0 0;background:#F3EADC;overflow:hidden}
+.syl-tab{position:relative;text-align:left;padding:18px 22px 20px;border:0;border-right:1px solid #E6DCCD;background:transparent;cursor:pointer;font:inherit;color:#7A6F62;transition:background .35s,color .35s;display:grid;gap:3px}
+.syl-tab:last-child{border-right:0}
+.syl-tab small{font:700 11px/1 var(--m);letter-spacing:.18em;text-transform:uppercase}
+.syl-tab b{font:700 clamp(20px,1.9vw,26px)/1.1 var(--g);color:#1F2937;letter-spacing:-.01em}
+.syl-tab span{font-size:13px;line-height:1.35}
+.syl-tab:hover{background:rgba(255,255,255,.55)}
+.syl-tab.on{background:#fff;color:#A11D21}
+.syl-tab.on b{color:#A11D21}
+.syl-tab.past small::after{content:" ✓";color:#A11D21}
+.syl-tick{position:absolute;left:0;right:0;top:0;height:3px;background:#A11D21;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.syl-tab.on .syl-tick{transform:scaleX(1)}
+.syl-tabs.auto .syl-tab.on .syl-tick{animation:syltime 6s linear both}
+@keyframes syltime{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.syl-tab:focus-visible{outline:2px solid #A11D21;outline-offset:-4px}
+.syl-sheet{background:#fff;border:1px solid #E6DCCD;border-top:0;border-radius:0 0 20px 20px;box-shadow:0 30px 60px -30px rgba(60,30,10,.18);overflow:hidden}
+.syl-pg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.15fr);gap:clamp(22px,3vw,48px);padding:clamp(26px,3.2vw,44px);animation:sylin .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sylin{from{opacity:0;transform:translateX(calc(var(--dir) * 28px))}to{opacity:1;transform:none}}
+.syl-id{position:relative}
+.syl-num{display:block;font:800 clamp(90px,10vw,150px)/.8 var(--g);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px #E3C9C0;margin-bottom:14px}
+.syl-of{margin:0;font:700 11px/1 var(--m);letter-spacing:.2em;text-transform:uppercase;color:#A11D21}
+.syl-id h3{margin:10px 0 8px;font:800 clamp(36px,3.6vw,54px)/1 var(--g);letter-spacing:-.03em;color:#111827}
+.syl-title{margin:0;font-size:clamp(15px,1.2vw,17px);line-height:1.45;color:#4B5565;max-width:28ch}
+.syl-k{margin:0 0 12px;font:700 11px/1 var(--m);letter-spacing:.2em;text-transform:uppercase;color:#8A7E70}
+.syl-k2{margin-top:26px}
+.syl-learn ol{list-style:none;margin:0;padding:0;border-top:1px solid #EFE6D8}
+.syl-learn ol li{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid #EFE6D8;font-size:15.5px;line-height:1.4;color:#1F2937;animation:sylrow .5s both;animation-delay:calc(.12s + var(--j) * .07s)}
+.syl-learn ol li em{font:600 12px/1.6 var(--m);font-style:normal;color:#A11D21}
+@keyframes sylrow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.syl-tech{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.syl-tech li{padding:7px 12px;border-radius:999px;background:#F6F1EA;border:1px solid #EADFCF;font-size:13px;color:#3D4654;animation:sylrow .5s both;animation-delay:calc(.3s + var(--j) * .05s)}
+.syl-build{display:grid;gap:12px;align-content:start}
+.syl-build .syl-k{margin-bottom:0}
+.syl-proj{position:relative;padding:16px 18px 16px 20px;border-radius:14px;background:linear-gradient(180deg,#FFFDFB,#FBF5EE);border:1px solid #EFE2D2;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s;animation:sylrow .5s both;animation-delay:calc(.2s + var(--j) * .09s)}
+.syl-proj::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:#A11D21;transform:scaleY(.35);transition:transform .35s}
+.syl-proj:hover{transform:translateY(-3px);border-color:#E2C7BE;box-shadow:0 14px 30px -16px rgba(161,29,33,.35)}
+.syl-proj:hover::before{transform:scaleY(1)}
+.syl-proj em{font:700 10.5px/1 var(--m);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:#A11D21}
+.syl-proj h4{margin:7px 0 4px;font:700 17px/1.25 var(--g);color:#111827}
+.syl-proj p{margin:0;font-size:14px;line-height:1.45;color:#5B6472}
+.syl-nav{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid #EFE6D8}
+.syl-nav button{border:0;background:none;font:600 14px/1 var(--g);color:#A11D21;cursor:pointer;padding:8px 0}
+.syl-nav button:disabled{visibility:hidden}
+.syl-nav button:hover{text-decoration:underline;text-underline-offset:4px}
+.syl-dots{display:flex;gap:6px}.syl-dots i{width:7px;height:7px;border-radius:50%;background:#E3D6C4}.syl-dots i.on{width:22px;border-radius:4px;background:#A11D21}
+@media (max-width:1000px){.syl-pg{grid-template-columns:1fr 1fr}.syl-id{grid-column:1/-1}.syl-num{position:absolute;right:0;top:-8px;margin:0;font-size:96px}}
+@media (max-width:760px){
+  .syl-head{grid-template-columns:1fr;gap:12px}
+  .syl-tabs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:16px 16px 0 0}
+  .syl-tabs::-webkit-scrollbar{display:none}
+  .syl-tab{flex:0 0 40%;scroll-snap-align:start;padding:14px 14px 15px}
+  .syl-tab span{display:none}
+  .syl-tab b{font-size:19px}
+  .syl-sheet{border-radius:0 0 16px 16px}
+  .syl-pg{grid-template-columns:1fr;gap:22px;padding:22px 18px}
+  .syl-num{font-size:76px;top:-4px}
+  .syl-id h3{font-size:38px}
+  .syl-learn ol li{font-size:15px;grid-template-columns:36px 1fr}
+  .syl-nav button{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.syl-pg,.syl-learn ol li,.syl-tech li,.syl-proj{animation:none}}

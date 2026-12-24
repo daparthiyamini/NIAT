@@ -103,7 +103,7 @@ let pulse = 0;
 function factsTick() {}  // the four facts now show together, as one quiet list
 
 /* ---------- the curriculum sheet ---------- */
-const cur = $('#cur'), years = $$('#years li'), yearsFill = $('#yearsfill'), anims = $$('.an', $('#curanim'));
+const cur = $('#cur'), years = $$('#years li'), yearsFill = $('#yearsfill'), anims = $('#curanim') ? $$('.an', $('#curanim')) : [];
 const ci = { y: $('#cy'), n: $('#cname'), t: $('#ctitle'), m: $('#cmods'), b: $('#cbuilds'), tech: $('#ctech'), box: $('#curinfo') };
 let shownPhase = -1, animTimers = [];
 const later = (fn, ms) => animTimers.push(setTimeout(fn, ms));
@@ -164,6 +164,7 @@ function developAnim() {
 // Year 3 · Architect: a network learns, accuracy climbs, then it gets served
 const nn = $('#nn'), LAY = [4, 6, 6, 3];
 (() => {
+  if (!nn) return;
   const X = LAY.map((_, i) => 60 + i * 133), nodes = [];
   let html = '';
   LAY.forEach((n, i) => { nodes[i] = []; for (let j = 0; j < n; j++) nodes[i].push([X[i], 125 + (j - (n - 1) / 2) * 36]); });
@@ -205,6 +206,7 @@ let curK = 0, curOn = false;
 ScrollTrigger.create({ trigger: '#curric', start: 'top top', end: 'bottom bottom', onUpdate: s => { curK = s.progress; } });
 ScrollTrigger.create({ trigger: '#curric', start: 'top bottom', end: 'bottom top', onToggle: s => { curOn = s.isActive; } });
 function curTick() {
+  if (!cur) return;
   const k = curK;
   cur.classList.add('on');
   yearsFill.style.transform = innerWidth <= 1000 ? `scaleX(${k.toFixed(4)})` : `scaleY(${k.toFixed(4)})`;
@@ -510,6 +512,60 @@ function hiring() {
   // every logo at the same visual weight: wide wordmarks run lower, square marks stand taller
   const fit = im => { const r = im.naturalWidth / im.naturalHeight || 3, m = mobile() ? .72 : 1; im.style.height = Math.round(Math.min(46, Math.max(20, 58 / Math.sqrt(r))) * m) + 'px'; };
   $$('#logowall img').forEach(im => im.complete ? fit(im) : im.addEventListener('load', () => fit(im), { once: true }));
+}
+/* ================= the syllabus: four years, one tab each ================= */
+function syllabus() {
+  const tabs = $('#syltabs'), sheet = $('#sylsheet'); if (!tabs) return;
+  const P = D.phases;
+  // one line on what each build actually does, so the cards read as projects, not buzzwords
+  const WHAT = {
+    'AI News Summarizer': 'Reads the day’s news and writes the three lines that matter.',
+    'AI Social Media Automation': 'Plans, writes and posts content on a schedule, with no one at the keyboard.',
+    'AI Podcast Generator': 'Turns an article into a two-voice audio episode.',
+    'RAG-Based Knowledge Assistant': 'Answers questions from your own notes, and shows where each answer came from.',
+    'AI Mock Interview Assistant': 'Asks real interview questions, listens, and scores your answers.',
+    'Game Development Crew (multi-agent)': 'A team of AI agents that designs, codes and tests a small game together.',
+    'Fraud Detection Agent': 'Flags suspicious transactions as they happen.',
+    'Real-Time Object Detection System': 'Finds and labels objects in a live camera feed.',
+    'AI Medical Image Diagnosis': 'Reads scans and highlights the areas a doctor should check.',
+    'Quadcopter Drone Design': 'Design, wire and fly your own drone.',
+    'Autonomous Navigation System (SLAM)': 'A robot that maps a room and finds its own way through it.',
+    'Smart Intruder Alert System': 'A camera and sensors that spot an intruder and send an alert.',
+  };
+  const VERB = ['You start using AI', 'You build AI systems', 'You scale AI to production', 'You put AI into the real world'];
+  tabs.innerHTML = P.map((p, i) => `<button type="button" role="tab" class="syl-tab" data-i="${i}" aria-selected="false">
+      <small>Year ${p.n}</small><b>${esc(p.name)}</b><span>${esc(VERB[i])}</span><i class="syl-tick"></i></button>`).join('');
+  const btn = $$('.syl-tab', tabs);
+  let cur = -1, auto = null;
+  const show = (i, dir = 1) => {
+    i = (i + P.length) % P.length; if (i === cur) return;
+    cur = i; const p = P[i];
+    btn.forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('past', j < i); b.setAttribute('aria-selected', j === i); });
+    tabs.style.setProperty('--k', i);
+    sheet.innerHTML = `<div class="syl-pg" style="--dir:${dir}">
+      <div class="syl-id"><span class="syl-num">0${p.n}</span><p class="syl-of">Year ${p.n} of 4 · Phase ${p.n}</p><h3>${esc(p.name)}</h3><p class="syl-title">${esc(p.title)}</p></div>
+      <div class="syl-col syl-learn"><p class="syl-k">What you learn</p><ol>${p.modules.map((m, j) => `<li style="--j:${j}"><em>${p.n}.${j + 1}</em><span>${esc(m)}</span></li>`).join('')}</ol>
+        <p class="syl-k syl-k2">Core CS alongside</p><ul class="syl-tech">${p.tech.map((t, j) => `<li style="--j:${j}">${esc(t)}</li>`).join('')}</ul></div>
+      <div class="syl-col syl-build"><p class="syl-k">What you build</p>${p.builds.map((m, j) => `<article class="syl-proj" style="--j:${j}"><em>Build 0${j + 1}</em><h4>${esc(m)}</h4><p>${esc(WHAT[m] || '')}</p></article>`).join('')}</div>
+      <nav class="syl-nav"><button type="button" class="syl-prev" ${i ? '' : 'disabled'}>← ${i ? 'Year ' + i + ' · ' + esc(P[i - 1].name) : ''}</button>
+        <span class="syl-dots">${P.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span>
+        <button type="button" class="syl-next" ${i < 3 ? '' : 'disabled'}>${i < 3 ? 'Year ' + (i + 2) + ' · ' + esc(P[i + 1].name) : ''} →</button></nav></div>`;
+    $('.syl-prev', sheet).onclick = () => { stop(); show(cur - 1, -1); };
+    $('.syl-next', sheet).onclick = () => { stop(); show(cur + 1, 1); };
+    if (mobile()) { const t = btn[i]; tabs.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' }); }
+  };
+  const stop = () => { clearInterval(auto); auto = null; tabs.classList.remove('auto'); };
+  btn.forEach(b => b.addEventListener('click', () => { stop(); show(+b.dataset.i, +b.dataset.i > cur ? 1 : -1); }));
+  tabs.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); stop(); const d = e.key === 'ArrowRight' ? 1 : -1; show(cur + d, d); btn[cur].focus(); } });
+  // swipe the sheet on a phone
+  let sx = 0, sy = 0;
+  sheet.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  sheet.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { stop(); const d = dx < 0 ? 1 : -1; if (cur + d >= 0 && cur + d < 4) show(cur + d, d); } }, { passive: true });
+  show(0);
+  // a gentle walk through the years while it sits in view, until the visitor takes over
+  if (!still) ScrollTrigger.create({ trigger: sheet, start: 'top 70%', end: 'bottom 20%',
+    onToggle: st => { if (st.isActive && auto === null && !tabs.dataset.done) { tabs.classList.add('auto'); auto = setInterval(() => { if (cur >= 3) { stop(); tabs.dataset.done = 1; return; } show(cur + 1, 1); }, 6000); } else if (!st.isActive && auto) { clearInterval(auto); auto = null; tabs.classList.remove('auto'); } } });
 }
 /* ================= 12c · hiring managers ================= */
 // hiring managers: name, role, company, logo, clip length, and the key point of their clip
@@ -892,7 +948,7 @@ function headings() {
   hs.forEach(h => hio.observe(h));
 }
 
-roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
+syllabus(); roles(); certificate(); achievements(); paid(); hiring(); life(); how(); voices(); hirers(); campuses(); trust(); track(); talk(); dial(); crowd();
 headings();
 FX.init();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
