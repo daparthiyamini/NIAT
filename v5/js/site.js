@@ -832,30 +832,47 @@ function achievements() {
     : h.imgs ? h.imgs.map((m, k) => `<img class="${k ? '' : 'on'}" src="${IMG(m)}" alt="" loading="lazy">`).join('')
     : `<div class="hx-poster"><span>Google</span><b>Summer of Code</b><i>Selected · ${esc(S[h.id].who)}</i></div>`;
   const amb = h => h.vid ? `vid/${h.vid}.webp` : h.imgs ? IMG(h.imgs[0]) : '';
+  // the cabinet: real NIATians, cut out of their photographs, stand where the cups would be
+  const OPENS = Object.fromEntries(HEAD.map(h => [h.id, h.opens]));
+  Object.assign(OPENS, {
+    duggu: 'Six months of full-stack work on a real product, and ₹3 lakh, before graduating.',
+    avinash: 'Internship after internship: experience and income that compound through college.',
+    hacktober: 'Open-source contributions ranked against participants from around the world.',
+    itechno: 'An idea judged, and ranked first, by an outside jury.' });
+  const SHELVES = [
+    [{ id: 'aastha', fig: 'aastha', plate: 'ISRO · BAH finalist' }, { id: 'icpc', fig: 'icpc-kanpur', plate: 'ICPC Regionals · Kanpur', hero: 1 }, { id: 'vaibhavi', fig: 'vaibhavi', plate: 'SDE · Deccan AI' }],
+    [{ id: 'gsoc', kind: 'medal', plate: 'Google Summer of Code' }, { id: 'vedant', fig: 'vedant', plate: 'OpenTelemetry · US stipend' }, { id: 'buildathon', kind: 'cup', plate: 'GenAI Buildathon · ₹3.5L' }, { id: 'ieee', fig: 'ieeeWin', plate: 'IEEE Ignite · winners', wide: 1 }],
+    [{ id: 'icpc', fig: 'icpc-srilanka', plate: 'ICPC · Sri Lanka' }, { id: 'duggu', fig: 'intern-20', plate: '₹3 lakh internship' }, { id: 'editco', kind: 'plaque', plate: 'EditCo · ₹30L+' }, { id: 'hacktober', fig: 'hacktober', plate: 'Hacktoberfest · 2nd' }, { id: 'avinash', fig: 'intern-26', plate: '₹3.24L earned' }, { id: 'icpc', fig: 'icpc-amritapuri-bengaluru', plate: 'ICPC · Bengaluru' }],
+  ];
+  const CUP = `<svg viewBox="0 0 120 160" class="cab-cup"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#7a5416"/><stop offset=".3" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#fff4c8"/><stop offset=".7" stop-color="#d9a93c"/><stop offset="1" stop-color="#6e4a12"/></linearGradient></defs>
+    <path d="M30 14h60v26c0 26-14 44-30 46c-16-2-30-20-30-46z" fill="url(#cg)"/><path d="M30 22c-18 0-22 6-22 14c0 14 14 22 26 24" fill="none" stroke="url(#cg)" stroke-width="6"/><path d="M90 22c18 0 22 6 22 14c0 14-14 22-26 24" fill="none" stroke="url(#cg)" stroke-width="6"/>
+    <rect x="54" y="86" width="12" height="26" fill="url(#cg)"/><path d="M38 112h44l6 14H32z" fill="url(#cg)"/><rect x="28" y="126" width="64" height="18" rx="2" fill="#2a1d0c" stroke="#c99a35"/><ellipse cx="60" cy="14" rx="30" ry="5" fill="#fff1c0" opacity=".7"/></svg>`;
+  const MEDAL = `<div class="cab-medal"><i class="rib"></i><b>GSoC</b><small>Google</small></div>`;
+  const PLAQUE = `<div class="cab-plq"><small>Est. by 4 NIATians</small><b>EditCo</b><i>₹30 lakh+</i></div>`;
+  let XN = 0;
+  const exhibit = e => `<button type="button" class="ex${e.hero ? ' hero' : ''}${e.wide ? ' wide' : ''}${e.kind ? ' obj' : ''}" data-x="${XN++}" data-id="${e.id}" data-fig="${e.fig || ''}">
+      <span class="ex-beam"></span>
+      <span class="ex-obj">${e.fig ? `<img src="img/fig/${e.fig}.webp" alt="">` : e.kind === 'cup' ? CUP : e.kind === 'medal' ? MEDAL : PLAQUE}</span>
+      <span class="ex-plinth"><b>${esc(S[e.id].big)}</b><small>${esc(e.plate)}</small></span></button>`;
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon'], ['Collaboration', 'BASE44', 'AI app-building, in every kit'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer'], ['Partnered', 'NSDC', 'To upskill 3 million students']];
   root.innerHTML = `<div class="hf">
-    <div class="hx" style="--n:${HEAD.length}">
-      <div class="hx-stage">
-        <div class="hx-intro" aria-hidden="false"><div class="hx-it"><p class="eyebrow">The NIAT hall of fame</p>
+    <div class="hx cabx">
+      <div class="hx-stage cab-stage">
+        <div class="hx-intro"><div class="hx-it"><p class="eyebrow">The NIAT trophy cabinet</p>
           <h2 class="hx-title">All eyes on <em>NIATians<b class="hx-dot">.</b></em></h2>
-          <p class="hx-isub">The wins that should be on every parent’s mind, and why each one is rare.</p></div></div>
-        <div class="hx-amb" aria-hidden="true">${HEAD.map((h, i) => `<i class="${i ? '' : 'on'}" style="${amb(h) ? `background-image:url(${amb(h)})` : ''}"></i>`).join('')}</div>
-        <div class="hx-vig" aria-hidden="true"></div>
-        <div class="hx-frames">${HEAD.map((h, i) => { const x = S[h.id]; return `<figure class="hx-frame${i ? '' : ' on'}${h.imgs && h.imgs.length > 1 ? ' multi' : ''}">
-          <div class="hx-mat"><div class="hx-media">${media(h)}</div></div>
-          <figcaption class="hx-plaque"><span>No. ${String(i + 1).padStart(2, '0')}</span><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
-        <div class="hx-side">
-          <div class="hx-texts">${HEAD.map((h, i) => { const x = S[h.id]; return `<article class="hx-text${i ? '' : ' on'}">
-            <p class="hx-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
-            <h3>${esc(x.h)}</h3>
-            <p class="hx-big">${esc(x.big)}<small>${esc(x.unit)}</small></p>
-            <div class="hx-why"><p class="hx-wl">Why it matters</p>
-              <blockquote>${esc(x.rare)}</blockquote>
-              <dl><dt>What it is</dt><dd>${esc(x.what)}</dd><dt>What it opens</dt><dd>${esc(h.opens)}</dd></dl></div>
-          </article>`; }).join('')}</div>
+          <p class="hx-isub">Every win, on display. Point at any of them to see why it matters.</p></div></div>
+        <div class="cab-room" aria-hidden="true"></div>
+        <div class="cab" id="cab">
+          <div class="cab-crown"></div>
+          <div class="cab-body">
+            ${SHELVES.map((row, si) => `<div class="cab-shelf" data-s="${si}"><div class="cab-lamps">${row.map(() => '<i></i>').join('')}</div>
+              <div class="cab-row">${row.map(e => exhibit(e)).join('')}</div><div class="cab-board"></div></div>`).join('')}
+            <div class="cab-glass"><i class="l"></i><i class="r"></i></div>
+          </div>
+          <div class="cab-base"><i></i><i></i></div>
         </div>
-        <nav class="hx-index" aria-label="Exhibits">${HEAD.map((h, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small>${esc(h.tag)}<i></i></button>`).join('')}</nav>
+        <aside class="cab-card" aria-live="polite"></aside>
       </div>
     </div>
     <div class="hf-wall wrap" id="hfwall">
@@ -872,24 +889,35 @@ function achievements() {
       <div class="hf-clips">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .5}deg"><time>${esc(d)}</time><p>${esc(t)}</p></article>`).join('')}</div>
     </div>
   </div>`;
-  // the hall: scroll walks you from exhibit to exhibit
-  const hx = $('.hx', root), frames = $$('.hx-frame', root), texts = $$('.hx-text', root), ambs = $$('.hx-amb i', root), idx = $$('.hx-index button', root);
-  let cur = 0, st; const intro = $('.hx-intro', root), dot = $('.hx-dot', root);
-  const go = i => { if (i === cur) return; const back = i < cur; cur = i;
-    [frames, texts, ambs, idx].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
-    frames.forEach((f, j) => { const v = $('video', f); if (v) { if (j === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }); };
-  st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
-    // first the title, then the full stop opens like a lens onto the hall
-    const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));
+  // the cabinet: the title opens through its full stop, then the lights come on shelf by shelf
+  const hx = $('.hx', root), intro = $('.hx-intro', root), dot = $('.hx-dot', root), cab = $('#cab'), card = $('.cab-card', root), exs = $$('.ex', root);
+  ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
+    const q = clamp(t.progress / .45), o = ease(seg(q, .3, 1));
     const r = intro.getBoundingClientRect(), d = dot.getBoundingClientRect();
     intro.style.setProperty('--dx', (d.left - r.left + d.width * .5).toFixed(1) + 'px'); intro.style.setProperty('--dy', (d.top - r.top + d.height * .72).toFixed(1) + 'px');
     intro.style.setProperty('--r', (o * Math.hypot(r.width, r.height) * 1.05).toFixed(1) + 'px');
     intro.style.setProperty('--t', seg(q, .05, .55).toFixed(3)); intro.classList.toggle('gone', o >= 1);
-    const f = clamp((t.progress - FI) / (1 - FI)) * HEAD.length, i = Math.min(HEAD.length - 1, Math.floor(f)); go(i);
-    idx[i].style.setProperty('--p', Math.min(1, f - i).toFixed(3)); } });
-  idx.forEach((b, i) => b.addEventListener('click', () => { const FI = 1.3 / (HEAD.length + 1.3); lenis.scrollTo(st.start + (st.end - st.start) * (FI + (1 - FI) * (i + .5) / HEAD.length), { duration: 1.2 }); }));
-  // the ICPC and IEEE exhibits hold more than one photograph: they cross-fade, slowly
-  if (!still) setInterval(() => $$('.hx-frame.on.multi', root).forEach(f => { const im = $$('img', f), k = im.findIndex(x => x.classList.contains('on')); im[k].classList.remove('on'); im[(k + 1) % im.length].classList.add('on'); }), 3400);
+    const L = seg(t.progress, .4, .85);
+    cab.classList.toggle('s0', L > .05); cab.classList.toggle('s1', L > .35); cab.classList.toggle('s2', L > .65); cab.classList.toggle('open', L > .9);
+  } });
+  // the museum card beside the cabinet
+  const show = ex => {
+    exs.forEach(e => e.classList.toggle('on', e === ex)); cab.classList.add('focus');
+    const x = S[ex.dataset.id], f = ex.dataset.fig;
+    card.innerHTML = `<p class="cab-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
+      ${f ? `<img class="cab-ph" src="${IMG(f)}" alt="">` : ''}
+      <h3>${esc(x.h)}</h3><p class="hx-big">${esc(x.big)}<small>${esc(x.unit)}</small></p><p class="cab-who">${esc(x.who)}</p>
+      <div class="hx-why"><p class="hx-wl">Why it matters</p><blockquote>${esc(x.rare)}</blockquote>
+        <dl><dt>What it is</dt><dd>${esc(x.what)}</dd>${OPENS[ex.dataset.id] ? `<dt>What it opens</dt><dd>${esc(OPENS[ex.dataset.id])}</dd>` : ''}</dl></div>`;
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+  };
+  exs.forEach(ex => {
+    ex.addEventListener('pointerenter', () => show(ex)); ex.addEventListener('focus', () => show(ex)); ex.addEventListener('click', () => { show(ex); if (mobile()) lenis.scrollTo(card, { offset: -80, duration: 1 }); });
+    ex.addEventListener('pointermove', e => { const r = ex.getBoundingClientRect(); ex.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 34 + 'deg'); });
+    ex.addEventListener('pointerleave', () => ex.style.setProperty('--ry', '0deg'));
+  });
+  cab.addEventListener('pointerleave', () => cab.classList.remove('focus'));
+  show(exs.find(e => e.classList.contains('hero')));
   // the wall: filter, and a flashlight that follows the cursor
   const wall = $('#hfwall'), cards = $$('.hf-w', wall);
   $$('.hf-cats button', wall).forEach(b => b.addEventListener('click', () => {
