@@ -96,14 +96,7 @@ function countIn(el) {
 // four facts over the map, one at a time
 const facts = $$('.fact'), factSteps = $$('.fact-steps li');
 let pulse = 0;
-function factsTick(t) {
-  const k = seg(t, 4.0, 5.22), i = Math.min(3, Math.floor(k * 4));
-  facts.forEach((f, j) => { f.classList.toggle('on', j === i); f.classList.toggle('past', j < i); });
-  factSteps.forEach((li, j) => li.style.setProperty('--f', clamp(k * 4 - j).toFixed(3)));
-  const want = t > 3.95 && t < 5.3 && i === 0 ? 1 : 0;
-  pulse += (want - pulse) * .08;
-  const w = W(); if (w) w.mapPulse = pulse;
-}
+function factsTick() {}  // the four facts now show together, as one quiet list
 
 /* ---------- the curriculum sheet ---------- */
 const cur = $('#cur'), years = $$('#years li'), yearsFill = $('#yearsfill'), anims = $$('.an', $('#curanim'));
@@ -224,7 +217,7 @@ function beatsTick(list, t) {
     b.el.classList.toggle('on', k > .01);
     if (!was && k > .01) { const n = $('.ch-n', b.el); if (n) countIn(n); }
     b.el.style.opacity = k.toFixed(3);
-    if (!b.el.classList.contains('beat-facts')) b.el.style.translate = `0 ${((1 - kin) * 40 - kout * 40).toFixed(1)}px`;
+    b.el.style.translate = `0 ${((1 - kin) * 40 - kout * 40).toFixed(1)}px`;
   }
 }
 function storyTick() {
@@ -280,8 +273,8 @@ function chromeTick() {
   const bot = inStory ? null : document.elementsFromPoint(40, innerHeight - 30).find(e => e.matches && e.matches('.sec, .cta'));
   rail.classList.toggle('light', inStory ? lightStory : !!(bot && !bot.matches('.dark, .ink, .cta')));
   skip.classList.toggle('gone', sb < innerHeight * 1.3 || (mobile() && t > .4));
-  nav.classList.toggle('hide', y > lastY + 4 && !inStory && y > 400);
-  if (y < lastY - 4) nav.classList.remove('hide');
+  // the bar stays put; once you scroll it turns to glass
+  nav.classList.toggle('glass', y > 8);
   lastY = y;
 }
 skip.addEventListener('click', () => lenis.scrollTo('#key', { duration: 2 }));
