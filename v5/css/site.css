@@ -1977,3 +1977,15 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
   .hx-card .hx-why blockquote{font-size:15px;line-height:1.35}
   .hx-card .hx-why dd{font-size:12.5px;line-height:1.4}
 }
+}}
+/* phone: the locked curriculum fits the visible screen, all three builds included */
+@media (max-width:760px){
+  .curric .cur{padding-top:70px}
+  .curric .cur-top .h2,.curric .cur-h{font-size:24px;margin-bottom:6px}
+  .curric .cur-top .eyebrow{display:none}
+  .curric .cur-anim{height:24svh;min-height:150px}
+  .curric .cur-name{font-size:42px;line-height:1}
+  .curric .cur-title{font-size:14px;margin:4px 0 8px}
+  .curric .ph-builds{gap:6px}
+  .curric .ph-builds span{padding:6px 10px;font-size:12px}
+}
