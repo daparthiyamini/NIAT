@@ -84,6 +84,7 @@ function coverTick(t) {
   coverIn.style.opacity = (1 - f).toFixed(3);
   coverIn.style.transform = `translate(-50%,-50%) scale(${(1 + f * .18).toFixed(4)})`;
   coverIn.style.filter = f > .01 ? `blur(${(f * 10).toFixed(1)}px)` : '';
+  cover.style.setProperty('--shade', (1 - ease(seg(t, .05, .6))).toFixed(3));
   cue.style.opacity = (1 - seg(t, .02, .15)).toFixed(3);
   cover.classList.toggle('gone', k >= .999);
   const w = W(); if (w) w.view = { x: 0, y: 0 };
@@ -268,7 +269,7 @@ function chromeTick() {
   else for (const [el, c] of secCh) if (el.getBoundingClientRect().top < innerHeight * .5) ch = c;
   railLis.forEach((li, i) => li.classList.toggle('on', i === ch));
   const inStory = sb > 70;
-  const lightStory = t < .5;   // the cream cover
+  const lightStory = false;   // the hero opens straight on the dusk rooftop
   const top = inStory ? null : document.elementsFromPoint(innerWidth / 2, 40).find(e => e.matches && e.matches('.sec, .cta'));
   const darkTop = top ? top.matches('.dark, .ink, .cta') : false;
   nav.classList.toggle('solid', inStory ? lightStory : true);
