@@ -1789,3 +1789,23 @@ em{font-style:normal;color:var(--red)}
 .hf-clip footer{display:flex;flex-direction:column;gap:5px;margin-top:14px}
 .hf-clip footer span{height:4px;background:rgba(29,26,20,.18);border-radius:2px}.hf-clip footer span:nth-child(2){width:88%}.hf-clip footer span:nth-child(3){width:62%}
 @media (max-width:760px){.hf-cuts .hf-clip{width:240px}.hf-cutsnav{display:none}}
+
+/* spotlight hover: tilt, a following light, a trail of the internship's marks, the months pulsing */
+.pb-spot{transition:transform .5s var(--ease),box-shadow .5s;transform-style:preserve-3d;will-change:transform}
+.pb-spot.hov{transition:transform .12s linear,box-shadow .5s;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,194,77,.35)}
+.pb-glare{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,214,130,.22),transparent 60%);mix-blend-mode:screen}
+.pb-spot.hov .pb-glare{opacity:1}
+.pb-spot .pb-img img{transition:transform 1.2s var(--ease)}.pb-spot.hov .pb-img img{transform:scale(1.05)}
+.pb-trail{position:absolute;z-index:4;pointer-events:none;font:700 13px/1 var(--m);color:#86EFAC;padding:4px 7px;border-radius:6px;background:rgba(15,22,38,.72);border:1px solid rgba(134,239,172,.4);transform:translate(-50%,-50%);animation:pbtrail 1.1s var(--ease) forwards;white-space:nowrap}
+.pb-trail.coin{width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;color:#5a3a00;font-size:14px;background:radial-gradient(circle at 35% 30%,#FFE7A0,#F5B83A 60%,#B7791F);border:0;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+@keyframes pbtrail{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-260%) scale(.9) rotate(calc(var(--dx) / 4))}}
+.pb-spot.hov .pb-months i{animation:pbpulse 1.6s ease-in-out infinite}
+.pb-months i:nth-child(n){--o:0}
+.pb-spot.hov .pb-months i:nth-child(2){animation-delay:.08s}.pb-spot.hov .pb-months i:nth-child(3){animation-delay:.16s}.pb-spot.hov .pb-months i:nth-child(4){animation-delay:.24s}.pb-spot.hov .pb-months i:nth-child(5){animation-delay:.32s}.pb-spot.hov .pb-months i:nth-child(6){animation-delay:.4s}.pb-spot.hov .pb-months i:nth-child(7){animation-delay:.48s}.pb-spot.hov .pb-months i:nth-child(8){animation-delay:.56s}.pb-spot.hov .pb-months i:nth-child(9){animation-delay:.64s}.pb-spot.hov .pb-months i:nth-child(10){animation-delay:.72s}.pb-spot.hov .pb-months i:nth-child(11){animation-delay:.8s}.pb-spot.hov .pb-months i:nth-child(12){animation-delay:.88s}
+@keyframes pbpulse{0%,100%{background:#22C55E;box-shadow:none}40%{background:#BBF7D0;box-shadow:0 0 12px #22C55E}}
+.pb-pm{margin:8px 0 0;font:600 13px/1.2 var(--g);color:#86EFAC;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .45s}
+.pb-spot.hov .pb-pm{max-height:24px;opacity:1}
+.pb-rows li{transition:background .3s,transform .3s var(--ease)}.pb-rows li:hover{transform:translateX(4px)}
+.pb-rows li:hover .pb-pay em{background:linear-gradient(100deg,#fff 30%,#FFC24D 50%,#fff 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pbshine 1.2s linear}
+@keyframes pbshine{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.pb-trail{display:none}.pb-spot.hov .pb-months i{animation:none}}
