@@ -1922,3 +1922,5 @@ em{font-style:normal;color:var(--red)}
 }
 @media (prefers-reduced-motion:reduce){.hero-h .hh-a,.hero-h .rot,.cover-in .hero-cta{animation:none}}
 @media (min-width:761px){.cover-in .hero-cta{gap:14px;margin-top:38px}.cover-in .hero-cta .btn{padding:17px 32px;font-size:17px;border-radius:12px}}
+/* the chapter progress bar is gone */
+.rail{display:none!important}
