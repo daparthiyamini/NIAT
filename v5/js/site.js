@@ -419,18 +419,26 @@ function life() {
     el.classList.add('swap');
     setTimeout(() => { draw(LIFE_TABS[+b.dataset.i][1]); el.classList.remove('swap'); el.classList.add('deal'); setTimeout(() => el.classList.remove('deal'), 900); }, still ? 0 : 320);
   });
-  if (mobile() || still) return;
-  const from = i => ({ x: (Math.sin(i * 12.9) * 60), y: 40 + (i % 4) * 25, r: Math.sin(i * 7.7) * 14, s: .6 });
-  ScrollTrigger.create({
-    trigger: '#life', start: 'top top', end: 'bottom bottom', scrub: true,
-    onUpdate: s => {
-      const k = seg(s.progress, 0, .7), e = 1 - Math.pow(1 - k, 3);
-      $$('.tile', el).forEach((t, i) => {
-        const f = from(i), d = clamp(e * 1.25 - i * .022);
-        t.style.transform = d >= 1 ? '' : `translate(${f.x * (1 - d)}vw,${f.y * (1 - d)}vh) rotate(${f.r * (1 - d)}deg) scale(${f.s + (1 - f.s) * d})`;
-      });
-    },
-  });
+  if (still) return;
+  // phones: each photo slides in from the bottom right as it comes into view
+  if (mobile()) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    const watch = () => $$('.tile', el).forEach((t, i) => { t.classList.add('fly'); t.style.setProperty('--fd', (i % 3) * 80 + 'ms'); io.observe(t); });
+    watch(); new MutationObserver(watch).observe(el, { childList: true });
+    return;
+  }
+  // desktop: the photos wait off the bottom right from the start, and fly in as the section scrolls up into view,
+  // settled by the time it reaches the top of the screen
+  const from = i => ({ x: 34 + (i % 5) * 9, y: 55 + (i % 4) * 14, r: 8 + (i % 3) * 5, s: .7 });
+  let prog = 0;
+  const apply = () => {
+    $$('.tile', el).forEach((t, i) => {
+      const f = from(i), q = clamp((prog - .08 - i * .018) / .72), d = 1 - Math.pow(1 - q, 2);
+      t.style.transform = d >= 1 ? '' : `translate(${f.x * (1 - d)}vw,${f.y * (1 - d)}vh) rotate(${f.r * (1 - d)}deg) scale(${f.s + (1 - f.s) * d})`;
+    });
+  };
+  ScrollTrigger.create({ trigger: '#life', start: 'top bottom', end: 'top top', scrub: true, onUpdate: s => { prog = s.progress; apply(); }, onRefresh: s => { prog = s.progress; apply(); } });
+  apply(); new MutationObserver(apply).observe(el, { childList: true });
 }
 
 /* ================= 6 · benefits stack + the same student, with and without NIAT ================= */

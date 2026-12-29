@@ -2450,3 +2450,11 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
   .syl-nav button{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){.syl-pg,.syl-learn ol li,.syl-tech li,.syl-proj{animation:none}}
+
+/* life of NIATians on phones: photos slide in from the bottom right */
+.tile.fly{opacity:0;transform:translate(48px,70px) rotate(6deg) scale(.92);transition:opacity .7s var(--fd,0ms) cubic-bezier(.2,.8,.2,1),transform .9s var(--fd,0ms) cubic-bezier(.2,.8,.2,1)}
+.tile.fly.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.tile.fly{opacity:1;transform:none;transition:none}}
+/* company logos: the row leaves room above and below, so a hovered tile (lift + ring) is never cut */
+.lw-row{padding:8px 0;margin:-8px 0}
+.lw:hover{transform:translateY(-3px)!important}
