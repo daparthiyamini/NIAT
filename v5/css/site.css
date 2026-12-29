@@ -2713,3 +2713,14 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 }
 .hire-top>*{margin-left:0!important;width:100%;max-width:none}.hire-stats{margin:0!important;align-self:flex-start!important;width:min(100%,980px)!important}
 .pb-yr{display:inline-block;align-self:flex-start;margin:6px 0 2px;font:800 11px/1 var(--g);letter-spacing:.02em;color:#1b1408;background:linear-gradient(135deg,#FFE3A3,#F2B544);padding:5px 10px;border-radius:999px}
+/* ===== hiring v3: hero + two-line line on the left, the three supporting numbers stacked on the right ===== */
+@media (min-width:901px){
+  .hire-top{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;align-items:center!important;gap:clamp(32px,5vw,80px)!important}
+  .hire-top>*{width:auto!important}
+  .hire-big{display:block!important}
+  .hire-big p{max-width:38ch!important;margin-top:14px!important;font-size:clamp(16px,1.3vw,19px)!important}
+  .hire-stats{display:flex!important;flex-direction:column!important;gap:22px!important;width:auto!important;max-width:420px;justify-self:end;padding-left:clamp(24px,3vw,40px)!important;border-left:1px solid rgba(255,255,255,.1)!important}
+  .hire-stats li{display:grid!important;grid-template-columns:96px 1fr!important;align-items:baseline!important;column-gap:16px!important}
+  .hire-stats li b{font-size:clamp(24px,2vw,28px)!important}
+}
+@media (min-width:901px){.hire-stats{align-self:center!important;border-left:0!important;padding-left:0!important}.hire-top{align-items:center!important}}
