@@ -1076,5 +1076,7 @@ function achievements() {
   // frames and clippings rise in as they come into view
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.hf-w, .hf-clip, .hf-plaque', root).forEach((el, k) => { el.style.setProperty('--d', (k % 5) * 70 + 'ms'); io.observe(el); });
+  // collaborations and press live in their own section, below the placement outcomes
+  const press = $('.hf-press', root), host = $('#pressroot'); if (press && host) host.append(press);
 }
 })();

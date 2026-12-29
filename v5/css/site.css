@@ -2332,3 +2332,7 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
 .hwc.ph:has(.hw-yt.on) .hw-play{opacity:.85}
 @media (max-width:1100px){.hw{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media (max-width:760px){.hw{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;height:92vh!important}.hw-track{gap:10px!important}.hwc.tx{padding:12px!important}.hwc.tx p{font-size:12.5px!important}.hw-n,.hw-cap b{font-size:14px!important}}
+
+/* ===== collaborations and press: its own section ===== */
+.sec.ach.press-sec{padding:clamp(70px,8vw,110px) 0 clamp(50px,6vw,90px);background:#0C0A0E;border-top:1px solid rgba(231,196,106,.12)}
+.press-sec .hf-press{margin-top:0}
