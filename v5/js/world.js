@@ -430,18 +430,54 @@ function buildMap() {
   const key = new T.DirectionalLight(0xffb27a, 1.6); key.position.set(-10, 20, 10); sceneB.add(key);
 }
 const HYD = mapXZ(78.47, 17.38);
+// the whole of India (Ladakh to the islands) always fits on screen, at any size: the overview camera is solved
+// from the map's real bounds, the field of view and the free part of the screen (right of the headline on
+// wide screens; under the header and above the copy on phones)
+let BB = null, fitKey = '', fitRes = null;
+const fitCam = new T.PerspectiveCamera(42, 1, .03, 900);
+const FIT_DIR = V(0, 38, 13).normalize();
+function mapBounds() {
+  if (BB) return BB;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  const take = ([lon, lat]) => { const [x, z] = mapXZ(lon, lat); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); };
+  INDIA.forEach(take); ISLES.forEach(poly => poly.forEach(take));
+  return (BB = { x0, x1, z0, z1 });
+}
+function fitB(aspect, W) {
+  const key = aspect.toFixed(3);
+  if (key === fitKey) return fitRes;
+  const bb = mapBounds();
+  let fov = 42; if (aspect < 1) fov = Math.min(80, fov * (1.1 + (1 - aspect) * .9));
+  fitCam.fov = fov; fitCam.aspect = aspect; fitCam.updateProjectionMatrix();
+  // the free part of the screen, in NDC: [left, right, bottom, top]
+  // tablets (portrait, square): the headline sits in the top half, so India fits in the space below it
+  const R = W ? [-.02, .94, -.86, .76] : aspect > .7 ? [-.9, .9, -.9, .06] : [-.92, .92, -.42, .66];
+  const rw = R[1] - R[0], rh = R[3] - R[2], rcx = (R[0] + R[1]) / 2, rcy = (R[2] + R[3]) / 2;
+  const pts = [[bb.x0, bb.z0], [bb.x1, bb.z0], [bb.x0, bb.z1], [bb.x1, bb.z1], [(bb.x0 + bb.x1) / 2, bb.z0], [(bb.x0 + bb.x1) / 2, bb.z1], [bb.x0, (bb.z0 + bb.z1) / 2], [bb.x1, (bb.z0 + bb.z1) / 2]];
+  const tgt = V((bb.x0 + bb.x1) / 2, 0, (bb.z0 + bb.z1) / 2);
+  let d = 60;
+  const v = new T.Vector3();
+  for (let it = 0; it < 14; it++) {
+    fitCam.position.copy(tgt).addScaledVector(FIT_DIR, d); fitCam.lookAt(tgt); fitCam.updateMatrixWorld();
+    let nx0 = 9, nx1 = -9, ny0 = 9, ny1 = -9;
+    for (const [x, z] of pts) { v.set(x, 0, z).project(fitCam); nx0 = Math.min(nx0, v.x); nx1 = Math.max(nx1, v.x); ny0 = Math.min(ny0, v.y); ny1 = Math.max(ny1, v.y); }
+    const sc = Math.max((nx1 - nx0) / rw, (ny1 - ny0) / rh);
+    const vh = 2 * d * Math.tan(fov * Math.PI / 360), vw = vh * aspect;
+    tgt.x -= (rcx - (nx0 + nx1) / 2) / 2 * vw;
+    tgt.z += (rcy - (ny0 + ny1) / 2) / 2 * vh;
+    d *= sc;
+  }
+  fitKey = key; fitRes = { tgt, d };
+  return fitRes;
+}
 function camB(k) {
-  // the whole country first, then a slow drift and a drop towards Hyderabad
+  // the whole country first (fitted to the screen), then a slow drift and a drop towards Hyderabad
   const W = cam.aspect > 1.1;
-  // on wide screens: India sits right of the headline, then glides to the centre while the four facts frame it
-  const f = 0, fe = 0;   // no facts stage any more: the map stays beside the headline, then drops to Hyderabad
   const a = ease(seg(k, .05, .45)), b = ease(seg(k, W ? .46 : .5, .98));
-  const wide = lerp(W ? -7 : -.8, .5, fe);
-  // a tall phone screen is narrow, so the camera climbs higher there to keep all of India (the islands too) in view
-  const up = W ? 1 : Math.min(1.75, 1.02 / Math.max(cam.aspect, .4));
-  const pos = V(lerp(wide + 2, wide, a), lerp(50, 38, a) * up + fe * 9, lerp(18, 13, a) * (W ? 1 : .6));   // high, looking down from the sky
-  const tgt = V(lerp(wide + 1, wide, a), 0, lerp(4, 0, a));
-  if (!W) { pos.z += 4.5; tgt.z += 4.5; }   // phones: lift India into the empty space above the facts card
+  const F = fitB(cam.aspect, W);
+  // arriving: a little higher and further back, then it settles into the fitted view
+  const tgt = F.tgt.clone().add(V(lerp(1, 0, a), 0, lerp(2, 0, a)));
+  const pos = tgt.clone().addScaledVector(FIT_DIR, F.d * lerp(1.18, 1, a));
   pos.lerp(V(HYD[0] + 2, 13, HYD[1] + 8), b); tgt.lerp(V(HYD[0], 0, HYD[1]), b);
   return { pos, tgt };
 }
@@ -663,7 +699,7 @@ function frame() {
     cam.clearViewOffset();
     mapU.time.value = time; mapU.reveal.value = seg(k, 0, .28);
     const c = camB(k);
-    c.pos.x += m.sx * 1.2 * (1 - k); c.pos.z -= m.sy * .8 * (1 - k);
+    c.pos.x += m.sx * .35 * (1 - k); c.pos.z -= m.sy * .25 * (1 - k);
     cam.position.copy(c.pos); cam.lookAt(c.tgt); cam.fov = 42; fitFov();
     ndc.set(m.x, m.y); ray.setFromCamera(ndc, cam);
     if (ray.ray.intersectPlane(plane, v3a)) mapU.mouse.value.lerp(v3a, .25);
