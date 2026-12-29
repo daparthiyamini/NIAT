@@ -276,7 +276,7 @@ function chromeTick() {
   const inStory = sb > 70;
   const lightStory = false;   // the hero opens straight on the dusk rooftop
   const top = inStory ? null : document.elementsFromPoint(innerWidth / 2, 40).find(e => e.matches && e.matches('.sec, .cta'));
-  const apEl = document.getElementById('ap'), apR = apEl && apEl.getBoundingClientRect();
+  const apEl = document.querySelector('.hx'), apR = apEl && apEl.getBoundingClientRect();
   const darkTop = (apR && apR.top < 40 && apR.bottom > 40) || (top ? top.matches('.dark, .ink, .cta') : false);   // the achievements portal is dark too
   nav.classList.toggle('solid', inStory ? lightStory : true);
   nav.classList.toggle('on-dark', inStory ? false : darkTop);
@@ -1023,7 +1023,15 @@ function achievements() {
   // a photo for each clipping, in the same order as D.media, printed like newsprint
   const CLIPIMG = ['campus-3', 'talk-trio', 'ieeeWin', 'robotics-student', 'sharktank', 'proj-neuronexas', 'itechno', 'campus-1', 'hacktober', 'place-51', 'icpc-kanpur'];
   root.innerHTML = `<div class="hf">
-    <div class="ap" id="ap"><div class="ap-stage" id="apstage"></div></div>
+    <div class="hx" style="--n:${HEAD.length}">
+      <div class="hx-stage">
+        <div class="hx-intro" aria-hidden="false"><div class="hx-it"><p class="eyebrow">The NIAT hall of fame</p>
+          <h2 class="hx-title">All eyes on <em>NIATians<b class="hx-dot">.</b></em></h2>
+          <p class="hx-isub">The wins that should be on every parent’s mind, and why each one is rare.</p></div></div>
+        <div class="ap-view hx-ap"><div class="ap-layer ap-cur" aria-live="polite"></div><div class="ap-layer ap-inc" aria-hidden="true"></div></div>
+        <nav class="hx-index" aria-label="Exhibits">${HEAD.map((h, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small>${esc(h.tag)}<i></i></button>`).join('')}</nav>
+      </div>
+    </div>
     <div class="hf-wall wrap" id="hfwall">
       <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>Hover any frame to see why it matters.</p>
         <div class="hf-cats" role="group" aria-label="Filter achievements">${CATS.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
@@ -1041,8 +1049,30 @@ function achievements() {
         <p>${esc(t)}</p><figure class="hf-cimg"><img src="${IMG(CLIPIMG[i % CLIPIMG.length])}" alt="" loading="lazy" draggable="false"><figcaption>Photo: NIAT</figcaption></figure><footer><span></span><span></span></footer></article>`).join('')}</div></div>
     </div>
   </div>`;
-  // THE PORTAL: one story fills the screen; scroll on and the next one opens through a circle
-  apPortal(S);
+  // the hall: scroll walks you from exhibit to exhibit
+  const hx = $('.hx', root), idx = $$('.hx-index button', root);
+  const intro = $('.hx-intro', root), dot = $('.hx-dot', root);
+  const P = apPortal(S, $('.hx-ap', root));
+  // scroll sets a target; the scene eases towards it every frame, so the circle opens smoothly, never in jumps
+  let goal = 0, shown = 0, lastI = -1;
+  const st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
+    // first the title, then the full stop opens like a lens onto the hall
+    const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));
+    const r = intro.getBoundingClientRect(), d = dot.getBoundingClientRect();
+    intro.style.setProperty('--dx', (d.left - r.left + d.width * .5).toFixed(1) + 'px'); intro.style.setProperty('--dy', (d.top - r.top + d.height * .72).toFixed(1) + 'px');
+    intro.style.setProperty('--r', (o * Math.hypot(r.width, r.height) * 1.05).toFixed(1) + 'px');
+    intro.style.setProperty('--t', seg(q, .05, .55).toFixed(3)); intro.classList.toggle('gone', o >= 1);
+    goal = clamp((t.progress - FI) / (1 - FI)) * HEAD.length; } });
+  const frame = () => {
+    requestAnimationFrame(frame);
+    shown += (goal - shown) * (still ? 1 : .085); if (Math.abs(goal - shown) < .0005) shown = goal;
+    const f = Math.min(HEAD.length - .0001, shown), i = Math.floor(f), pr = f - i;
+    P.install(i); P.motion(pr);
+    if (i !== lastI) { idx.forEach((b, j) => b.classList.toggle('on', j === i)); lastI = i; }
+    idx[i].style.setProperty('--p', pr.toFixed(3));
+  };
+  frame();
+  idx.forEach((b, i) => b.addEventListener('click', () => { const FI = 1.3 / (HEAD.length + 1.3); lenis.scrollTo(st.start + (st.end - st.start) * (FI + (1 - FI) * (i + .5) / HEAD.length), { duration: 1.2 }); }));
   // the wall: filter, and a flashlight that follows the cursor
   const wall = $('#hfwall'), cards = $$('.hf-w', wall);
   $$('.hf-cats button', wall).forEach(b => b.addEventListener('click', () => {
@@ -1069,8 +1099,7 @@ function achievements() {
   const press = $('.hf-press', root), host = $('#pressroot'); if (press && host) host.append(press);
 }
 
-function apPortal(S) {
-  const sec = $('#ap'), stage = $('#apstage');
+function apPortal(S, view) {
   // each story: the headline win, what happened, and one highlighted line on why it is rare (from D.spot)
   const ST = [
     { id: 'icpc', tab: 'ICPC', cat: 'Programming contest', date: 'ICPC Regionals', result: '12 NIATians', headline: 'Four teams qualified for the ICPC Regionals.', detail: 'NIATian teams qualified for regional rounds of the international university programming competition.', person: '4 NIATian teams', sub: 'Amritapuri · Kanpur · Bengaluru · Sri Lanka', kind: 'grid', media: [['icpc-amritapuri-kanpur', 'Amritapuri & Kanpur'], ['icpc-kanpur', 'Kanpur'], ['icpc-amritapuri-bengaluru', 'Amritapuri & Bengaluru'], ['icpc-srilanka', 'Sri Lanka']] },
@@ -1098,39 +1127,22 @@ function apPortal(S) {
       <p class="ap-result${x.result.length > 8 ? ' compact' : ''}">${esc(x.result)}</p>
       <h3>${esc(x.headline)}</h3><p class="ap-detail">${esc(x.detail)}</p>
       ${x.rare ? `<p class="ap-rare">${esc(x.rare)}</p>` : ''}</div></article>`;
-  stage.innerHTML = `<div class="ap-head"><h2>All eyes on <strong>NIATians.</strong></h2><div class="ap-hr"><span class="ap-kick">Student achievements</span><span class="ap-count"><b>01</b> / ${String(ST.length).padStart(2, '0')}</span></div></div>
-    <div class="ap-view"><div class="ap-layer ap-cur" aria-live="polite"></div><div class="ap-layer ap-inc" aria-hidden="true"></div></div>
-    <div class="ap-bottom"><div class="ap-tabsrow"><nav class="ap-tabs" aria-label="Achievement stories">${ST.map((x, i) => `<button type="button" class="ap-tab" aria-label="Story ${i + 1}: ${esc(x.tab)}"><span class="ap-track"><span class="ap-fill"></span></span><span class="ap-num">${String(i + 1).padStart(2, '0')}</span><span class="ap-lbl">${esc(x.tab)}</span></button>`).join('')}</nav>
-      <div class="ap-arrows"><button type="button" class="ap-arrow" data-d="-1" aria-label="Previous achievement">←</button><button type="button" class="ap-arrow" data-d="1" aria-label="Next achievement">→</button></div></div></div>`;
-  const cur = $('.ap-cur', stage), inc = $('.ap-inc', stage), tabs = $('.ap-tabs', stage), btns = $$('.ap-tab', stage), cnt = $('.ap-count b', stage), arrows = $$('.ap-arrow', stage);
+  const cur = $('.ap-cur', view), inc = $('.ap-inc', view);
   let active = -1, step = 640;
   const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const install = i => {
     if (i === active) return; active = i;
     cur.innerHTML = scene(ST[i], i); inc.innerHTML = i < ST.length - 1 ? scene(ST[i + 1], i + 1) : '';
-    cnt.textContent = String(i + 1).padStart(2, '0');
-    btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    arrows[0].disabled = i === 0; arrows[1].disabled = i === ST.length - 1;
-    if (mobile()) { const b = btns[i]; tabs.scrollTo({ left: Math.max(0, b.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - b.clientWidth) / 2), behavior: 'instant' }); }
   };
   const pose = (el, p) => { const v = { '--my': (-7 * p) + 'px', '--ms': 1 + .035 * p, '--is': 1 + .1 * p, '--as': 1 + .065 * p, '--cx': (-7 * p) + 'px' }; for (const k in v) el.style.setProperty(k, v[k]); };
   const motion = p => {
-    const t = active < ST.length - 1 && !still ? sm((p - .66) / .34) : 0;
+    const u = clamp((p - .38) / .62), t = active < ST.length - 1 && !still ? (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2) : 0;
     pose(cur, still ? 0 : p); pose(inc, 0);
     inc.style.visibility = t > 0 ? 'visible' : 'hidden';
     cur.style.transform = `scale(${1 + .012 * t})`;
-    inc.style.clipPath = `circle(${t * 160}% at ${mobile() ? '50% 28%' : '70% 48%'})`;
+    inc.style.clipPath = `circle(${(t * 150).toFixed(2)}% at ${mobile() ? '50% 30%' : '72% 48%'})`; cur.style.opacity = (1 - t * .35).toFixed(3);
     inc.style.transform = `scale(${1.065 - .065 * t})`;
-    btns[active].style.setProperty('--pa', Math.max(12, p * 100) + '%');
   };
-  const layout = () => { step = Math.max(510, Math.min(820, innerHeight * .91)); sec.style.height = (innerHeight + step * ST.length) + 'px'; };
-  const update = () => { const off = Math.max(0, -sec.getBoundingClientRect().top), raw = off / step, i = Math.min(ST.length - 1, Math.floor(raw)); install(i); motion(clamp(raw - i)); };
-  const go = i => { i = Math.max(0, Math.min(ST.length - 1, i)); const y = scrollY + sec.getBoundingClientRect().top + i * step + 2; lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo(0, y); };
-  btns.forEach((b, i) => b.addEventListener('click', () => go(i)));
-  arrows.forEach(b => b.addEventListener('click', () => go(active + +b.dataset.d)));
-  tabs.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const i = Math.max(0, Math.min(ST.length - 1, active + (e.key === 'ArrowRight' ? 1 : -1))); go(i); btns[i].focus({ preventScroll: true }); } });
-  layout(); install(0); motion(0);
-  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: update, onRefresh: update });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); ScrollTrigger.refresh(); update(); }, 150); });
+  return { install, motion };
 }
 })();
