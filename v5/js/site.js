@@ -786,6 +786,14 @@ function paid() {
     .map(x => ({ ...x, v: num(x.amt), co: CO[x.n] || ['', ''], per: period(x.dur) })).sort((a, b) => b.v - a.v);
   const logo = (c, cls) => c[1] ? `<span class="${cls}"><img src="img/clogo/${c[1]}" alt="${esc(c[0])}" loading="lazy"></span>` : c[0] ? `<span class="${cls} txt">${esc(c[0])}</span>` : '';
   const board = $('#paidboard'), spot = $('.pb-spot', board), list = $('.pb-rows', board), tabs = $('.pb-tabs', board);
+  // the wheel scrolls the list only while it can still move that way; at the first or last row it hands over to the page
+  list.addEventListener('wheel', e => {
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, max = list.scrollHeight - list.clientHeight;
+    const can = dy > 0 ? list.scrollTop < max - 1 : list.scrollTop > 1;
+    if (!can || max <= 0) return;                     // let it bubble: the page scrolls on to the next section
+    e.preventDefault(); e.stopPropagation();
+    list.scrollTop = Math.max(0, Math.min(max, list.scrollTop + dy));
+  }, { passive: false });
   const TABS = ['All', 'Top earners', 'Backend', 'Full stack', 'SDE, AI and more'];
   tabs.innerHTML = TABS.map((t, i) => `<button type="button" class="${i ? '' : 'on'}" data-k="${t}">${t}<small>${i ? all.filter(x => x.k === t).length : all.length}</small></button>`).join('');
   let rows = [], cur = -1, hold = false, timer;

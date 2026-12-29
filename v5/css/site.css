@@ -1523,7 +1523,7 @@ em{font-style:normal;color:var(--red)}
 .pb-tabs button small{font:600 10.5px/1 var(--m);color:#64748B}
 .pb-tabs button:hover{border-color:rgba(255,255,255,.4);color:#fff}
 .pb-tabs button.on{background:#fff;color:#0F1626;border-color:#fff}.pb-tabs button.on small{color:var(--red)}
-.pb-rows{list-style:none;margin:0;padding:0 6px 0 0;max-height:468px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#334155 transparent;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+.pb-rows{list-style:none;margin:0;padding:0 6px 0 0;max-height:468px;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#334155 transparent;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 .pb-rows li{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(60px,1fr) auto;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;cursor:pointer;outline:none;transition:background .25s}
 .pb-rows li:hover,.pb-rows li.on,.pb-rows li:focus-visible{background:rgba(255,255,255,.07)}
 .pb-rows li.on{box-shadow:inset 3px 0 0 #FFC24D}
