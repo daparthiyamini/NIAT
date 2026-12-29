@@ -2362,3 +2362,10 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
   .pb-spot .pb-img::after{background:linear-gradient(to top,rgba(15,22,38,.96) 0%,rgba(15,22,38,.75) 26%,rgba(15,22,38,.15) 52%,transparent 64%)}
   .pb-spot figcaption{margin-top:auto!important;z-index:1}
 }
+/* hiring stats: quieter highlights, no dot pattern behind the section */
+.sec.hiring::before{display:none!important}
+.hire-stats li::after{display:none}
+.hire-stats li::before{height:2px;opacity:.55}
+.hire-stats li:hover{border-color:rgba(255,255,255,.18)!important}
+.hire-stats i.hs-ic{background:rgba(255,255,255,.06)}
+.hire-stats li b{text-shadow:none!important}
