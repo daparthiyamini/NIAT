@@ -533,23 +533,64 @@ const HR = [
   ['hr-08', 'Omkar Tadepalli', 'MD & CEO', 'Caprus IT', 'caprus.png', '1:50', 'Industry-aligned skills', 'What they learned is what we use: current tools, current practices, no relearning on the job.'],
   ['hr-09', 'Pradeep Kanneganti', 'CEO & Founder', 'Coretek Labs', 'coretek.svg', '2:12', 'Consistent quality', 'We came back because the second batch was as good as the first. That is why we keep hiring.'],
   ['hr-10', 'Anukriti Rai', 'Solutions Engineer', 'Nuron', '', '1:37', 'Team players', 'They review each other’s work without being asked. That habit carries straight into our teams.']];
+const HR_YT = ['K_mIDRkBEGw', 'LIb3_AyZ_wQ', 'hUfEOmF9TaQ', '6EiBJ37MMFc', 'f1k5caShuOY', 'cYa8QopFaEY', '_D9WGUpBZsM', 'zApgysr1Dqk', 'G7k29X1Q5V8', 'Bltckr4HX-w'];
 function hirers() {
   // a living wall: columns of hiring-manager cards drifting up and down, photo cards and key-point cards mixed
   const wall = $('#hw');
   const co = h => h[4] ? `<img class="hw-logo" src="img/hlogos/${h[4]}" alt="${esc(h[3])}" loading="lazy">` : `<b class="hw-co">${esc(h[3])}</b>`;
-  const photo = h => `<article class="hwc ph"><img class="hw-img" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-play" aria-hidden="true">▶</span><span class="hw-dur">${h[5]}</span>
+  const photo = h => `<article class="hwc ph" data-yt="${HR_YT[HR.indexOf(h)] || ''}"><img class="hw-img" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-play" aria-hidden="true">▶</span><span class="hw-dur">${h[5]}</span>
     <div class="hw-cap"><span class="hw-pt">${esc(h[6])}</span><b>${esc(h[1])}</b><span class="hw-r">${esc(h[2])}</span><span class="hw-cob">${co(h)}</span></div></article>`;
   const text = h => `<article class="hwc tx"><div class="hw-top"><img class="hw-av" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-pt">${esc(h[6])}</span></div>
     <b class="hw-n">${esc(h[1])}</b><span class="hw-r">${esc(h[2])}</span><div class="hw-cob">${co(h)}</div><p>${esc(h[7])}</p></article>`;
   const cards = HR.flatMap((h, i) => { const t = text(HR[(i + 3) % HR.length]); return i % 2 ? [t, photo(h)] : [photo(h), t]; });
   const build = () => {
-    const nc = innerWidth > 1100 ? 5 : innerWidth > 760 ? 3 : 2;
+    const nc = innerWidth > 1100 ? 6 : innerWidth > 760 ? 4 : 2;
     const cols = [...Array(nc)].map(() => []);
     cards.forEach((c, i) => cols[i % nc].push(c));
     wall.innerHTML = cols.map((c, k) => `<div class="hw-col${k % 2 ? ' dn' : ''}" style="--d:${46 + (k * 13) % 22}s"><div class="hw-track">${c.join('')}${c.join('')}</div></div>`).join('');
   };
-  build();
-  let rt, last = innerWidth; addEventListener('resize', () => { if (innerWidth === last) return; last = innerWidth; clearTimeout(rt); rt = setTimeout(build, 250); });
+  // each clip plays muted inside its card while the card is on screen; a click plays it with sound
+  const yt = (id, sound) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${sound ? 0 : 1}&controls=${sound ? 1 : 0}&loop=1&playlist=${id}&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1`;
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const c = e.target, id = c.dataset.yt; if (!id) return;
+    let f = $('iframe.hw-yt', c);
+    if (e.isIntersecting && !f && !still) {
+      f = document.createElement('iframe'); f.className = 'hw-yt'; f.title = 'Hiring manager video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.setAttribute('frameborder', '0'); f.src = yt(id, false);
+      f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 700), { once: true });
+      c.prepend(f);
+    } else if (!e.isIntersecting && f && !c.classList.contains('sound')) f.remove();
+  }), { rootMargin: '120px 0px' });
+  wall.addEventListener('click', e => {
+    const c = e.target.closest('.hwc.ph'); if (!c || !c.dataset.yt) return;
+    $$('.hwc.ph.sound', wall).forEach(o => { if (o !== c) { o.classList.remove('sound'); const f = $('iframe.hw-yt', o); if (f) f.src = yt(o.dataset.yt, false); } });
+    let f = $('iframe.hw-yt', c);
+    if (!f) { f = document.createElement('iframe'); f.className = 'hw-yt on'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.setAttribute('allowfullscreen', ''); c.prepend(f); }
+    c.classList.add('sound'); f.classList.add('on'); f.src = yt(c.dataset.yt, true);
+  });
+  // the wall rises in like the reference site: outer columns travel furthest and settle into an arch,
+  // then each column keeps its own pace through the rest of the scroll
+  let colsEl = [];
+  const arch = () => {
+    colsEl = $$('.hw-col', wall).map((el, k, all) => {
+      const mid = (all.length - 1) / 2, d = Math.abs(k - mid) / Math.max(1, mid);   // 0 in the centre, 1 at the edges
+      const m = mobile() ? .45 : 1;
+      return { el, off: (180 + d * 900) * m * (all.length > 2 ? 1 : .6), settle: d * 150 * m, pace: [.1, -.06, .14, -.04, .07, -.11][k % 6] * m };
+    });
+    $$('.hwc.ph', wall).forEach(c => vio.observe(c));
+  };
+  const ease3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let cur = 0;
+  const target = () => { const top = wall.getBoundingClientRect().top / innerHeight; return clamp((1 - top) / .75); };
+  const tick = () => {
+    requestAnimationFrame(tick);
+    const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    const t = target(); cur = still ? t : cur + (t - cur) * .08;
+    const e = ease3(cur), past = still ? 0 : Math.max(0, .25 * innerHeight - r.top);
+    colsEl.forEach(({ el, off, settle, pace }) => { el.style.transform = `translate3d(0,${(settle + (off - settle) * (1 - e) - past * pace).toFixed(1)}px,0)`; });
+  };
+  build(); arch(); tick();
+  let rt, last = innerWidth; addEventListener('resize', () => { if (innerWidth === last) return; last = innerWidth; clearTimeout(rt); rt = setTimeout(() => { build(); arch(); }, 250); });
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */

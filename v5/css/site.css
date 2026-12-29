@@ -2308,3 +2308,27 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
 .certc.c1.sealed button.cc-slot{animation:none;pointer-events:none}
 @media (max-width:760px){.cert-hint{font-size:14px;margin:20px 0 14px}button.cc-slot{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.ch-ic,button.cc-slot,.certc.c1 .cc-name{animation:none!important}}
+
+/* ===== hiring managers wall: six columns of smaller cards, muted clips playing in the cards, an arch rise on scroll ===== */
+.hw{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;height:min(1000px,118vh)!important}
+.hw-col{will-change:transform}
+.hw-track{gap:14px!important}
+.hwc{border-radius:18px!important}
+.hwc.tx{padding:16px!important}
+.hwc.tx p{font-size:13.5px!important;line-height:1.5!important}
+.hw-n,.hw-cap b{font-size:16px!important}
+.hw-r{font-size:12px!important}
+.hw-av{width:44px!important;height:44px!important}
+.hw-pt{font-size:11px!important;padding:5px 10px!important}
+.hwc.ph{overflow:hidden;cursor:pointer}
+.hwc.ph .hw-img{aspect-ratio:3/4}
+.hw-yt{position:absolute;top:0;left:50%;height:100%;width:auto;aspect-ratio:16/9;transform:translateX(-50%);border:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+.hw-yt.on{opacity:1}
+.hwc.ph .hw-cap,.hwc.ph .hw-play,.hwc.ph .hw-dur{z-index:2}
+.hwc.ph::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.15),transparent 30%,transparent 50%,rgba(0,0,0,.75))}
+.hwc.ph.sound .hw-yt{pointer-events:auto}
+.hwc.ph.sound::after,.hwc.ph.sound .hw-cap,.hwc.ph.sound .hw-play{opacity:0;pointer-events:none}
+.hwc.ph .hw-play{transition:opacity .4s}
+.hwc.ph:has(.hw-yt.on) .hw-play{opacity:.85}
+@media (max-width:1100px){.hw{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:760px){.hw{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;height:92vh!important}.hw-track{gap:10px!important}.hwc.tx{padding:12px!important}.hwc.tx p{font-size:12.5px!important}.hw-n,.hw-cap b{font-size:14px!important}}
