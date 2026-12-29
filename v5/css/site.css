@@ -2674,3 +2674,25 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .gw-c:hover .gw-go svg,.gw-c:focus-visible .gw-go svg{transform:translateX(2px)}
 @media (max-width:760px){.gw-go{width:32px;height:32px;padding:0 7px}.gw-go svg{width:15px!important;height:15px!important}}
 @media (prefers-reduced-motion:reduce){.gw-c::after{display:none}}
+/* ===== portal v3: the frame takes the photo's own shape (no letterbox), name and year in its corner ===== */
+.ap-layer{container-type:size}
+.ap-window,.ap-window.group{left:auto!important;right:4cqw!important;width:min(46cqw,84cqh * var(--ar))!important;height:min(84cqh,46cqw / var(--ar))!important;top:calc(50cqh - min(84cqh,46cqw / var(--ar)) / 2)!important;border-radius:20px!important}
+.ap-bg{display:none}
+.ap-media>img{object-fit:cover!important}
+.ap-grid.two{grid-template-columns:1fr!important;grid-template-rows:1fr 1fr!important}
+.ap-tile img{object-fit:cover!important}
+.ap-window .ap-cap{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;max-width:none!important;min-width:0!important;z-index:4;border:0!important;border-radius:0!important;padding:46px 18px 14px!important;
+  background:linear-gradient(transparent,rgba(8,6,8,.82))!important;backdrop-filter:none!important;box-shadow:none!important;white-space:normal!important}
+.ap-window .ap-cap b{display:block!important;font-size:16px!important}.ap-window .ap-cap span{display:inline-block!important;margin:6px 0 0!important;font-size:11.5px!important;font-weight:700;color:#1a1410!important;background:var(--bright);padding:4px 9px;border-radius:999px}
+.ap-rare{align-items:center!important}
+@media (max-width:800px){
+  .ap-window,.ap-window.group{right:auto!important;left:calc(50cqw - min(94cqw,44cqh * var(--ar)) / 2)!important;top:2cqh!important;width:min(94cqw,44cqh * var(--ar))!important;height:min(44cqh,94cqw / var(--ar))!important;border-radius:16px!important}
+  .ap-window .ap-cap{padding:30px 12px 10px!important}.ap-window .ap-cap b{font-size:13px!important}.ap-window .ap-cap span{font-size:10px!important;margin-top:4px!important;padding:3px 8px}
+}
+/* the wall: the year, highlighted on the photo */
+.hf-wimg{position:relative}
+.hf-yr{position:absolute;left:10px;top:10px;z-index:2;font:800 11px/1 var(--g);letter-spacing:.02em;color:#1b1408;background:linear-gradient(135deg,#FFE3A3,#F2B544);padding:6px 10px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+@media (max-width:800px){.ap-window,.ap-window.group{left:calc(50cqw - min(94cqw,52cqh * var(--ar)) / 2)!important;width:min(94cqw,52cqh * var(--ar))!important;height:min(52cqh,94cqw / var(--ar))!important}}
+@media (max-width:800px) and (max-height:600px){.ap-window,.ap-window.group{left:calc(50cqw - min(94cqw,44cqh * var(--ar)) / 2)!important;width:min(94cqw,44cqh * var(--ar))!important;height:min(44cqh,94cqw / var(--ar))!important}}
+.ap-grid:not(.two) .ap-tile:nth-child(n+3) figcaption,.ap-grid.two .ap-tile:last-child figcaption{display:none}
+@media (max-width:800px){.ap-tile figcaption{display:none}.ap-window .ap-cap span{white-space:normal}}

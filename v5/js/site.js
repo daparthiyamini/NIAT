@@ -1021,12 +1021,15 @@ function achievements() {
     { id: 'ieee', tag: 'IEEE', imgs: ['ieeeWin', 'ieeeRun'], opens: 'Judged by working engineers, and two NIATian teams took both top spots.' },
   ];
   const POSTER = { buildathon: 'vid/ach-buildathon.webp', editco: 'vid/ach-editco.webp' };
-  const art = (x, img) => img ? `<img src="${IMG(img)}" alt="" loading="lazy">` : POSTER[x.id] ? `<img src="${POSTER[x.id]}" alt="" loading="lazy">` : `<div class="hf-poster"><b>${esc(x.big)}</b><span>${esc(x.unit)}</span></div>`;
+  const HDS = new Set(['aastha', 'vedant', 'vaibhavi', 'ieeeWin', 'ieeeRun', 'icpc-kanpur', 'icpc-srilanka', 'icpc-amritapuri-kanpur', 'icpc-amritapuri-bengaluru']);
+  const art = (x, img) => img ? `<img src="${HDS.has(img) ? `img/hd/${img}.webp` : IMG(img)}" alt="" loading="lazy">` : POSTER[x.id] ? `<img src="${POSTER[x.id]}" alt="" loading="lazy">` : `<div class="hf-poster"><b>${esc(x.big)}</b><span>${esc(x.unit)}</span></div>`;
   const media = h => h.vid ? `<video src="vid/${h.vid}.mp4" poster="vid/${h.vid}.webp" muted loop playsinline preload="none"></video>`
     : h.imgs ? h.imgs.map((m, k) => `<img class="${k ? '' : 'on'}" src="${IMG(m)}" alt="" loading="lazy">`).join('')
     : `<div class="hx-poster"><span>Google</span><b>Summer of Code</b><i>Selected · ${esc(S[h.id].who)}</i></div>`;
   const amb = h => h.vid ? `vid/${h.vid}.webp` : h.imgs ? IMG(h.imgs[0]) : '';
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
+  // the year the student was in when they won it (only where it is on record)
+  const YEAR = { vaibhavi: 'In 2nd year', vedant: 'In 2nd year', aastha: 'In 2nd year', editco: 'Built by 2nd-years' };
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon', 'openai'], ['Collaboration', 'BASE44', 'AI app-building, in every kit', 'base44'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer', 'wef'], ['Partnered', 'NSDC', 'To upskill 3 million students', 'nsdc']];
   // a photo for each clipping, in the same order as D.media, printed like newsprint
   const CLIPIMG = ['campus-3', 'talk-trio', 'ieeeWin', 'robotics-student', 'sharktank', 'proj-neuronexas', 'itechno', 'campus-1', 'hacktober', 'place-51', 'icpc-kanpur'];
@@ -1044,7 +1047,7 @@ function achievements() {
       <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>Hover any frame to see why it matters.</p>
         <div class="hf-cats" role="group" aria-label="Filter achievements">${CATS.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
       <div class="hf-grid">${D.spot.map(x => `<figure class="hf-w${x.img ? '' : ' np'}" data-c="${esc(x.cat)}" data-id="${x.id}" tabindex="0">
-        <div class="hf-wimg">${art(x, x.img)}</div>
+        <div class="hf-wimg">${art(x, x.img)}${YEAR[x.id] ? `<span class="hf-yr">${YEAR[x.id]}</span>` : ''}</div>
         <figcaption><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span>${esc(x.h)}</span></figcaption>
         <div class="hf-why"><p class="hf-k">${esc(x.cat)}</p><b>${esc(x.h)}</b><p><i>What it is.</i> ${esc(x.what)}</p><p><i>Why it’s rare.</i> ${esc(x.rare)}</p></div></figure>`).join('')}</div>
     </div>
@@ -1140,13 +1143,15 @@ function apPortal(S, view) {
   const media = x => x.kind === 'poster' ? `<div class="ap-media ap-gsoc"><span class="ap-glyph" aria-hidden="true">&lt;/&gt;</span><b>Google<br>Summer of Code</b><small>Selected contributor</small></div>`
     : x.kind === 'grid' ? `<div class="ap-media ap-grid${x.media.length === 2 ? ' two' : ''}">${x.media.map(([n, c]) => `<figure class="ap-tile">${img(n, c)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`
     : `<div class="ap-media ${x.kind === 'portrait' ? 'portrait' : 'cover'}">${x.src ? img(x.src, x.person) : img(x.media[0][0], x.media[0][1])}</div>`;
+  // width / height of what each frame holds, so the frame takes the photo's own shape and nothing is cropped
+  const AR = { icpc: .8, gsoc: .8, aastha: 887 / 1400, vedant: 1.25, vaibhavi: 1017 / 1400, buildathon: 1800 / 1080, editco: 1800 / 870, ieee: .68 };
   const scene = (x, i) => `<article class="ap-scene" style="${vars(i)}"><div class="ap-glow" aria-hidden="true"></div>
-    <div class="ap-window${x.kind === 'portrait' ? '' : ' group'}">${media(x)}</div>
-    <div class="ap-cap"><b>${esc(x.person)}</b><span>${esc(x.sub)}</span></div>
+    <div class="ap-window${x.kind === 'portrait' ? '' : ' group'}" style="--ar:${AR[x.id] || 1}">${media(x)}
+      <div class="ap-cap"><b>${esc(x.person)}</b><span>${esc(x.sub)}</span></div></div>
     <div class="ap-copy"><p class="ap-meta"><strong>${esc(x.cat)}</strong><i aria-hidden="true"></i><span>${esc(x.date)}</span></p>
       <p class="ap-result${x.result.length > 8 ? ' compact' : ''}">${esc(x.result)}</p>
       <h3>${head(x)}</h3><p class="ap-detail">${esc(x.detail)}</p>
-      ${x.rare ? `<div class="ap-rare"><i class="ap-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.9L22 12l-7.4 3.1L12 22l-2.6-6.9L2 12l7.4-3.1z"/></svg></i><p><small>Why it matters</small>${esc(x.rare)}</p></div>` : ''}</div></article>`;
+      ${x.rare ? `<div class="ap-rare"><i class="ap-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.9L22 12l-7.4 3.1L12 22l-2.6-6.9L2 12l7.4-3.1z"/></svg></i><p>${esc(x.rare)}</p></div>` : ''}</div></article>`;
   const cur = $('.ap-cur', view), inc = $('.ap-inc', view);
   let active = -1, step = 640;
   const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
