@@ -1,6 +1,6 @@
 /* Cursor: a small dot and a ring that change with what is under them (no blur anywhere)
    - links and buttons: the ring grows round them, the dot steps aside
-   - photos: a "View" disc, videos: "Play", goal cards: "Explore", rails you can drag: "Drag"
+   - photos and videos: nothing over them (no zoom, no disc); goal cards: "Explore", rails you can drag: "Drag"
    - internships: a gold "₹" pill, the map: a crosshair that says "Explore"
    - text: a slim caret
    Only on devices with a real mouse; touch screens keep their normal behaviour. */
@@ -19,9 +19,6 @@ const RULES = [
   ['.hf-cuts', 'drag', 'Drag'],
   ['.hx-rail, .tl-rail, .im-rail', 'drag', 'Drag'],
   ['#atlas, .atlas-stage', 'map', 'Explore'],
-  ['video, .vo, .shark', 'media', 'Play'],
-  ['.hf-w, .wf', 'media', 'Open'],
-  ['.spot-media, .tile, .uni .ph, .arch-frame, .pl, .mentor, .pa, .hx-frame, .gallery img', 'media', 'View'],
   ['a, button, [role="button"], [role="tab"], label, select, summary, .pb-tabs button', 'link', ''],
   ['input, textarea, [contenteditable]', 'text', ''],
   ['p, li, h1, h2, h3, h4, blockquote', 'read', ''],

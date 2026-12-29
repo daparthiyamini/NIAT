@@ -2283,3 +2283,6 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 @media (max-width:900px){.ben.ocn img.ocn-logo{position:static!important;display:block;margin-bottom:16px;height:36px!important}}
 .ben.ocn .ocn-sub{margin:10px 0 clamp(20px,2.4vw,34px)!important;font-size:clamp(17px,1.6vw,24px)!important}
 .ben.ocn .ocn-disc p{color:#fff!important;font-size:clamp(11px,.9vw,13px)!important}
+/* no zoom on photos or videos when hovered, anywhere */
+.tile:hover img,.tile:hover video,.ben:hover img,.vo:hover img,.uni:hover .ph img,.arch:hover img,.pc:hover .pc-f img,.kc:hover img,.hwc.ph:hover .hw-img,.gw-c:hover img,.gw-c:focus-visible img,
+.mentor:hover img,.pa:hover img,.wf:hover img,.hf-w:hover img,.dr-card:hover img{transform:none!important}
