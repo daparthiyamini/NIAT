@@ -18,6 +18,7 @@ const RULES = [
   ['.pb-rows li', 'gold', '₹ Story'],
   ['.hf-cuts', 'drag', 'Drag'],
   ['.hx-rail, .tl-rail, .im-rail', 'drag', 'Drag'],
+  ['#atlas a, #atlas button, .atlas-stage a, .atlas-stage button', 'link', ''],
   ['#atlas, .atlas-stage', 'map', 'Explore'],
   ['a, button, [role="button"], [role="tab"], label, select, summary, .pb-tabs button', 'link', ''],
   ['input, textarea, [contenteditable]', 'text', ''],

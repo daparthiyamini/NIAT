@@ -2369,3 +2369,17 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
 .hire-stats li:hover{border-color:rgba(255,255,255,.18)!important}
 .hire-stats i.hs-ic{background:rgba(255,255,255,.06)}
 .hire-stats li b{text-shadow:none!important}
+/* campus finder: on its own dark panel in the bottom-right corner, so it reads over the bright map */
+.beat-land{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:7vh!important;transform:none!important;width:min(440px,calc(100% - 2*var(--pad)));z-index:5}
+.land-card.land-hi{text-align:left;padding:28px 28px 26px!important;border-radius:24px;background:rgba(10,8,14,.86)!important;border:1px solid rgba(255,194,77,.28)!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.land-hi .tag::before{display:none}
+.land-hi h3{font-size:clamp(30px,2.8vw,42px);text-shadow:none}
+.land-hi p{text-shadow:none;color:rgba(255,255,255,.78)}
+.land-btn{cursor:pointer;z-index:2}
+@media (max-width:760px){
+  .beat-land{left:var(--pad)!important;right:var(--pad)!important;width:auto;bottom:calc(14px + env(safe-area-inset-bottom))!important}
+  .land-card.land-hi{padding:20px 20px 18px!important;border-radius:20px}
+  .land-hi h3{font-size:28px}
+  .land-btn{width:100%;justify-content:center}
+}
