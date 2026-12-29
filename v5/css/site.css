@@ -2581,3 +2581,27 @@ h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
 @media (max-width:900px){.hx-ap{left:12px;right:12px;top:78px;bottom:52px;border-radius:12px}}
 /* life: a denser grid (8 columns, tighter gaps) so the twelve read as a full wall; layout only */
 @media (min-width:761px){.mosaic{grid-template-columns:repeat(8,1fr)!important;gap:8px!important}.mosaic .tile{border-radius:12px}}
+/* ===== hiring numbers: classy and quiet. No rings, no dividers, no bars, no box: just type, in one warm gold ===== */
+.sec.hiring::after,.sec.hiring::before{display:none!important}
+.hire-stats{display:flex!important;flex-direction:column!important;gap:clamp(22px,2.6vw,34px)!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hire-stats li{display:grid!important;grid-template-columns:clamp(150px,13vw,190px) 1fr!important;align-items:baseline!important;column-gap:clamp(18px,2vw,28px)!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+.hire-stats li+li{border:0!important}
+.hire-stats li::before,.hire-stats li::after{display:none!important}
+.hire-stats li:hover{background:none!important}
+.hire-stats i.hs-ic{display:none!important}
+.hire-stats li b{font:700 clamp(40px,3.6vw,56px)/1 var(--g)!important;letter-spacing:-.035em!important;text-shadow:none!important;
+  background:linear-gradient(180deg,#FFE3A3,#F2B544)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+.hire-stats li span{font-size:clamp(14px,1.1vw,16px)!important;line-height:1.5!important;color:rgba(241,245,249,.74)!important;max-width:30ch}
+@media (max-width:760px){
+  .hire-stats{gap:20px!important;margin-top:8px!important}
+  .hire-stats li{grid-template-columns:112px 1fr!important;column-gap:16px!important;padding:0!important}
+  .hire-stats li b{font-size:34px!important}
+  .hire-stats li span{font-size:14px!important}
+}
+.hire-stats li{align-items:center!important}
+@media (max-width:760px){
+  .hire-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  .hire-stats li{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+  .hire-stats li b{font-size:30px!important}
+  .hire-stats li span{font-size:12.5px!important;line-height:1.4!important}
+}
