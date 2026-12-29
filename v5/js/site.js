@@ -999,6 +999,8 @@ function achievements() {
       <span class="ex-plinth"><b>${esc(S[e.id].big)}</b><small>${esc(e.plate)}</small></span></button>`;
   const CATS = ['All', ...new Set(D.spot.map(x => x.cat))];
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon', 'openai'], ['Collaboration', 'BASE44', 'AI app-building, in every kit', 'base44'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer', 'wef'], ['Partnered', 'NSDC', 'To upskill 3 million students', 'nsdc']];
+  // a photo for each clipping, in the same order as D.media, printed like newsprint
+  const CLIPIMG = ['campus-3', 'talk-trio', 'ieeeWin', 'robotics-student', 'sharktank', 'proj-neuronexas', 'itechno', 'campus-1', 'hacktober', 'place-51', 'icpc-kanpur'];
   root.innerHTML = `<div class="hf">
     <div class="hx cabx">
       <div class="hx-stage cab-stage">
@@ -1032,7 +1034,7 @@ function achievements() {
       <div class="hf-cutsbar"><p class="hf-cutsk">In the papers</p><div class="hf-cutsnav"><button type="button" data-d="-1" aria-label="Previous clippings">←</button><button type="button" data-d="1" aria-label="More clippings">→</button></div></div>
       <div class="hf-cuts" tabindex="0" aria-label="Press clippings"><div class="hf-cutstrack">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .6}deg;--e:${i % 3}">
         <i class="tape"></i><header><span>NIAT · In the news</span><time>${esc(d)}</time></header>
-        <p>${esc(t)}</p><footer><span></span><span></span><span></span></footer></article>`).join('')}</div></div>
+        <p>${esc(t)}</p><figure class="hf-cimg"><img src="${IMG(CLIPIMG[i % CLIPIMG.length])}" alt="" loading="lazy" draggable="false"><figcaption>Photo: NIAT</figcaption></figure><footer><span></span><span></span></footer></article>`).join('')}</div></div>
     </div>
   </div>`;
   // the cabinet: the title opens through its full stop, then the lights come on shelf by shelf

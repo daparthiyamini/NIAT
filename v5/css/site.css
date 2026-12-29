@@ -2038,3 +2038,11 @@ em{font-style:normal;color:var(--red)}
   .cabx .hx-it{transform:none!important}.cabx .hx-it>*{opacity:1!important}
 }
 @media (max-width:760px){.cabx .hx-stage{height:auto!important;overflow:visible}}
+
+/* press clippings: each one carries a newsprint photo (grey, halftone dots, paper tint) */
+.hf-cimg{position:relative;margin:12px 0 8px;overflow:hidden;aspect-ratio:16/9;background:#d8cfbd;border:1px solid rgba(40,30,15,.25)}
+.hf-cimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.35) brightness(1.04) sepia(.18);mix-blend-mode:multiply}
+.hf-cimg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+  background:radial-gradient(circle,rgba(20,16,10,.55) 0 .9px,transparent 1.3px) 0 0/3.4px 3.4px,linear-gradient(180deg,rgba(236,225,200,.18),rgba(200,185,150,.22))}
+.hf-cimg figcaption{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font:italic 600 10px/1.2 "Cormorant",Georgia,serif;color:#2a2116;background:rgba(239,230,210,.85)}
+.hf-clip footer span:nth-child(3){display:none}
