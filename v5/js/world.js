@@ -276,14 +276,41 @@ function buildScene() {
   drone = makeDrone(); drone.position.set(0, .26, 0); scene.add(drone);
 }
 
+// real NIATians on the roof: cut-out photos (the ICPC teams and Aastha), always turned to the camera, casting real shadows
+const ROOF_PEOPLE = [
+  // file, size in px, angle round the pad, distance, height of the photo in metres, crate under the seated one
+  { f: 't3', w: 564, h: 855, a: 2.95, r: 3.3, H: 1.78, seat: .58 },
+  { f: 't1', w: 453, h: 691, a: -2.1, r: 3.1, H: 1.74, seat: .52 },
+  { f: 't4', w: 353, h: 739, a: 1.95, r: 3.0, H: 1.72, seat: .55 },
+  { f: 't2', w: 438, h: 761, a: -1.05, r: 3.4, H: 1.76, seat: .55 },
+];
+let cutouts = [];
 function addPeople() {
-  for (const c of CREW) {
-    if (!window.People.BASE[c.name]) continue;
+  const L = new T.TextureLoader();
+  const make = (c, x, y, z, H) => {
+    const tex = L.load(`img/roof/${c.f}.webp`); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    const Wm = H * c.w / c.h;
+    const geo = new T.PlaneGeometry(Wm, H); geo.translate(0, H / 2, 0);
+    // a warm sunset grade so studio photos sit in the evening light
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45, color: 0xf2cdb4, side: T.DoubleSide, fog: true });
+    const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true;
+    m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex, alphaTest: .45 });
+    scene.add(m); cutouts.push(m);
+    return m;
+  };
+  const crateMat = new T.MeshStandardMaterial({ color: 0xa8784f, roughness: .8, emissive: 0x3a2416, emissiveIntensity: .9 });
+  ROOF_PEOPLE.forEach(c => {
     const x = Math.sin(c.a) * c.r, z = Math.cos(c.a) * c.r;
-    const p = new window.People.Person(c.name, { clip: c.idle, pos: [x, 0, z], ry: Math.atan2(-x, -z) });
-    p.cfg = c; scene.add(p.root); people.push(p);
-    if (c.pilot) pilot = p;
-  }
+    make(c, x, 0, z, c.H);
+    // the seated student sits on a crate just behind the photo
+    const k = new T.Mesh(new T.BoxGeometry(.5, c.seat, .42), crateMat);
+    const dx = x - 6.4, dz = z - 8.2, dl = Math.hypot(dx, dz);
+    k.position.set(x + dx / dl * .16, c.seat / 2, z + dz / dl * .16); k.rotation.y = Math.atan2(dx, dz);
+    k.castShadow = k.receiveShadow = true; scene.add(k);
+  });
+  // Aastha, behind the lab cart (her photo ends at the thighs; the cart hides that)
+  const cx = -4.2, cz = -1.8, dx = cx - 6.4, dz = cz - 8.2, dl = Math.hypot(dx, dz);
+  make({ f: 'aa', w: 279, h: 569 }, cx + dx / dl * .5, .5, cz + dz / dl * .5, 1.12);
 }
 
 /* ---------- flight path: pure functions of p (0..0.9 over set A) ----------
@@ -679,6 +706,7 @@ function frame() {
     drone.userData.glow.intensity = spin * 2.2 * (1 - seg(p, .5, .7) * .6);
     drone.updateMatrixWorld(true);
     const lookW = .35 + seg(p, .12, .2) * .65;
+    cutouts.forEach(m => { m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); });
     people.forEach((pp, i) => {
       pp.play(p < .17 ? pp.cfg.idle : p < .27 ? (pp.cfg.pilot ? 'phone' : 'look') : CHEER[i]);
       pp.lookAt(d.pos, lookW); pp.update(dt);
@@ -772,7 +800,7 @@ World.init = async function (cv, onProgress) {
   buildScene(); buildMap(); buildClimb(logo); buildPost();
   const keep = new Set(CREW.map(c => c.name));
   for (const k of Object.keys(window.NIAT_AVATARS || {})) if (!keep.has(k)) delete window.NIAT_AVATARS[k];
-  if (window.People) { await window.People.load(onProgress); addPeople(); }
+  addPeople();
   addEventListener('resize', resize); resize();
   addEventListener('pointermove', e => { World.mouse.x = e.clientX / innerWidth * 2 - 1; World.mouse.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
   for (const s of [scene, sceneB, sceneC]) renderer.compile(s, cam);
