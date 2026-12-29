@@ -2696,3 +2696,19 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 @media (max-width:800px) and (max-height:600px){.ap-window,.ap-window.group{left:calc(50cqw - min(94cqw,44cqh * var(--ar)) / 2)!important;width:min(94cqw,44cqh * var(--ar))!important;height:min(44cqh,94cqw / var(--ar))!important}}
 .ap-grid:not(.two) .ap-tile:nth-child(n+3) figcaption,.ap-grid.two .ap-tile:last-child figcaption{display:none}
 @media (max-width:800px){.ap-tile figcaption{display:none}.ap-window .ap-cap span{white-space:normal}}
+/* ===== hiring: one hero (3,000+), then a quiet row of supporting numbers ===== */
+.hire-top{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:clamp(34px,4vw,56px)!important}
+.hire-big{display:flex!important;align-items:center!important;gap:clamp(24px,4vw,64px)!important;flex-wrap:wrap}
+.hire-n{font-size:clamp(96px,11vw,168px)!important;line-height:.9!important}
+.hire-big p{font-size:clamp(18px,1.6vw,24px)!important;line-height:1.4!important;max-width:24ch!important;color:#F1F5F9!important}
+.hire-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(20px,3vw,48px)!important;max-width:980px}
+.hire-stats li{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+.hire-stats li b{font:650 clamp(24px,2vw,30px)/1 var(--g)!important;letter-spacing:-.02em!important;background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+.hire-stats li span{font-size:14px!important;line-height:1.45!important;color:rgba(203,213,225,.7)!important;max-width:26ch}
+@media (max-width:760px){
+  .hire-big{flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+  .hire-n{font-size:24vw!important}
+  .hire-stats{gap:14px!important}
+  .hire-stats li b{font-size:21px!important}.hire-stats li span{font-size:12px!important}
+}
+.hire-top>*{margin-left:0!important;width:100%;max-width:none}.hire-stats{margin:0!important;align-self:flex-start!important;width:min(100%,980px)!important}
