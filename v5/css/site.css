@@ -2488,3 +2488,12 @@ body{font-family:var(--g)}
 h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
 .hire-n,.pb-amt,.ben b,.ben strong{letter-spacing:-.03em!important}
 #curric h2 em,.cur-h em{display:block}
+
+/* ===== final band: the reference crowd photo; the lights go down on everyone but the NIATian ===== */
+.th-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;pointer-events:none;user-select:none}
+.th-grey{opacity:var(--dim)}
+.th-col{opacity:1}
+.throng::before{z-index:2!important;mix-blend-mode:screen;opacity:calc(var(--dim) * .7)}
+.throng::after{z-index:3!important}
+.th-dust{z-index:4!important}.th-tag{z-index:5!important}
+@media (max-width:760px){.th-photo{object-position:50% 45%}}

@@ -890,43 +890,23 @@ function certificate() {
 function crowd() {
   // a crowd of real NIATians fading back into the dark; as you arrive, the lights drop on everyone but one
   const box = $('#throng'), rowsEl = $('#throws'), tag = $('#thtag'), cv = $('#thdust'), cta = $('#apply');
-  const N = 29, pic = k => `img/crowd/c${String(k % N + 1).padStart(2, '0')}.webp`;
-  let one = null, dim = 0;
-  const build = () => {
-    const W = box.clientWidth, H = box.clientHeight, R = mobile() ? 6 : 7;
-    let html = '', k = 3;
-    for (let r = 0; r < R; r++) {
-      const t = r / (R - 1), e = Math.pow(t, 1.7);
-      const h = H * (0.13 + e * (mobile() ? .42 : .5)), fw = h * .8, step = fw * (.7 + t * .12);
-      const bottom = H * (0.5 - t * .6), n = Math.ceil(W / step) + 2, off = (r % 2 ? step / 2 : 0) - step;
-      const lum = (0.16 + e * .5).toFixed(2), tint = (1 - e).toFixed(2);
-      for (let c = 0; c < n; c++) {
-        const x = off + c * step + fw / 2 + ((c * 37 + r * 11) % 9 - 4) * h * .012;
-        html += `<img class="th" src="${pic(k)}" alt="" draggable="false" loading="lazy" style="left:${x.toFixed(0)}px;bottom:${bottom.toFixed(0)}px;height:${h.toFixed(0)}px;z-index:${r * 2 + 1};--l:${lum};--tn:${tint}" data-r="${r}">`;
-        k += 7;
-      }
-    }
-    rowsEl.innerHTML = html;
-    // the one: front row, a little right of centre so the words have the left
-    const front = $$('.th[data-r="' + (R - 1) + '"]', rowsEl);
-    const want = W * (mobile() ? .5 : .62);
-    const cx = f => parseFloat(f.style.left);
-    one = front.reduce((b, f) => Math.abs(cx(f) - want) < Math.abs(cx(b) - want) ? f : b, front[0]);
-    one.classList.add('one');
-    one.src = 'img/crowd/c06.webp';
-    place();
+  // the crowd photo (same one as the reference site): one student in a NIAT hoodie, everyone else fades to grey
+  rowsEl.innerHTML = '<img class="th-photo th-col" src="img/cta-crowd-color.webp" alt="" draggable="false"><img class="th-photo th-grey" src="img/cta-crowd.webp" alt="" draggable="false">';
+  let dim = 0;
+  const IW = 1400, IH = 788, HEAD = [698, 244], CHEST = [698, 470];
+  // where a point of the photo lands on screen, with object-fit: cover and the photo's focus
+  const at = ([x, y]) => {
+    const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / IW, H / IH), fx = mobile() ? .5 : .5, fy = mobile() ? .45 : .4;
+    const ox = (W - IW * k) * fx, oy = (H - IH * k) * fy;
+    return [ox + x * k, oy + y * k];
   };
   const place = () => {
-    if (!one) return;
-    const x = parseFloat(one.style.left), oh = parseFloat(one.style.height), y = box.clientHeight - parseFloat(one.style.bottom) - oh;
-    tag.style.left = x + 'px'; tag.style.top = Math.max(16, y - 10) + 'px';
-    box.style.setProperty('--ox', x + 'px'); box.style.setProperty('--oy', (y + oh * .35) + 'px');
+    const [hx, hy] = at(HEAD), [cx, cy] = at(CHEST);
+    tag.style.left = hx + 'px'; tag.style.top = Math.max(16, hy - 14) + 'px';
+    box.style.setProperty('--ox', cx + 'px'); box.style.setProperty('--oy', cy + 'px');
   };
-  build();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 250); });
-  // hover lights anyone up, briefly
-  rowsEl.addEventListener('pointerover', e => { const f = e.target.closest('.th'); if (f && f !== one) f.classList.add('lit'); });
-  rowsEl.addEventListener('pointerout', e => { const f = e.target.closest('.th'); if (f) f.classList.remove('lit'); });
+  place();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(place, 150); });
   // the lights go down as the section comes in
   const setDim = p => { dim = p; box.style.setProperty('--dim', p.toFixed(3)); box.classList.toggle('lit-one', p > .55); };
   if (still) setDim(1);
