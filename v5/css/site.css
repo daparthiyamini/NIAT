@@ -2236,3 +2236,50 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 @keyframes landpulse{0%{box-shadow:0 0 0 0 rgba(255,194,77,.55),0 14px 40px rgba(255,170,60,.35)}80%,100%{box-shadow:0 0 0 18px rgba(255,194,77,0),0 14px 40px rgba(255,170,60,.35)}}
 @media (max-width:760px){.beat-land{bottom:7vh!important}.land-hi h3{font-size:34px}.land-hi p{font-size:14px;margin-bottom:16px}.land-btn{padding:14px 24px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.land-btn{animation:none}}
+
+/* ===== IIT Kharagpur OCN card, as on niatindia.com ===== */
+.ben.ocn{display:block;position:sticky;padding:clamp(26px,3.4vw,48px);color:#fff;background:#6A000F url(../img/ocn-bg.webp) right center/cover no-repeat;min-height:0}
+.ocn-logo{position:absolute;top:clamp(20px,3vw,40px);right:clamp(20px,3vw,40px);height:clamp(34px,3.6vw,52px);width:auto}
+.ocn-in{max-width:min(1140px,62%)}
+.ocn-h{margin:0;font:500 clamp(30px,3.4vw,52px)/1.45 var(--g)!important;letter-spacing:-.01em;color:#fff!important}
+.ocn-sub{margin:8px 0 22px;font:500 clamp(17px,1.6vw,24px)/1.3 var(--g);color:#fff}
+.ocn-sub span{font-family:"Cormorant",Georgia,serif;font-weight:600;font-size:1.06em}
+.ocn-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.2vw,18px)}
+.ocn-c{padding:clamp(16px,1.7vw,26px);border-radius:6px;color:#1E293B}
+.ocn-y{background:#FDB022}.ocn-w{background:#FFF1CC}
+.ocn-ch{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);padding-bottom:clamp(12px,1.4vw,20px);margin-bottom:clamp(8px,1vw,14px);border-bottom:1.5px solid rgba(140,40,10,.35)}
+.ocn-ch b{font:700 clamp(17px,1.6vw,24px)/1.35 var(--g);color:#1E293B}
+.ocn-ic{flex:none;display:grid;place-items:center;width:clamp(52px,4.4vw,72px);height:clamp(52px,4.4vw,72px);border-radius:50%;background:#FFF1CC}
+.ocn-w .ocn-ic{background:#FDCB6E}
+.ocn-ic svg{width:52%;height:52%}
+.ocn-c ul{list-style:none;margin:0;padding:0}
+.ocn-stars li{position:relative;padding:clamp(12px,1.3vw,18px) 0 clamp(12px,1.3vw,18px) clamp(34px,2.6vw,42px);font:400 clamp(15px,1.3vw,19px)/1.35 var(--g);color:#1E293B;border-bottom:1px dashed rgba(140,40,10,.18)}
+.ocn-stars li:last-child{border-bottom:0}
+.ocn-stars li::before{content:"";position:absolute;left:0;top:50%;width:22px;height:22px;transform:translateY(-50%);background:#C4161C;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.ocn-ticks li{position:relative;padding:clamp(10px,1.1vw,16px) 0 clamp(10px,1.1vw,16px) clamp(40px,3vw,50px);font:400 clamp(14px,1.15vw,17px)/1.4 var(--g);color:#1E293B;border-bottom:1px dashed rgba(140,40,10,.25)}
+.ocn-ticks li:last-child{border-bottom:0}
+.ocn-ticks li b{font-weight:500}
+.ocn-ticks li::before{content:"";position:absolute;left:0;top:50%;width:28px;height:28px;transform:translateY(-50%);border-radius:50%;
+  background:#8B0D14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/62% no-repeat}
+.ocn-disc{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);margin-top:clamp(14px,1.4vw,22px)}
+.ocn-disc img{flex:none;width:clamp(70px,5.6vw,100px);aspect-ratio:288/272;border-radius:4px;background:#fff;object-fit:contain}
+.ocn-disc p{margin:0;font:400 clamp(11px,.9vw,13px)/1.35 var(--g);color:#fff}
+.ocn-disc p b{font-weight:700}
+@media (max-width:900px){
+  .ben.ocn{background-position:72% center;padding-bottom:clamp(150px,40vw,240px);background-size:auto 100%}
+  .ocn-in{max-width:none}
+  .ocn-cards{grid-template-columns:1fr}
+  .ocn-logo{position:static;display:block;margin-bottom:16px;height:36px}
+}
+@media (max-width:760px){
+  .ben.ocn{background:#6A000F url(../img/ocn-bg.webp) 78% 100%/auto 46% no-repeat;padding:22px 18px 46vw}
+  .ocn-h{font-size:28px!important;line-height:1.25!important}.ocn-h br{display:none}
+  .ocn-sub{font-size:16px;margin-bottom:16px}
+}
+.ben.ocn img.ocn-logo{position:absolute!important;inset:clamp(20px,3vw,40px) clamp(20px,3vw,40px) auto auto!important;width:auto!important;height:clamp(34px,3.6vw,52px)!important;max-width:none!important;border-radius:0!important;object-fit:contain!important;transform:none!important;box-shadow:none!important;aspect-ratio:auto!important}
+.ben.ocn .ocn-sub{color:#fff!important;opacity:1!important}
+.ben.ocn .ocn-disc img{position:static!important;height:auto!important;transform:none!important;box-shadow:none!important}
+@media (max-width:900px){.ben.ocn img.ocn-logo{position:static!important;display:block;margin-bottom:16px;height:36px!important}}
+.ben.ocn .ocn-sub{margin:10px 0 clamp(20px,2.4vw,34px)!important;font-size:clamp(17px,1.6vw,24px)!important}
+.ben.ocn .ocn-disc p{color:#fff!important;font-size:clamp(11px,.9vw,13px)!important}
