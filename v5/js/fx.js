@@ -56,7 +56,7 @@ function cursor() {
     requestAnimationFrame(tick);
     // a link pulls the ring towards its own centre a little, so it feels magnetic
     let tx = x, ty = y;
-    if (target) { const r = target.getBoundingClientRect(); if (r.width < 260 && r.height < 90) { tx = x + (r.left + r.width / 2 - x) * .35; ty = y + (r.top + r.height / 2 - y) * .35; } }
+    // (no magnetic pull: the ring stays on the pointer so it never sits on top of the words)
     const k = still ? 1 : .2;
     rx += (tx - rx) * k; ry += (ty - ry) * k;
     dot.style.transform = `translate(${x}px,${y}px)`;

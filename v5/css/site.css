@@ -2497,3 +2497,6 @@ h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
 .throng::after{z-index:3!important}
 .th-dust{z-index:4!important}.th-tag{z-index:5!important}
 @media (max-width:760px){.th-photo{object-position:50% 45%}}
+/* links and buttons: no filled disc (it hid the text on the frosted header); a thin open ring, the dot stays */
+.cx[data-m="link"] .cx-ring{width:40px;height:40px;margin:-20px 0 0 -20px;background:transparent!important;border:1.5px solid #C0262B!important;box-shadow:0 0 0 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.35)!important;mix-blend-mode:normal!important}
+.cx[data-m="link"] .cx-dot{opacity:1!important;background:#A11D21;mix-blend-mode:normal}
