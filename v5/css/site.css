@@ -1,3 +1,4 @@
+@font-face{font-family:"Inter";src:url(../fonts/inter-latin-opsz-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
@@ -7,7 +8,6 @@
 @font-face{font-family:"Grotesk";src:url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Mono";src:url(../fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Mono";src:url(../fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700}
 @font-face{font-family:"JetBrains Mono";src:url(../fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
 
 /* NIAT's own palette, as used on niatindia.com */
@@ -15,7 +15,7 @@
   --red:#991B1B; --red2:#B91C1C; --redd:#450A0A; --redx:#2A0606;
   --slate:#1E293B; --slate2:#475569; --slate3:#64748B; --line:#E2E8F0; --line2:#CBD5E1;
   --white:#FFFFFF; --cream:#FEF7F1; --pink:#FBF2F3; --pink2:#FEE2E2; --yellow:#FEF9C3; --amber:#FFB218; --ink:#15171E;
-  --g:"Grotesk",system-ui,sans-serif; --m:"Mono",ui-monospace,monospace;
+  --g:"Inter",system-ui,sans-serif; --m:"Mono",ui-monospace,monospace;
   --pad:clamp(20px,5vw,72px); --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
@@ -2480,3 +2480,11 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
   .hire-stats li b{min-width:0!important;font-size:30px!important}
   .hire-stats li::before{left:0;bottom:auto;top:18px;width:3px;height:calc(100% - 36px);border-radius:0 3px 3px 0}
 }
+
+/* type: Inter, like niatindia.com; large headings get Inter's display cut automatically (optical sizing) */
+html{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+body{font-family:var(--g)}
+/* Inter's display cut is already tight: ease the letter-spacing the old font needed */
+h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
+.hire-n,.pb-amt,.ben b,.ben strong{letter-spacing:-.03em!important}
+#curric h2 em,.cur-h em{display:block}

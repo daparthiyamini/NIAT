@@ -51,7 +51,7 @@ const roofTex = () => canvasTex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#5a1414'; g.beginPath(); g.arc(cx, cy, 150, 0, 7); g.fill();
   g.strokeStyle = '#FFB218'; g.lineWidth = 9; g.beginPath(); g.arc(cx, cy, 138, 0, 7); g.stroke();
   g.setLineDash([22, 16]); g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 175, 0, 7); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#f3e9dc'; g.font = '700 64px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f3e9dc'; g.font = '700 64px "Inter", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('NIAT', cx, cy + 4);
   g.font = '500 18px "JetBrains Mono", monospace'; g.fillStyle = '#FFB218';
   g.fillText('PAD 01', cx, cy + 62);
@@ -460,7 +460,7 @@ const TOOLS = [
 let chips = [];
 function chipTex(txt) {
   return canvasTex(512, 128, (g, w, h) => {
-    g.font = '700 54px "Space Grotesk", sans-serif';
+    g.font = '700 54px "Inter", sans-serif';
     const tw = Math.min(w - 20, g.measureText(txt).width + 70), x = (w - tw) / 2;
     g.fillStyle = 'rgba(254,247,241,.96)'; g.beginPath(); g.roundRect(x, 18, tw, 92, 46); g.fill();
     g.fillStyle = '#991B1B'; g.beginPath(); g.arc(x + 36, 64, 9, 0, 7); g.fill();
