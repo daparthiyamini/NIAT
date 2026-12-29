@@ -861,7 +861,7 @@ em{font-style:normal;color:var(--red)}
 @media (max-width:760px){.pc{width:78vw}.pr-ctrl .rbtn{display:none}}
 
 /* the before/after holds the screen while the line travels */
-@media (min-width:761px){
+@media (min-width:901px){
   .vs .trans{background:#fff}
   .vs .compare-head{margin-bottom:18px}
   .vs .h2{font-size:clamp(30px,3.4vw,52px)}
@@ -1459,7 +1459,7 @@ em{font-style:normal;color:var(--red)}
 @media (hover:none){.tile figcaption{opacity:1;transform:none;padding-top:28px;font-size:13px}}
 .tile figcaption{z-index:2}
 /* the four facts frame a centred India, one on each side (wide screens) */
-@media (min-width:761px){
+@media (min-width:901px){
   .beat-facts{display:block;left:0;right:0;top:0;bottom:0;width:auto;transform:none;pointer-events:none}
   .beat-facts .fact{position:absolute;width:min(300px,24vw);border-top:1px solid rgba(255,255,255,.18)}
   .beat-facts .fact:nth-of-type(1){left:var(--pad);top:16vh}
@@ -1478,7 +1478,7 @@ em{font-style:normal;color:var(--red)}
 .threads path{fill:none;stroke:#8f8a86;stroke-width:1.4;stroke-dasharray:4 5;opacity:.75;animation:thread 1.6s linear infinite}
 @keyframes thread{to{stroke-dashoffset:-18}}
 .tr-photo-q{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(.85)}
-@media (min-width:761px){
+@media (min-width:901px){
   .tr-stage .tr-side{transition:inset .8s var(--ease),border-radius .8s,box-shadow .8s}
   .tr-stage.split{overflow:visible;box-shadow:none;background:none}
   .tr-stage.split .tr-side{grid-template-columns:1fr;align-content:center;border-radius:24px;box-shadow:0 24px 60px rgba(30,41,59,.12)}
@@ -1803,7 +1803,7 @@ em{font-style:normal;color:var(--red)}
 @media (max-width:760px){.paper-grid{grid-template-columns:minmax(0,1fr)!important}.paper-grid>*{min-width:0}}
 @media (max-width:760px){.faq-wrap{grid-template-columns:minmax(0,1fr)!important}.faq-wrap>*{min-width:0}}
 /* desktop compare: heading + stage always fit the screen while pinned, the two stories sit in the middle, never cut at the bottom */
-@media (min-width:761px){
+@media (min-width:901px){
   .vs .compare-head .h2{font-size:clamp(30px,min(3.4vw,6.2vh),52px)}
   .tr-stage{height:min(600px,46vw,calc(100vh - 96px - 190px))!important;min-height:400px}
   .tr-stage.split .tr-card{padding:clamp(16px,2.4vh,30px) clamp(20px,2.2vw,34px)!important;display:flex;flex-direction:column;justify-content:center}
@@ -1812,7 +1812,7 @@ em{font-style:normal;color:var(--red)}
   .tr-stage.split .tr-card li span{font-size:10.5px}
   .tr-stage.split [class*="tr-tag"],.tr-stage.split .tr-card .tag{transform:scale(.85);transform-origin:0 50%}
 }
-@media (min-width:761px){
+@media (min-width:901px){
   .tr-stage.split .tr-card>*{align-self:stretch}.tr-stage.split .tr-card>:first-child{align-self:flex-start}
   .tr-stage{height:min(600px,46vw,calc(100vh - 96px - 236px))!important}
 }
@@ -1915,7 +1915,7 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
   .lw{width:124px!important;height:58px!important;padding:0 12px!important;border-radius:12px!important}
 }
 /* without-NIAT photo: the copy gets breathing room from the photo's edge and fits the stage */
-@media (min-width:761px){
+@media (min-width:901px){
   .tr-before:has(.has-photo) .tr-card{padding-left:clamp(24px,2.6vw,44px);padding-top:clamp(18px,3vh,36px);padding-bottom:clamp(18px,3vh,36px);display:flex;flex-direction:column;justify-content:center}
   .tr-before:has(.has-photo) .tr-card>:first-child{align-self:flex-start}
   .tr-before:has(.has-photo) .tr-card h4{font-size:clamp(22px,min(2.1vw,3.6vh),32px);margin-bottom:clamp(10px,1.6vh,18px)}
@@ -1923,7 +1923,7 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
   img.tr-photo{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
 }
 .tr-before{isolation:isolate}
-@media (min-width:761px){
+@media (min-width:901px){
   .tr-after .tr-card{padding-top:clamp(18px,3vh,36px);padding-bottom:clamp(18px,3vh,36px)}
   .tr-after .tr-card h4{font-size:clamp(22px,min(2.1vw,3.6vh),32px);margin-bottom:clamp(10px,1.6vh,18px)}
   .tr-after .tr-card li{padding:clamp(5px,1vh,10px) 0;font-size:clamp(13px,1.8vh,15px)}
@@ -2353,3 +2353,12 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
 @media (max-width:1100px){.hw{--hw-scale:.8}}
 @media (max-width:760px){.hw{--hw-scale:.6;margin-top:32px!important;padding-bottom:90px!important}.hw::before,.hw::after{width:40px}.hw-fade{height:150px}}
 @media (prefers-reduced-motion:reduce){.hw .hw-col{transform:none!important}}
+/* internships: the student photo fills the whole card, the text sits on it; no zoom */
+.pb-spot .pb-img img{transform:none!important}
+@media (min-width:901px){
+  .pb-spot{min-height:560px}
+  .pb-spot .pb-img{position:absolute;inset:0;flex:none}
+  .pb-spot .pb-img img{object-position:50% 12%}
+  .pb-spot .pb-img::after{background:linear-gradient(to top,rgba(15,22,38,.96) 0%,rgba(15,22,38,.75) 26%,rgba(15,22,38,.15) 52%,transparent 64%)}
+  .pb-spot figcaption{margin-top:auto!important;z-index:1}
+}
