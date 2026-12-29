@@ -2712,3 +2712,4 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
   .hire-stats li b{font-size:21px!important}.hire-stats li span{font-size:12px!important}
 }
 .hire-top>*{margin-left:0!important;width:100%;max-width:none}.hire-stats{margin:0!important;align-self:flex-start!important;width:min(100%,980px)!important}
+.pb-yr{display:inline-block;align-self:flex-start;margin:6px 0 2px;font:800 11px/1 var(--g);letter-spacing:.02em;color:#1b1408;background:linear-gradient(135deg,#FFE3A3,#F2B544);padding:5px 10px;border-radius:999px}

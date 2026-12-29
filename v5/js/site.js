@@ -803,13 +803,15 @@ function paid() {
     const months = Math.min(12, num(x.dur.split('–').pop()) || 0);
     spot.dataset.k = x.k;
     spot.innerHTML = `<div class="pb-img"><img src="${IMG(x.img)}" alt="${esc(x.n)}"></div>
-      <figcaption>${logo(x.co, 'pb-logo big')}<b>${esc(x.n)}</b><span class="pb-role">${esc(x.role)}${x.co[0] ? ' · ' + esc(x.co[0]) : ''}</span>
+      <figcaption>${logo(x.co, 'pb-logo big')}<b>${esc(x.n)}</b>${YR[x.n] ? `<span class="pb-yr">${YR[x.n]} NIATian</span>` : ''}<span class="pb-role">${esc(x.role)}${x.co[0] ? ' · ' + esc(x.co[0]) : ''}</span>
       <p class="pb-amt">${esc(x.amt)}</p><p class="pb-per">${esc(x.per)}</p>
       ${months ? `<div class="pb-months">${'<i></i>'.repeat(months)}</div><p class="pb-pm">≈ ₹${Math.round(x.v / months).toLocaleString('en-IN')} every month</p>` : ''}</figcaption><span class="pb-glare"></span>`;
   };
+  // the year each NIATian was in, where it is on record; the cursor and the photo card show it (add names here as years come in)
+  const YR = { 'Duggu Vaibhavi': '2nd year' };
   const render = k => {
     const xs = all.filter(x => k === 'All' || x.k === k);
-    list.innerHTML = xs.map(x => `<li tabindex="0"><img src="${IMG(x.img)}" alt="" loading="lazy">
+    list.innerHTML = xs.map(x => `<li tabindex="0"${YR[x.n] ? ` data-cx="${YR[x.n]}"` : ''}><img src="${IMG(x.img)}" alt="" loading="lazy">
       <div class="pb-who"><b>${esc(x.n)}</b><span>${esc(x.role)}</span></div>
       <div class="pb-co">${logo(x.co, 'pb-logo')}</div>
       <div class="pb-pay"><em>${esc(x.amt)}</em><small>${esc(x.per)}</small></div></li>`).join('');

@@ -34,7 +34,7 @@ function cursor() {
 
   const pick = t => {
     if (!t || !t.closest) return ['', '', null];
-    for (const [sel, m, txt] of RULES) { const hit = t.closest(sel); if (hit) return [m, txt, hit]; }
+    for (const [sel, m, txt] of RULES) { const hit = t.closest(sel); if (hit) return [m, (hit.dataset && hit.dataset.cx) || txt, hit]; }  // a row can name its own label (an intern's year)
     return ['', '', null];
   };
   const set = (m, txt, hit) => {
