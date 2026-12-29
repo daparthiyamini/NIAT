@@ -1061,8 +1061,10 @@ function achievements() {
   const hx = $('.hx', root), idx = $$('.hx-index button', root);
   const intro = $('.hx-intro', root), dot = $('.hx-dot', root);
   const P = apPortal(S, $('.hx-ap', root));
-  // scroll sets a target; the scene eases towards it every frame, so the circle opens smoothly, never in jumps
-  let goal = 0, shown = 0, lastI = -1;
+  // scroll picks which story is on; the change from one story to the next then always plays through to the end,
+  // so stopping mid-scroll never leaves half of one story over another
+  let goal = 0, lastI = -1, curI = 0, anim = null;
+  const DUR = still ? 1 : 950;
   const st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
     // first the title, then the full stop opens like a lens onto the hall
     const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));
@@ -1071,13 +1073,19 @@ function achievements() {
     intro.style.setProperty('--r', (o * Math.hypot(r.width, r.height) * 1.05).toFixed(1) + 'px');
     intro.style.setProperty('--t', seg(q, .05, .55).toFixed(3)); intro.classList.toggle('gone', o >= 1);
     goal = clamp((t.progress - FI) / (1 - FI)) * HEAD.length; } });
-  const frame = () => {
-    requestAnimationFrame(frame);
-    shown += (goal - shown) * (still ? 1 : .085); if (Math.abs(goal - shown) < .0005) shown = goal;
-    const f = Math.min(HEAD.length - .0001, shown), i = Math.floor(f), pr = f - i;
-    P.install(i); P.motion(pr);
-    if (i !== lastI) { idx.forEach((b, j) => b.classList.toggle('on', j === i)); lastI = i; }
-    idx[i].style.setProperty('--p', pr.toFixed(3));
+  const frame = now => {
+    requestAnimationFrame(frame); now = now || performance.now();
+    const f = Math.min(HEAD.length - .0001, goal), ti = Math.floor(f);
+    // the next story opens over the current one, straight to wherever the scroll is now, and always to the end
+    if (!anim && ti !== curI) anim = { to: ti, t0: now };
+    if (anim) {
+      const k = clamp((now - anim.t0) / DUR);
+      P.install(curI, anim.to); P.motion(.38 + .62 * k);
+      if (k >= 1) { curI = anim.to; anim = null; P.install(curI); P.motion(0); }
+    } else { P.install(curI); P.motion(0); }
+    const on = anim ? anim.to : curI;
+    if (on !== lastI) { idx.forEach((b, j) => b.classList.toggle('on', j === on)); lastI = on; }
+    idx[ti].style.setProperty('--p', (f - ti).toFixed(3));
   };
   frame();
   idx.forEach((b, i) => b.addEventListener('click', () => { const FI = 1.3 / (HEAD.length + 1.3); lenis.scrollTo(st.start + (st.end - st.start) * (FI + (1 - FI) * (i + .5) / HEAD.length), { duration: 1.2 }); }));
@@ -1112,40 +1120,45 @@ function apPortal(S, view) {
   const ST = [
     { id: 'icpc', tab: 'ICPC', cat: 'Programming contest', date: 'ICPC Regionals', result: '12 NIATians', headline: 'Four teams qualified for the ICPC Regionals.', detail: 'NIATian teams qualified for regional rounds of the international university programming competition.', person: '4 NIATian teams', sub: 'Amritapuri · Kanpur · Bengaluru · Sri Lanka', kind: 'grid', media: [['icpc-amritapuri-kanpur', 'Amritapuri & Kanpur'], ['icpc-kanpur', 'Kanpur'], ['icpc-amritapuri-bengaluru', 'Amritapuri & Bengaluru'], ['icpc-srilanka', 'Sri Lanka']] },
     { id: 'gsoc', tab: 'GSoC', cat: 'Open source', date: 'Selected', result: 'GSoC', headline: 'Selected for Google Summer of Code.', detail: 'Sonika Chowdary Gutha was selected for the international program connecting contributors with open-source organisations.', person: 'Sonika Chowdary Gutha', sub: 'Google Summer of Code selection', kind: 'poster' },
-    { id: 'aastha', tab: 'ISRO', cat: 'National contest', date: 'BAH 2026', result: 'Finalist', headline: 'At the Bharatiya Antariksh Hackathon.', detail: 'Aastha Gawas reached the finals of ISRO’s national space-tech hackathon while studying in her second year.', person: 'Aastha Gawas', sub: '2nd-year NIATian · BAH 2026 finalist', kind: 'portrait', media: [['aastha', 'Aastha Gawas']] },
+    { id: 'aastha', tab: 'ISRO', cat: 'National contest', date: 'BAH 2026', result: 'Finalist', headline: 'At ISRO’s Bharatiya Antariksh Hackathon 2026.', detail: 'Aastha Gawas reached the finals of ISRO’s national space-tech hackathon while studying in her second year.', person: 'Aastha Gawas', sub: '2nd-year NIATian · BAH 2026 finalist', kind: 'portrait', media: [['aastha', 'Aastha Gawas']] },
     { id: 'vedant', tab: 'OpenTelemetry', cat: 'Internship', date: '2nd year', result: '₹1.2 lakh', headline: 'US stipend at OpenTelemetry.', detail: 'Vedant Malode secured a software engineering internship with a global open-source project.', person: 'Vedant Malode', sub: '2nd-year NIATian · SDE intern', kind: 'portrait', media: [['vedant', 'Vedant Malode']] },
     { id: 'vaibhavi', tab: 'Deccan AI', cat: 'Internship', date: 'Oct 2026 · 2nd year', result: '₹50,000', headline: 'Stipend at Deccan AI.', detail: 'Duggu Vaibhavi joined Deccan AI as a software development engineering intern in her second year.', person: 'Duggu Vaibhavi', sub: '2nd-year NIATian · SDE intern', kind: 'portrait', media: [['vaibhavi', 'Duggu Vaibhavi']] },
-    { id: 'buildathon', tab: 'Buildathon', cat: 'GenAI competition', date: 'Grand Finale 2026', result: '₹3.5 lakh', headline: 'Won at OpenAI Academy × NxtWave Buildathon.', detail: 'NIATian teams won prize money for their work at the 2026 GenAI Buildathon grand finale.', person: 'NIATian winners', sub: 'OpenAI Academy × NxtWave Buildathon · 2026', kind: 'cover', src: 'vid/ach-buildathon.webp' },
-    { id: 'editco', tab: 'EditCo', cat: 'Student startup', date: '2nd year', result: '₹30 lakh+', headline: 'Earned by a student-built design agency.', detail: 'Four second-year NIATians built EditCo to solve design problems for small businesses and earned more than ₹30 lakh.', person: 'The EditCo team', sub: '4 second-year NIATians', kind: 'cover', src: 'vid/ach-editco.webp' },
+    { id: 'buildathon', tab: 'Buildathon', cat: 'GenAI competition', date: 'Grand Finale 2026', result: '₹3.5 lakh', headline: 'Won at OpenAI Academy × NxtWave Buildathon.', detail: 'NIATian teams won prize money for their work at the 2026 GenAI Buildathon grand finale.', person: 'NIATian winners', sub: 'OpenAI Academy × NxtWave Buildathon · 2026', kind: 'cover', src: 'img/hd/ach-buildathon.webp' },
+    { id: 'editco', tab: 'EditCo', cat: 'Student startup', date: '2nd year', result: '₹30 lakh+', headline: 'Earned by a student-built design agency.', detail: 'Four second-year NIATians built EditCo to solve design problems for small businesses and earned more than ₹30 lakh.', person: 'The EditCo team', sub: '4 second-year NIATians', kind: 'cover', src: 'img/hd/ach-editco.webp' },
     { id: 'ieee', tab: 'IEEE', cat: 'Hackathon', date: 'Oct 2026 · Jaipur', result: '₹45,000', headline: 'Winner and runner-up at IEEE Ignite.', detail: 'Two NIATian teams took both the winner and runner-up positions at IEEE Ignite Hackathon in Jaipur.', person: 'Two NIATian teams', sub: '₹25,000 winner · ₹20,000 runner-up', kind: 'grid', media: [['ieeeWin', 'Winner · ₹25,000'], ['ieeeRun', 'Runner-up · ₹20,000']] },
   ];
   ST.forEach(x => { x.rare = (S[x.id] && S[x.id].rare) || ''; });
+  const HL = { icpc: 'ICPC Regionals', gsoc: 'Google Summer of Code', aastha: 'ISRO’s Bharatiya Antariksh Hackathon 2026', vedant: 'OpenTelemetry', vaibhavi: 'Deccan AI',
+    buildathon: 'OpenAI Academy × NxtWave Buildathon', editco: 'student-built design agency', ieee: 'Winner and runner-up' };
+  const head = x => { const h = esc(x.headline), k = HL[x.id] && esc(HL[x.id]); return k && h.includes(k) ? h.replace(k, `<mark>${k}</mark>`) : h; };
   // a palette per story: accent, ink, bright, glow, pale
   const COL = [['#a83c35', '#402022', '#ffd0bb', '#82372c', '#ead4bd'], ['#4c49a5', '#282447', '#cec9ff', '#544c96', '#d9d8f2'], ['#a53a2e', '#4b2627', '#ffd1a2', '#8c503d', '#eacca9'], ['#6639a1', '#342146', '#eaceff', '#684d92', '#e6d6f2'],
     ['#166b97', '#1b3447', '#b9e8f5', '#305e88', '#cee2e9'], ['#347355', '#203d35', '#c8ebbd', '#426c50', '#d4e5c9'], ['#ac522b', '#492b27', '#ffca8e', '#875038', '#efdab8'], ['#984b70', '#3c2141', '#ffd1e3', '#854867', '#ecd4de']];
   const vars = i => COL[i].map((c, j) => ['--accent', '--ink', '--bright', '--glow', '--pale'][j] + ':' + c).join(';');
-  const img = (n, alt) => `<img src="${n.includes('/') ? n : IMG(n)}" alt="${esc(alt)}" loading="eager" draggable="false">`;
+  const src = n => n.includes('/') ? n : `img/hd/${n}.webp`;
+  const img = (n, alt) => `<span class="ap-bg" style="background-image:url('${src(n)}')" aria-hidden="true"></span><img src="${src(n)}" alt="${esc(alt)}" loading="eager" draggable="false">`;
   const media = x => x.kind === 'poster' ? `<div class="ap-media ap-gsoc"><span class="ap-glyph" aria-hidden="true">&lt;/&gt;</span><b>Google<br>Summer of Code</b><small>Selected contributor</small></div>`
     : x.kind === 'grid' ? `<div class="ap-media ap-grid${x.media.length === 2 ? ' two' : ''}">${x.media.map(([n, c]) => `<figure class="ap-tile">${img(n, c)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`
     : `<div class="ap-media ${x.kind === 'portrait' ? 'portrait' : 'cover'}">${x.src ? img(x.src, x.person) : img(x.media[0][0], x.media[0][1])}</div>`;
-  const scene = (x, i) => `<article class="ap-scene" style="${vars(i)}"><div class="ap-glow" aria-hidden="true"></div><div class="ap-aura" aria-hidden="true"></div>
+  const scene = (x, i) => `<article class="ap-scene" style="${vars(i)}"><div class="ap-glow" aria-hidden="true"></div>
     <div class="ap-window${x.kind === 'portrait' ? '' : ' group'}">${media(x)}</div>
     <div class="ap-cap"><b>${esc(x.person)}</b><span>${esc(x.sub)}</span></div>
     <div class="ap-copy"><p class="ap-meta"><strong>${esc(x.cat)}</strong><i aria-hidden="true"></i><span>${esc(x.date)}</span></p>
       <p class="ap-result${x.result.length > 8 ? ' compact' : ''}">${esc(x.result)}</p>
-      <h3>${esc(x.headline)}</h3><p class="ap-detail">${esc(x.detail)}</p>
-      ${x.rare ? `<p class="ap-rare">${esc(x.rare)}</p>` : ''}</div></article>`;
+      <h3>${head(x)}</h3><p class="ap-detail">${esc(x.detail)}</p>
+      ${x.rare ? `<div class="ap-rare"><i class="ap-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.9L22 12l-7.4 3.1L12 22l-2.6-6.9L2 12l7.4-3.1z"/></svg></i><p><small>Why it matters</small>${esc(x.rare)}</p></div>` : ''}</div></article>`;
   const cur = $('.ap-cur', view), inc = $('.ap-inc', view);
   let active = -1, step = 640;
   const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const install = i => {
-    if (i === active) return; active = i;
-    cur.innerHTML = scene(ST[i], i); inc.innerHTML = i < ST.length - 1 ? scene(ST[i + 1], i + 1) : '';
+  let nextI = -1;
+  const install = (i, j = -1) => {
+    if (i !== active) { active = i; cur.innerHTML = scene(ST[i], i); }
+    if (j !== nextI) { nextI = j; inc.innerHTML = j >= 0 ? scene(ST[j], j) : ''; }
   };
   const pose = (el, p) => { const v = { '--my': (-7 * p) + 'px', '--ms': 1 + .035 * p, '--is': 1 + .1 * p, '--as': 1 + .065 * p, '--cx': (-7 * p) + 'px' }; for (const k in v) el.style.setProperty(k, v[k]); };
   const motion = p => {
-    const u = clamp((p - .38) / .62), t = active < ST.length - 1 && !still ? (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2) : 0;
-    pose(cur, still ? 0 : p); pose(inc, 0);
+    const u = clamp((p - .38) / .62), t = nextI >= 0 && !still ? (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2) : 0;
+    pose(cur, 0); pose(inc, 0);
     inc.style.visibility = t > 0 ? 'visible' : 'hidden';
     cur.style.transform = `scale(${1 + .012 * t})`;
     inc.style.clipPath = `circle(${(t * 150).toFixed(2)}% at ${mobile() ? '50% 30%' : '72% 48%'})`; cur.style.opacity = (1 - t * .35).toFixed(3);

@@ -2605,3 +2605,53 @@ h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
   .hire-stats li b{font-size:30px!important}
   .hire-stats li span{font-size:12.5px!important;line-height:1.4!important}
 }
+/* ===== achievements portal v2: whole HD photos (never cropped), smaller results, marker highlight, a real "why it matters" card, no rings ===== */
+.ap-aura{display:none!important}
+.ap-window,.ap-window.group{border-radius:22px!important;right:4%!important;top:7%!important;height:84%!important;width:44%!important;box-shadow:0 40px 80px -20px #000a,0 0 0 1px #ffffff14!important;background:#0e0c0f}
+.ap-media{background:#0e0c0f}
+.ap-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.15) brightness(.55);transform:scale(1.1)}
+.ap-media>img,.ap-tile img{position:relative;object-fit:contain!important;object-position:50% 50%!important;animation:apdrift 14s ease-in-out infinite alternate;transform:none}
+@keyframes apdrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.ap-grid{gap:6px!important;padding:6px!important;background:#0e0c0f!important}
+.ap-tile{border-radius:12px;background:#0e0c0f}
+.ap-tile figcaption{z-index:2;font-size:11px}
+/* the light that passes over the photo once when a story arrives */
+.ap-window::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff26 50%,transparent 65%);transform:translateX(-120%);animation:apsheen 1.6s .5s cubic-bezier(.3,.6,.2,1) forwards}
+@keyframes apsheen{to{transform:translateX(120%)}}
+/* smaller headline numbers */
+.ap-result{font-size:clamp(46px,6.2vw,92px)!important;line-height:.9!important;letter-spacing:-.05em!important}
+.ap-result.compact{font-size:clamp(40px,5.2vw,78px)!important}
+.ap-copy{width:47%!important}
+.ap-copy h3{font-size:clamp(22px,2.3vw,34px)!important;margin-top:16px!important}
+/* the key phrase: a marker stroke that sweeps in under the words */
+.ap-copy h3 mark{color:#fff;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--bright),transparent 35%) 58%,color-mix(in srgb,var(--bright),transparent 35%) 92%,transparent 92%) no-repeat 0 0/0% 100%;animation:apmark .9s .35s cubic-bezier(.6,0,.2,1) forwards;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes apmark{to{background-size:100% 100%}}
+.ap-inc .ap-copy h3 mark{animation-delay:.75s}
+/* why it matters: a glowing card with a star, label above the line */
+.ap-rare{display:flex!important;gap:14px;align-items:flex-start;margin:22px 0 0!important;max-width:480px!important;padding:16px 18px!important;border:0!important;border-radius:16px!important;position:relative;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--bright),transparent 82%),#ffffff08 60%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bright),transparent 62%),0 18px 40px -18px color-mix(in srgb,var(--accent),#000 20%)}
+.ap-rare p{margin:0;font-size:clamp(14px,1.12vw,16.5px);line-height:1.5;font-weight:650;color:#fff}
+.ap-rare small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--bright);margin-bottom:5px}
+.ap-star{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bright);color:var(--ink);box-shadow:0 0 0 6px color-mix(in srgb,var(--bright),transparent 82%),0 0 26px color-mix(in srgb,var(--bright),transparent 40%)}
+.ap-star svg{width:16px;height:16px;fill:currentColor}
+@media (max-width:1100px){.ap-rare{padding:12px 14px!important;gap:11px}.ap-star{width:28px;height:28px}}
+@media (max-width:800px){
+  .ap-window,.ap-window.group{top:2%!important;right:3%!important;left:3%!important;width:auto!important;height:46%!important;border-radius:16px!important}
+  .ap-copy{width:100%!important}
+  .ap-result,.ap-result.compact{font-size:clamp(32px,8.6vw,46px)!important}
+  .ap-copy h3{font-size:18px!important;margin-top:6px!important}
+  .ap-rare{margin-top:9px!important;padding:10px 12px!important;gap:10px;border-radius:12px!important}
+  .ap-rare p{font-size:12.5px;line-height:1.4}.ap-rare small{font-size:9px;margin-bottom:3px}
+  .ap-star{width:24px;height:24px;box-shadow:0 0 0 4px color-mix(in srgb,var(--bright),transparent 82%)}.ap-star svg{width:12px;height:12px}
+  .ap-cap,.ap-window.group~.ap-cap{top:calc(48% - 52px)!important;right:6%!important;left:auto!important}
+}
+@media (prefers-reduced-motion:reduce){.ap-media>img,.ap-tile img,.ap-window::after{animation:none}.ap-copy h3 mark{animation:none;background-size:100% 100%}}
+.ap-copy h3 mark{animation:none!important;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--accent),#ff9a6a 25%) 56%,color-mix(in srgb,var(--accent),#ff9a6a 25%) 94%,transparent 94%)!important;background-size:100% 100%!important;color:#fff}
+@media (min-width:801px){.ap-window,.ap-window.group{top:5%!important;height:76%!important}.ap-cap,.ap-window.group~.ap-cap{bottom:3%!important;right:4%!important;top:auto!important}}
+.ap-copy h3 mark{background:linear-gradient(transparent 56%,var(--accent) 56%,var(--accent) 94%,transparent 94%)!important}
+@media (max-width:800px){
+  .ap-window,.ap-window.group{height:44%!important}
+  .ap-cap,.ap-window.group~.ap-cap{top:calc(46% + 8px)!important;bottom:auto!important;left:3%!important;right:auto!important;max-width:94%!important;padding:7px 11px!important;background:#ffffff0d!important;border-color:#ffffff1f!important;backdrop-filter:none!important}
+  .ap-cap b{display:inline!important;font-size:12.5px!important}.ap-cap span{display:inline!important;font-size:11px!important;margin:0 0 0 6px!important}
+}
+@media (max-width:800px){.ap-cap,.ap-window.group~.ap-cap{top:calc(46% - 36px)!important;left:calc(3% + 8px)!important;max-width:calc(94% - 16px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#120f12cc!important;backdrop-filter:blur(8px)!important;border-radius:8px!important}}
