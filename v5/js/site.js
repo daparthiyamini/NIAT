@@ -115,7 +115,7 @@ function stopAnims() { animTimers.forEach(id => { clearTimeout(id); clearInterva
 function showPhase(i) {
   if (i === shownPhase) return; shownPhase = i;
   const p = D.phases[i];
-  ci.y.textContent = `Year ${i + 1} of 4`; ci.n.textContent = p.name; ci.t.textContent = p.title;
+  ci.y.textContent = `Phase ${i + 1} of 4`; ci.n.textContent = p.name; ci.t.textContent = p.title;
   ci.m.innerHTML = p.modules.map(m => `<li>${esc(m)}</li>`).join('');
   ci.b.innerHTML = p.builds.map((m, j) => `<span style="--d:${j * .08 + .25}s">${esc(m)}</span>`).join('');
   ci.tech.textContent = p.tech.join(' · ');
@@ -550,7 +550,7 @@ function syllabus() {
   };
   const VERB = ['You start using AI', 'You build AI systems', 'You scale AI to production', 'You put AI into the real world'];
   tabs.innerHTML = P.map((p, i) => `<button type="button" role="tab" class="syl-tab" data-i="${i}" aria-selected="false">
-      <small>Year ${p.n}</small><b>${esc(p.name)}</b><span>${esc(VERB[i])}</span><i class="syl-tick"></i></button>`).join('');
+      <small>Phase ${p.n}</small><b>${esc(p.name)}</b><span>${esc(VERB[i])}</span><i class="syl-tick"></i></button>`).join('');
   const btn = $$('.syl-tab', tabs);
   let cur = -1, auto = null;
   const show = (i, dir = 1) => {
@@ -559,13 +559,13 @@ function syllabus() {
     btn.forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('past', j < i); b.setAttribute('aria-selected', j === i); });
     tabs.style.setProperty('--k', i);
     sheet.innerHTML = `<div class="syl-pg" style="--dir:${dir}">
-      <div class="syl-id"><span class="syl-num">0${p.n}</span><p class="syl-of">Year ${p.n} of 4 · Phase ${p.n}</p><h3>${esc(p.name)}</h3><p class="syl-title">${esc(p.title)}</p></div>
+      <div class="syl-id"><span class="syl-num">0${p.n}</span><p class="syl-of">Phase ${p.n} of 4</p><h3>${esc(p.name)}</h3><p class="syl-title">${esc(p.title)}</p></div>
       <div class="syl-col syl-learn"><p class="syl-k">What you learn</p><ol>${p.modules.map((m, j) => `<li style="--j:${j}"><em>${p.n}.${j + 1}</em><span>${esc(m)}</span></li>`).join('')}</ol>
         <p class="syl-k syl-k2">Core CS alongside</p><ul class="syl-tech">${p.tech.map((t, j) => `<li style="--j:${j}">${esc(t)}</li>`).join('')}</ul></div>
       <div class="syl-col syl-build"><p class="syl-k">What you build</p>${p.builds.map((m, j) => `<article class="syl-proj" style="--j:${j}"><em>Build 0${j + 1}</em><h4>${esc(m)}</h4><p>${esc(WHAT[m] || '')}</p></article>`).join('')}</div>
-      <nav class="syl-nav"><button type="button" class="syl-prev" ${i ? '' : 'disabled'}>← ${i ? 'Year ' + i + ' · ' + esc(P[i - 1].name) : ''}</button>
+      <nav class="syl-nav"><button type="button" class="syl-prev" ${i ? '' : 'disabled'}>← ${i ? 'Phase ' + i + ' · ' + esc(P[i - 1].name) : ''}</button>
         <span class="syl-dots">${P.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span>
-        <button type="button" class="syl-next" ${i < 3 ? '' : 'disabled'}>${i < 3 ? 'Year ' + (i + 2) + ' · ' + esc(P[i + 1].name) : ''} →</button></nav></div>`;
+        <button type="button" class="syl-next" ${i < 3 ? '' : 'disabled'}>${i < 3 ? 'Phase ' + (i + 2) + ' · ' + esc(P[i + 1].name) : ''} →</button></nav></div>`;
     $('.syl-prev', sheet).onclick = () => { stop(); show(cur - 1, -1); };
     $('.syl-next', sheet).onclick = () => { stop(); show(cur + 1, 1); };
     if (mobile()) { const t = btn[i]; tabs.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' }); }
