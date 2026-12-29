@@ -2458,3 +2458,25 @@ button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
 /* company logos: the row leaves room above and below, so a hovered tile (lift + ring) is never cut */
 .lw-row{padding:8px 0;margin:-8px 0}
 .lw:hover{transform:translateY(-3px)!important}
+/* ===== hiring stats v3: one panel, three columns split by thin dividers (no separate cards); 3,000+ a little smaller ===== */
+.hire-n{font-size:clamp(72px,8vw,120px)!important}
+@media (max-width:760px){.hire-n{font-size:21vw!important}}
+.hire-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;padding:8px 0!important;border-radius:24px!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.1)!important;overflow:hidden}
+.hire-stats li{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 24px!important;gap:8px!important;transform:none!important}
+.hire-stats li+li{border-left:1px solid rgba(255,255,255,.1)!important}
+.hire-stats li::before{left:24px;right:auto;top:auto;bottom:0;width:36px;height:3px;border-radius:3px 3px 0 0;opacity:1;background:var(--a)}
+.hire-stats li::after{display:none!important}
+.hire-stats li:hover{background:rgba(255,255,255,.03)!important}
+.hire-stats i.hs-ic{width:auto;height:auto;background:none!important;border-radius:0;justify-content:start;opacity:.9}
+.hire-stats i.hs-ic svg{width:20px;height:20px}
+.hire-stats li b{font-size:clamp(30px,2.6vw,40px)!important;line-height:1!important;color:var(--a)!important;letter-spacing:-.03em}
+.hire-stats li span{font-size:14px!important;line-height:1.45!important;color:rgba(255,255,255,.72)!important}
+@media (max-width:900px){
+  .hire-stats{grid-template-columns:1fr!important;padding:0!important}
+  .hire-stats li{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px!important;row-gap:2px!important;align-items:center!important;padding:18px 20px!important}
+  .hire-stats li+li{border-left:0!important;border-top:1px solid rgba(255,255,255,.1)!important}
+  .hire-stats i.hs-ic{grid-row:1/3}
+  .hire-stats li b{min-width:0!important;font-size:30px!important}
+  .hire-stats li::before{left:0;bottom:auto;top:18px;width:3px;height:calc(100% - 36px);border-radius:0 3px 3px 0}
+}
