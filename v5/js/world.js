@@ -434,8 +434,8 @@ function camB(k) {
   // the whole country first, then a slow drift and a drop towards Hyderabad
   const W = cam.aspect > 1.1;
   // on wide screens: India sits right of the headline, then glides to the centre while the four facts frame it
-  const f = W ? seg(k, .27, .34) * (1 - seg(k, .74, .8)) : 0, fe = ease(f);
-  const a = ease(seg(k, .05, .55)), b = ease(seg(k, W ? .77 : .55, 1));
+  const f = 0, fe = 0;   // no facts stage any more: the map stays beside the headline, then drops to Hyderabad
+  const a = ease(seg(k, .05, .45)), b = ease(seg(k, W ? .46 : .5, .98));
   const wide = lerp(W ? -7 : -.8, .5, fe);
   // a tall phone screen is narrow, so the camera climbs higher there to keep all of India (the islands too) in view
   const up = W ? 1 : Math.min(1.75, 1.02 / Math.max(cam.aspect, .4));

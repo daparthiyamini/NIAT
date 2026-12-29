@@ -2218,3 +2218,21 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 .lw:hover img{filter:none;opacity:1}
 @media (max-width:900px){.hire-stats{grid-template-columns:1fr!important}.hire-stats li{flex-direction:row!important;align-items:center!important;gap:14px!important;padding:16px!important}.hire-stats b{min-width:104px}}
 @media (max-width:760px){.hire-stats b{font-size:28px!important;min-width:86px}.hire-stats i.hs-ic{width:32px;height:32px;flex:none}}
+
+/* ===== map: two stages only (facts removed), and the campus finder as a centred highlight, not a card ===== */
+.sec.atlas{height:220vh!important}
+.beat-land{left:50%!important;right:auto!important;top:auto!important;bottom:9vh!important;transform:translateX(-50%)!important;width:min(640px,calc(100% - 2*var(--pad)))}
+.land-card.land-hi{max-width:none;padding:0;border:0;background:none;box-shadow:none;text-align:center;color:#fff}
+.land-hi .tag{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;color:#FFC24D;letter-spacing:.22em}
+.land-hi .tag::before,.land-hi .tag::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#FFC24D)}
+.land-hi .tag::after{transform:scaleX(-1)}
+.land-hi h3{margin:0 0 10px;font:700 clamp(34px,4.4vw,60px)/1.02 var(--g);letter-spacing:-.03em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.8)}
+.land-hi h3 em{font-style:normal;background:linear-gradient(100deg,#FFD66B,#FF9A3C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.land-hi p{margin:0 0 22px;color:rgba(255,255,255,.8);font-size:16px;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.land-btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:999px;font:700 16px/1 var(--g);color:#2a1a02;
+  background:linear-gradient(100deg,#FFD66B,#FFB23D);box-shadow:0 0 0 0 rgba(255,194,77,.55),0 14px 40px rgba(255,170,60,.35);animation:landpulse 2.4s ease-out infinite;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.land-btn span{transition:transform .3s}
+.land-btn:hover{transform:translateY(-2px) scale(1.03)}.land-btn:hover span{transform:translateX(4px)}
+@keyframes landpulse{0%{box-shadow:0 0 0 0 rgba(255,194,77,.55),0 14px 40px rgba(255,170,60,.35)}80%,100%{box-shadow:0 0 0 18px rgba(255,194,77,0),0 14px 40px rgba(255,170,60,.35)}}
+@media (max-width:760px){.beat-land{bottom:7vh!important}.land-hi h3{font-size:34px}.land-hi p{font-size:14px;margin-bottom:16px}.land-btn{padding:14px 24px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.land-btn{animation:none}}
