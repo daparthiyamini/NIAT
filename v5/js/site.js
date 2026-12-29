@@ -543,12 +543,16 @@ function hirers() {
   const text = h => `<article class="hwc tx"><div class="hw-top"><img class="hw-av" src="${IMG(h[0])}" alt="" loading="lazy"><span class="hw-pt">${esc(h[6])}</span></div>
     <b class="hw-n">${esc(h[1])}</b><span class="hw-r">${esc(h[2])}</span><div class="hw-cob">${co(h)}</div><p>${esc(h[7])}</p></article>`;
   const cards = HR.flatMap((h, i) => { const t = text(HR[(i + 3) % HR.length]); return i % 2 ? [t, photo(h)] : [photo(h), t]; });
-  const build = () => {
-    const nc = innerWidth > 1100 ? 6 : innerWidth > 760 ? 4 : 2;
-    const cols = [...Array(nc)].map(() => []);
-    cards.forEach((c, i) => cols[i % nc].push(c));
-    wall.innerHTML = cols.map((c, k) => `<div class="hw-col${k % 2 ? ' dn' : ''}" style="--d:${46 + (k * 13) % 22}s"><div class="hw-track">${c.join('')}${c.join('')}</div></div>`).join('');
-  };
+  // built like the reference wall: six fixed columns, no drifting. The two middle columns sit in place under
+  // the heading; the rest start further down (the edges furthest) and rise into a gentle arch as the wall
+  // scrolls in, then each column keeps its own pace. On phones the whole grid is scaled down, like the reference.
+  const ROWS = 5, NC = 6;
+  const OFF = [1000, 560, 0, 0, 560, 1000], SETTLE = [222, 110, 0, 0, 110, 222], PACE = [-.07, .16, -.03, .06, -.12, .09];
+  wall.innerHTML = `<div class="hw-grid">${[...Array(NC)].map((_, c) => `<div class="hw-col">${[...Array(ROWS)].map((_, r) => cards[(r * NC + c) % cards.length]).join('')}</div>`).join('')}</div><i class="hw-fade" aria-hidden="true"></i>`;
+  const grid = $('.hw-grid', wall), cols = $$('.hw-col', wall).map((el, c) => ({ el, off: OFF[c], settle: SETTLE[c], pace: PACE[c] }));
+  const head = $('#hirers .head');
+  const fit = () => { const sc = parseFloat(getComputedStyle(wall).getPropertyValue('--hw-scale')) || 1; grid.style.marginBottom = `${-(grid.offsetHeight * (1 - sc))}px`; };
+  fit(); addEventListener('resize', fit); addEventListener('load', fit);
   // each clip plays muted inside its card while the card is on screen; a click plays it with sound
   const yt = (id, sound) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${sound ? 0 : 1}&controls=${sound ? 1 : 0}&loop=1&playlist=${id}&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1`;
   const vio = new IntersectionObserver(es => es.forEach(e => {
@@ -560,7 +564,8 @@ function hirers() {
       f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 700), { once: true });
       c.prepend(f);
     } else if (!e.isIntersecting && f && !c.classList.contains('sound')) f.remove();
-  }), { rootMargin: '120px 0px' });
+  }), { rootMargin: '120px 0px', threshold: .15 });
+  $$('.hwc.ph', wall).forEach(c => vio.observe(c));
   wall.addEventListener('click', e => {
     const c = e.target.closest('.hwc.ph'); if (!c || !c.dataset.yt) return;
     $$('.hwc.ph.sound', wall).forEach(o => { if (o !== c) { o.classList.remove('sound'); const f = $('iframe.hw-yt', o); if (f) f.src = yt(o.dataset.yt, false); } });
@@ -568,29 +573,23 @@ function hirers() {
     if (!f) { f = document.createElement('iframe'); f.className = 'hw-yt on'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.setAttribute('allowfullscreen', ''); c.prepend(f); }
     c.classList.add('sound'); f.classList.add('on'); f.src = yt(c.dataset.yt, true);
   });
-  // the wall rises in like the reference site: outer columns travel furthest and settle into an arch,
-  // then each column keeps its own pace through the rest of the scroll
-  let colsEl = [];
-  const arch = () => {
-    colsEl = $$('.hw-col', wall).map((el, k, all) => {
-      const mid = (all.length - 1) / 2, d = Math.abs(k - mid) / Math.max(1, mid);   // 0 in the centre, 1 at the edges
-      const m = mobile() ? .45 : 1;
-      return { el, off: (180 + d * 900) * m * (all.length > 2 ? 1 : .6), settle: d * 150 * m, pace: [.1, -.06, .14, -.04, .07, -.11][k % 6] * m };
-    });
-    $$('.hwc.ph', wall).forEach(c => vio.observe(c));
-  };
+  // the rise starts as the wall's top enters at the foot of the screen and has settled a quarter of the way down
   const ease3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  let cur = 0;
-  const target = () => { const top = wall.getBoundingClientRect().top / innerHeight; return clamp((1 - top) / .75); };
+  const target = () => clamp((1 - wall.getBoundingClientRect().top / innerHeight) / .75);
+  let cur = target();
+  const render = () => {
+    const r = wall.getBoundingClientRect(), e = ease3(cur), past = still ? 0 : Math.max(0, .25 * innerHeight - r.top);
+    for (const { el, off, settle, pace } of cols) el.style.transform = `translate3d(0,${(settle + (off - settle) * (1 - e) - past * pace).toFixed(1)}px,0)`;
+    // the heading fades as the highest card reaches it, and comes back on the way up
+    if (head) { const h = head.getBoundingClientRect(); let top = Infinity; for (const { el } of cols) top = Math.min(top, el.firstElementChild.getBoundingClientRect().top); head.style.opacity = (1 - clamp((h.bottom + 40 - top) / (h.height + 40))).toFixed(3); }
+  };
   const tick = () => {
     requestAnimationFrame(tick);
-    const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-    const t = target(); cur = still ? t : cur + (t - cur) * .08;
-    const e = ease3(cur), past = still ? 0 : Math.max(0, .25 * innerHeight - r.top);
-    colsEl.forEach(({ el, off, settle, pace }) => { el.style.transform = `translate3d(0,${(settle + (off - settle) * (1 - e) - past * pace).toFixed(1)}px,0)`; });
+    const r = wall.getBoundingClientRect(); if (r.bottom < -300 || r.top > innerHeight + 300) return;
+    const t = target(); cur = still ? t : cur + (t - cur) * .08; if (Math.abs(t - cur) < 1e-4) cur = t;
+    render();
   };
-  build(); arch(); tick();
-  let rt, last = innerWidth; addEventListener('resize', () => { if (innerWidth === last) return; last = innerWidth; clearTimeout(rt); rt = setTimeout(() => { build(); arch(); }, 250); });
+  render(); tick();
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */
