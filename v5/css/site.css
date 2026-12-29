@@ -2286,3 +2286,25 @@ img.tr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;o
 /* no zoom on photos or videos when hovered, anywhere */
 .tile:hover img,.tile:hover video,.ben:hover img,.vo:hover img,.uni:hover .ph img,.arch:hover img,.pc:hover .pc-f img,.kc:hover img,.hwc.ph:hover .hw-img,.gw-c:hover img,.gw-c:focus-visible img,
 .mentor:hover img,.pa:hover img,.wf:hover img,.hf-w:hover img,.dr-card:hover img{transform:none!important}
+
+/* ===== certificate: write your name on it, press the seal (no separate input) ===== */
+.cert-hint{display:inline-flex;align-items:center;gap:12px;margin:26px 0 18px;padding:12px 18px 12px 12px;border-radius:999px;background:#FFF7E6;border:1px solid #F3DDAE;font:500 15px/1.35 var(--g);color:#5B4520;transition:background .4s,border-color .4s,color .4s}
+.cert-hint b{font-weight:700;color:#8B5E14}
+.ch-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(139,94,20,.18);font-size:17px;animation:penwig 2.4s ease-in-out infinite}
+@keyframes penwig{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) translateX(-1px)}40%{transform:rotate(8deg) translateX(1px)}}
+.cert-hint.sealed{background:#ECFDF3;border-color:#A7F3D0;color:#065F46}.cert-hint.sealed b{color:#047857}
+.cc-name{cursor:text;outline:none;min-width:min(320px,70%);display:inline-block;caret-color:#A11D21;transition:background .3s}
+.cc-name:empty::before{content:attr(data-ph);color:rgba(30,42,68,.38)}
+.certc.c1:not(.writing) .cc-name:empty{animation:phglow 2.6s ease-in-out infinite}
+@keyframes phglow{0%,100%{background:transparent}50%{background:linear-gradient(90deg,transparent,rgba(255,214,120,.28),transparent)}}
+.certc.c1.writing .cc-name{background:linear-gradient(180deg,transparent 70%,rgba(255,214,120,.25))}
+.certc.c1.writing .cc-name:empty::before{content:"";}
+.certc.c1.writing .cc-name::after{background:linear-gradient(90deg,transparent,#A11D21 20%,#A11D21 80%,transparent);height:1.5px}
+.certc.c1.nudge .cc-name{animation:nudge .5s}
+button.cc-slot{appearance:none;cursor:pointer;padding:0;background:radial-gradient(circle,rgba(255,236,190,.55),rgba(255,236,190,0) 70%);font:italic 600 12px/1.1 "Cormorant",Georgia,serif;color:#8A6A2C;text-align:center;animation:slotpulse 2.2s ease-out infinite;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+button.cc-slot:hover{transform:scale(1.06);border-color:#B8892E;color:#6B4A0E}
+button.cc-slot:focus-visible{outline:2px solid #A11D21;outline-offset:3px}
+@keyframes slotpulse{0%{box-shadow:0 0 0 0 rgba(184,137,46,.35)}80%,100%{box-shadow:0 0 0 14px rgba(184,137,46,0)}}
+.certc.c1.sealed button.cc-slot{animation:none;pointer-events:none}
+@media (max-width:760px){.cert-hint{font-size:14px;margin:20px 0 14px}button.cc-slot{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.ch-ic,button.cc-slot,.certc.c1 .cc-name{animation:none!important}}

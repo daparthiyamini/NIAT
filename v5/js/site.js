@@ -732,7 +732,7 @@ function paid() {
 
 function certificate() {
   // type your name onto the certificate, then stamp it
-  const form = $('#certform'), inp = $('#certname'), name = $('#ccname'), card = $('#certc'), stamps = $('#ccstamps'), ghost = $('#ccghost'), art = $('#certart'), date = $('#ccdate');
+  const hint = $('#certhint'), slot = $('#ccslot'), name = $('#ccname'), card = $('#certc'), stamps = $('#ccstamps'), ghost = $('#ccghost'), art = $('#certart'), date = $('#ccdate');
   // a gold-foil seal: scalloped rim, engraved ring text, red ribbon tails
   const rim = [...Array(64)].map((_, k) => { const a = k / 64 * Math.PI * 2, r = k % 2 ? 54 : 58; return `${(60 + Math.cos(a) * r).toFixed(1)},${(60 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
   const SEAL = `<svg viewBox="0 0 120 150"><defs>
@@ -748,29 +748,36 @@ function certificate() {
     <text x="60" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#6B4A0E" font-family="Cormorant,serif" letter-spacing="1">NIAT</text>
     <text x="60" y="74" text-anchor="middle" font-size="5.5" font-weight="700" letter-spacing="1.4" fill="#6B4A0E" font-family="Cormorant,serif">EST. 2023</text></svg>`;
   ghost.innerHTML = SEAL;
-  const fit = () => { const t = name.textContent; name.style.fontSize = t.length > 20 ? 'clamp(26px,2.6vw,38px)' : t.length > 14 ? 'clamp(32px,3.2vw,46px)' : ''; };
+  // you write straight onto the certificate: the name line is the input
+  const val = () => name.textContent.replace(/\s+/g, ' ').trim();
+  const fit = () => { const t = val(); name.style.fontSize = t.length > 20 ? 'clamp(26px,2.6vw,38px)' : t.length > 14 ? 'clamp(32px,3.2vw,46px)' : ''; };
   name.addEventListener('animationend', () => name.classList.remove('ink'));
-  inp.addEventListener('input', () => {
-    const v = inp.value.trim();
-    name.textContent = v || 'Your name here'; name.classList.toggle('typed', !!v); fit();
+  name.addEventListener('beforeinput', e => { if (e.inputType && e.inputType.startsWith('insert') && val().length >= 26) e.preventDefault(); });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); stamp(); } });
+  name.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ').slice(0, 26); document.execCommand('insertText', false, t); });
+  name.addEventListener('input', () => {
+    if (!val()) name.textContent = '';
+    name.classList.toggle('typed', !!val()); fit(); hint.classList.toggle('done', !!val());
     name.classList.remove('ink'); void name.offsetWidth; name.classList.add('ink');
   });
+  name.addEventListener('focus', () => card.classList.add('writing'));
+  name.addEventListener('blur', () => card.classList.remove('writing'));
   const stamp = (x, y) => {
-    if (!inp.value.trim()) { inp.focus(); form.classList.remove('nudge'); void form.offsetWidth; form.classList.add('nudge'); }
+    if (!val()) { name.focus(); card.classList.remove('nudge'); void card.offsetWidth; card.classList.add('nudge'); return; }
     const r = card.getBoundingClientRect();
-    if (x === undefined) { const sl = $('.cc-slot', card), b = sl.getBoundingClientRect(), k = r.width / card.offsetWidth; x = (b.left + b.width / 2 - r.left) / k; y = (b.top + b.height / 2 - r.top) / k; }
+    if (x === undefined) { const b = slot.getBoundingClientRect(), k = r.width / card.offsetWidth; x = (b.left + b.width / 2 - r.left) / k; y = (b.top + b.height / 2 - r.top) / k; }
     const el = document.createElement('div');
     el.className = 'cc-stamp'; el.innerHTML = SEAL + '<i class="cc-burst"></i>';
     el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--rot', (Math.random() * 30 - 15).toFixed(1) + 'deg');
-    stamps.replaceChildren(el); card.classList.add('sealed');
+    stamps.replaceChildren(el); card.classList.add('sealed'); hint.classList.add('sealed'); hint.lastElementChild.innerHTML = 'Sealed. <b>Signed by you.</b> Change the name or press again any time.';
     const d = new Date(); date.textContent = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); date.classList.add('set');
     setTimeout(() => { card.classList.remove('thud'); void card.offsetWidth; card.classList.add('thud'); }, 260);
   };
-  form.addEventListener('submit', e => { e.preventDefault(); stamp(); });
-  card.addEventListener('click', e => { const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth; stamp((e.clientX - r.left) / k, (e.clientY - r.top) / k); });
+  slot.addEventListener('click', e => { e.stopPropagation(); stamp(); });
+  card.addEventListener('click', e => { if (e.target.closest('#ccname')) return; const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth; stamp((e.clientX - r.left) / k, (e.clientY - r.top) / k); });
   // the stamp follows the pointer over the certificate
   if (matchMedia('(hover:hover)').matches) {
-    card.addEventListener('pointermove', e => { const r = art.getBoundingClientRect(); ghost.style.transform = `translate(${e.clientX - r.left}px,${e.clientY - r.top}px)`; art.classList.add('aim'); });
+    card.addEventListener('pointermove', e => { const r = art.getBoundingClientRect(); ghost.style.transform = `translate(${e.clientX - r.left}px,${e.clientY - r.top}px)`; art.classList.toggle('aim', !e.target.closest('#ccname') && !!val()); });
     card.addEventListener('pointerleave', () => art.classList.remove('aim'));
     card.addEventListener('pointerdown', () => { ghost.classList.add('down'); setTimeout(() => ghost.classList.remove('down'), 200); });
   }

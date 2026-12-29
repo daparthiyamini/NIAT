@@ -470,27 +470,23 @@
       <h2 class="h2 reveal"><span>A degree, and proof</span><span><em>you’re industry-ready.</em></span></h2>
       <p class="sub">Your university’s degree, plus two credentials that show you can do the work.</p>
       <div class="cert-tags"><span>UGC-approved degree</span><span>NIAT industry-ready certificate</span><span>IIT Kharagpur OCN micro-specialisations</span></div>
-      <form class="cert-try" id="certform" autocomplete="off">
-        <label for="certname">Put your name on it</label>
-        <div class="ct-row"><input id="certname" maxlength="26" placeholder="Type your name" spellcheck="false"><button class="ct-btn" type="submit">Stamp it</button></div>
-        <p class="ct-hint">Or click anywhere on the certificate to stamp it yourself.</p>
-      </form>
+      <p class="cert-hint" id="certhint"><span class="ch-ic" aria-hidden="true">✍</span><span>Write your name <b>right on the certificate</b>, then press the seal.</span></p>
       <p class="fine">IIT Kharagpur provides the micro-specialisation courses; it does not award or endorse NIAT’s certification.</p>
     </div>
     <div class="cert-art" id="certart">
       <div class="certc c2" aria-hidden="true"><span>IIT Kharagpur OCN</span><b>Micro-specialisation</b><i>Generative &amp; Agentic AI</i></div>
-      <div class="certc c1" id="certc" role="img" aria-label="Your NIAT certificate">
+      <div class="certc c1" id="certc" aria-label="Your NIAT certificate: write your name on it, then press the seal">
         <div class="cc-frame">
           <i class="cc-corner tl"></i><i class="cc-corner tr"></i><i class="cc-corner bl"></i><i class="cc-corner br"></i>
           <img class="cc-logo" src="img/logo.svg" alt="" width="140" height="34">
           <p class="cc-title">Certificate</p>
           <p class="cc-k">of Industry Readiness</p>
           <p class="cc-to">This is to certify that</p>
-          <b class="cc-name" id="ccname">Your name here</b>
+          <b class="cc-name" id="ccname" contenteditable="true" role="textbox" aria-label="Write your name" data-ph="Your name here" spellcheck="false" autocapitalize="words"></b>
           <p class="cc-for">has completed the four phases of the NIAT programme, Decode, Develop, Architect and Ship, and is ready to build for industry.</p>
           <div class="cc-foot">
             <span class="cc-sig"><em>NxtWave</em><small>Programme Director</small></span>
-            <span class="cc-slot" aria-hidden="true">seal</span>
+            <button type="button" class="cc-slot" id="ccslot" aria-label="Press to seal the certificate"><span>Press<br>to seal</span></button>
             <span class="cc-sig"><em class="cc-date" id="ccdate">&nbsp;</em><small>Date of award</small></span>
           </div>
         </div>
