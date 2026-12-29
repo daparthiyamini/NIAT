@@ -310,8 +310,8 @@ function roles() {
   box.className = 'gw';
   box.innerHTML = DREAMS.map(([id, t, line, img, proof], i) => `<a class="gw-c gw-${i}" href="dream.html?d=${id}" style="--i:${i}">
       <img src="${IMG(img)}" alt="" loading="lazy" draggable="false">
-      <span class="gw-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      <span class="gw-copy"><small>${esc(line)}</small><b>${esc(t)}</b><em>${esc(proof)}</em><i>Explore this path →</i></span></a>`).join('');
+      <span class="gw-go" aria-hidden="true"><span class="gw-gol">Explore this path</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <span class="gw-copy"><small>${esc(line)}</small><b>${esc(t)}</b><em>${esc(proof)}</em></span></a>`).join('');
   const cards = $$('.gw-c', box);
   // the card leans toward the cursor, like picking it up
   if (!mobile()) cards.forEach(c => {

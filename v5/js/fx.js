@@ -13,7 +13,7 @@ window.FX = FX;
 
 // what the cursor turns into, by the section use case; the first selector that matches wins
 const RULES = [
-  ['.gw-c', 'go', 'Explore'],
+  ['.gw-c', '', ''],                 // goal cards: plain dot; the card's own corner button says Explore
   ['.dr-chip, .dr-card', 'go', 'Explore'],
   ['.pb-rows li', 'gold', '₹ Story'],
   ['.hf-cuts', 'drag', 'Drag'],
