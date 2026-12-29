@@ -936,7 +936,7 @@ function achievements() {
         <div class="hx-vig" aria-hidden="true"></div>
         <div class="hx-frames">${HEAD.map((h, i) => { const x = S[h.id]; return `<figure class="hx-frame${i ? '' : ' on'}${h.imgs && h.imgs.length > 1 ? ' multi' : ''}">
           <div class="hx-mat"><div class="hx-media">${media(h)}</div></div>
-          <figcaption class="hx-plaque"><span>No. ${String(i + 1).padStart(2, '0')}</span><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
+          <figcaption class="hx-plaque"><span data-n="${String(i + 1).padStart(2, '0')}">No. ${String(i + 1).padStart(2, '0')}</span><i class="hx-rule"></i><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
         <div class="hx-side">
           <div class="hx-texts">${HEAD.map((h, i) => { const x = S[h.id]; return `<article class="hx-text${i ? '' : ' on'}">
             <p class="hx-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
