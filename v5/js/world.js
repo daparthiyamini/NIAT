@@ -608,7 +608,7 @@ function present(sc, iris) {
   renderer.setRenderTarget(rtScene); renderer.render(sc, cam);
   trailMat.uniforms.prev.value = trailA.texture;
   trailMat.uniforms.pos.value.set(ptr.x, ptr.y);
-  trailMat.uniforms.vel.value.set(ptr.vx, ptr.vy);
+  trailMat.uniforms.vel.value.set(0, 0);   // no cursor smear: the motion blur is off
   ptr.vx *= .5; ptr.vy *= .5;
   blit(trailMat, trailB); [trailA, trailB] = [trailB, trailA];
   finalMat.uniforms.scene.value = rtScene.texture; finalMat.uniforms.trail.value = trailA.texture;
