@@ -276,7 +276,8 @@ function chromeTick() {
   const inStory = sb > 70;
   const lightStory = false;   // the hero opens straight on the dusk rooftop
   const top = inStory ? null : document.elementsFromPoint(innerWidth / 2, 40).find(e => e.matches && e.matches('.sec, .cta'));
-  const darkTop = top ? top.matches('.dark, .ink, .cta') : false;
+  const apEl = document.getElementById('ap'), apR = apEl && apEl.getBoundingClientRect();
+  const darkTop = (apR && apR.top < 40 && apR.bottom > 40) || (top ? top.matches('.dark, .ink, .cta') : false);   // the achievements portal is dark too
   nav.classList.toggle('solid', inStory ? lightStory : true);
   nav.classList.toggle('on-dark', inStory ? false : darkTop);
   const bot = inStory ? null : document.elementsFromPoint(40, innerHeight - 30).find(e => e.matches && e.matches('.sec, .cta'));
@@ -1020,29 +1021,7 @@ function achievements() {
   // a photo for each clipping, in the same order as D.media, printed like newsprint
   const CLIPIMG = ['campus-3', 'talk-trio', 'ieeeWin', 'robotics-student', 'sharktank', 'proj-neuronexas', 'itechno', 'campus-1', 'hacktober', 'place-51', 'icpc-kanpur'];
   root.innerHTML = `<div class="hf">
-    <div class="hx" style="--n:${HEAD.length}">
-      <div class="hx-stage">
-        <div class="hx-intro" aria-hidden="false"><div class="hx-it"><p class="eyebrow">The NIAT hall of fame</p>
-          <h2 class="hx-title">All eyes on <em>NIATians<b class="hx-dot">.</b></em></h2>
-          <p class="hx-isub">The wins that should be on every parent’s mind, and why each one is rare.</p></div></div>
-        <div class="hx-amb" aria-hidden="true">${HEAD.map((h, i) => `<i class="${i ? '' : 'on'}" style="${amb(h) ? `background-image:url(${amb(h)})` : ''}"></i>`).join('')}</div>
-        <div class="hx-vig" aria-hidden="true"></div>
-        <div class="hx-frames">${HEAD.map((h, i) => { const x = S[h.id]; return `<figure class="hx-frame${i ? '' : ' on'}${h.imgs && h.imgs.length > 1 ? ' multi' : ''}">
-          <div class="hx-mat"><div class="hx-media">${media(h)}</div></div>
-          <figcaption class="hx-plaque"><span data-n="${String(i + 1).padStart(2, '0')}">No. ${String(i + 1).padStart(2, '0')}</span><i class="hx-rule"></i><b>${esc(x.who)}</b><small>${esc(x.when)}</small></figcaption></figure>`; }).join('')}</div>
-        <div class="hx-side">
-          <div class="hx-texts">${HEAD.map((h, i) => { const x = S[h.id]; return `<article class="hx-text${i ? '' : ' on'}">
-            <p class="hx-k">${esc(x.cat)} <i></i> ${esc(x.when)}</p>
-            <h3>${esc(x.h)}</h3>
-            <p class="hx-big">${esc(x.big)}<small>${esc(x.unit)}</small></p>
-            <div class="hx-why"><p class="hx-wl">Why it matters</p>
-              <blockquote>${esc(x.rare)}</blockquote>
-              <dl><dt>What it is</dt><dd>${esc(x.what)}</dd><dt>What it opens</dt><dd>${esc(h.opens)}</dd></dl></div>
-          </article>`; }).join('')}</div>
-        </div>
-        <nav class="hx-index" aria-label="Exhibits">${HEAD.map((h, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}"><small>${String(i + 1).padStart(2, '0')}</small>${esc(h.tag)}<i></i></button>`).join('')}</nav>
-      </div>
-    </div>
+    <div class="ap" id="ap"><div class="ap-stage" id="apstage"></div></div>
     <div class="hf-wall wrap" id="hfwall">
       <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>Hover any frame to see why it matters.</p>
         <div class="hf-cats" role="group" aria-label="Filter achievements">${CATS.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
@@ -1060,43 +1039,8 @@ function achievements() {
         <p>${esc(t)}</p><figure class="hf-cimg"><img src="${IMG(CLIPIMG[i % CLIPIMG.length])}" alt="" loading="lazy" draggable="false"><figcaption>Photo: NIAT</figcaption></figure><footer><span></span><span></span></footer></article>`).join('')}</div></div>
     </div>
   </div>`;
-  // the hall: scroll walks you from exhibit to exhibit
-  const hx = $('.hx', root), frames = $$('.hx-frame', root), texts = $$('.hx-text', root), ambs = $$('.hx-amb i', root), idx = $$('.hx-index button', root);
-  let cur = 0, st; const intro = $('.hx-intro', root), dot = $('.hx-dot', root);
-  const go = i => { if (i === cur) return; const back = i < cur; cur = i;
-    [frames, texts, ambs, idx].forEach(L => L.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('back', back); }));
-    frames.forEach((f, j) => { const v = $('video', f); if (v) { if (j === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }); };
-  // on a phone the hall is not a long locked scroll: the exhibits become a row of cards you swipe
-  if (innerWidth < 761) {
-    root.classList.add('hx-mob');
-    const rail = document.createElement('div'); rail.className = 'hx-rail';
-    rail.innerHTML = frames.map((f, i) => `<article class="hx-card${i ? '' : ' in'}">${f.outerHTML.replace(/class="hx-frame[^"]*"/, m => m.replace('hx-frame', 'hx-frame on'))}${texts[i].outerHTML}</article>`).join('');
-    const bar = document.createElement('div'); bar.className = 'hx-mbar';
-    bar.innerHTML = `<span class="hx-cnt"><b>01</b> / ${String(frames.length).padStart(2, '0')}</span><span class="hx-mdots">${frames.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span><span class="hx-swipe">Swipe</span>`;
-    intro.after(rail, bar);
-    const cards = $$('.hx-card', rail), dots = $$('.hx-mdots i', bar), cnt = $('.hx-cnt b', bar);
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      const c = e.target, on = e.intersectionRatio > .6; c.classList.toggle('in', on);
-      const v = $('video', c); if (v) { if (on) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }
-      if (on) { const i = cards.indexOf(c); dots.forEach((d, j) => d.classList.toggle('on', j === i)); cnt.textContent = String(i + 1).padStart(2, '0'); bar.classList.add('used'); }
-    }), { root: rail, threshold: [0, .6, 1] });
-    cards.forEach(c => io.observe(c));
-    const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { root.classList.add('hx-seen'); io2.disconnect(); } }), { threshold: .3 });
-    io2.observe(intro);
-    st = { start: 0, end: 0 };
-  } else
-  st = ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom bottom', onUpdate: t => {
-    // first the title, then the full stop opens like a lens onto the hall
-    const FI = 1.3 / (HEAD.length + 1.3), q = clamp(t.progress / FI), o = ease(seg(q, .3, 1));
-    const r = intro.getBoundingClientRect(), d = dot.getBoundingClientRect();
-    intro.style.setProperty('--dx', (d.left - r.left + d.width * .5).toFixed(1) + 'px'); intro.style.setProperty('--dy', (d.top - r.top + d.height * .72).toFixed(1) + 'px');
-    intro.style.setProperty('--r', (o * Math.hypot(r.width, r.height) * 1.05).toFixed(1) + 'px');
-    intro.style.setProperty('--t', seg(q, .05, .55).toFixed(3)); intro.classList.toggle('gone', o >= 1);
-    const f = clamp((t.progress - FI) / (1 - FI)) * HEAD.length, i = Math.min(HEAD.length - 1, Math.floor(f)); go(i);
-    idx[i].style.setProperty('--p', Math.min(1, f - i).toFixed(3)); } });
-  idx.forEach((b, i) => b.addEventListener('click', () => { const FI = 1.3 / (HEAD.length + 1.3); lenis.scrollTo(st.start + (st.end - st.start) * (FI + (1 - FI) * (i + .5) / HEAD.length), { duration: 1.2 }); }));
-  // the ICPC and IEEE exhibits hold more than one photograph: they cross-fade, slowly
-  if (!still) setInterval(() => $$('.hx-frame.on.multi', root).forEach(f => { const im = $$('img', f), k = im.findIndex(x => x.classList.contains('on')); im[k].classList.remove('on'); im[(k + 1) % im.length].classList.add('on'); }), 3400);
+  // THE PORTAL: one story fills the screen; scroll on and the next one opens through a circle
+  apPortal(S);
   // the wall: filter, and a flashlight that follows the cursor
   const wall = $('#hfwall'), cards = $$('.hf-w', wall);
   $$('.hf-cats button', wall).forEach(b => b.addEventListener('click', () => {
@@ -1121,5 +1065,70 @@ function achievements() {
   $$('.hf-w, .hf-clip, .hf-plaque', root).forEach((el, k) => { el.style.setProperty('--d', (k % 5) * 70 + 'ms'); io.observe(el); });
   // collaborations and press live in their own section, below the placement outcomes
   const press = $('.hf-press', root), host = $('#pressroot'); if (press && host) host.append(press);
+}
+
+function apPortal(S) {
+  const sec = $('#ap'), stage = $('#apstage');
+  // each story: the headline win, what happened, and one highlighted line on why it is rare (from D.spot)
+  const ST = [
+    { id: 'icpc', tab: 'ICPC', cat: 'Programming contest', date: 'ICPC Regionals', result: '12 NIATians', headline: 'Four teams qualified for the ICPC Regionals.', detail: 'NIATian teams qualified for regional rounds of the international university programming competition.', person: '4 NIATian teams', sub: 'Amritapuri · Kanpur · Bengaluru · Sri Lanka', kind: 'grid', media: [['icpc-amritapuri-kanpur', 'Amritapuri & Kanpur'], ['icpc-kanpur', 'Kanpur'], ['icpc-amritapuri-bengaluru', 'Amritapuri & Bengaluru'], ['icpc-srilanka', 'Sri Lanka']] },
+    { id: 'gsoc', tab: 'GSoC', cat: 'Open source', date: 'Selected', result: 'GSoC', headline: 'Selected for Google Summer of Code.', detail: 'Sonika Chowdary Gutha was selected for the international program connecting contributors with open-source organisations.', person: 'Sonika Chowdary Gutha', sub: 'Google Summer of Code selection', kind: 'poster' },
+    { id: 'aastha', tab: 'ISRO', cat: 'National contest', date: 'BAH 2026', result: 'Finalist', headline: 'At the Bharatiya Antariksh Hackathon.', detail: 'Aastha Gawas reached the finals of ISRO’s national space-tech hackathon while studying in her second year.', person: 'Aastha Gawas', sub: '2nd-year NIATian · BAH 2026 finalist', kind: 'portrait', media: [['aastha', 'Aastha Gawas']] },
+    { id: 'vedant', tab: 'OpenTelemetry', cat: 'Internship', date: '2nd year', result: '₹1.2 lakh', headline: 'US stipend at OpenTelemetry.', detail: 'Vedant Malode secured a software engineering internship with a global open-source project.', person: 'Vedant Malode', sub: '2nd-year NIATian · SDE intern', kind: 'portrait', media: [['vedant', 'Vedant Malode']] },
+    { id: 'vaibhavi', tab: 'Deccan AI', cat: 'Internship', date: 'Oct 2026 · 2nd year', result: '₹50,000', headline: 'Stipend at Deccan AI.', detail: 'Duggu Vaibhavi joined Deccan AI as a software development engineering intern in her second year.', person: 'Duggu Vaibhavi', sub: '2nd-year NIATian · SDE intern', kind: 'portrait', media: [['vaibhavi', 'Duggu Vaibhavi']] },
+    { id: 'buildathon', tab: 'Buildathon', cat: 'GenAI competition', date: 'Grand Finale 2026', result: '₹3.5 lakh', headline: 'Won at OpenAI Academy × NxtWave Buildathon.', detail: 'NIATian teams won prize money for their work at the 2026 GenAI Buildathon grand finale.', person: 'NIATian winners', sub: 'OpenAI Academy × NxtWave Buildathon · 2026', kind: 'cover', src: 'vid/ach-buildathon.webp' },
+    { id: 'editco', tab: 'EditCo', cat: 'Student startup', date: '2nd year', result: '₹30 lakh+', headline: 'Earned by a student-built design agency.', detail: 'Four second-year NIATians built EditCo to solve design problems for small businesses and earned more than ₹30 lakh.', person: 'The EditCo team', sub: '4 second-year NIATians', kind: 'cover', src: 'vid/ach-editco.webp' },
+    { id: 'ieee', tab: 'IEEE', cat: 'Hackathon', date: 'Oct 2026 · Jaipur', result: '₹45,000', headline: 'Winner and runner-up at IEEE Ignite.', detail: 'Two NIATian teams took both the winner and runner-up positions at IEEE Ignite Hackathon in Jaipur.', person: 'Two NIATian teams', sub: '₹25,000 winner · ₹20,000 runner-up', kind: 'grid', media: [['ieeeWin', 'Winner · ₹25,000'], ['ieeeRun', 'Runner-up · ₹20,000']] },
+  ];
+  ST.forEach(x => { x.rare = (S[x.id] && S[x.id].rare) || ''; });
+  // a palette per story: accent, ink, bright, glow, pale
+  const COL = [['#a83c35', '#402022', '#ffd0bb', '#82372c', '#ead4bd'], ['#4c49a5', '#282447', '#cec9ff', '#544c96', '#d9d8f2'], ['#a53a2e', '#4b2627', '#ffd1a2', '#8c503d', '#eacca9'], ['#6639a1', '#342146', '#eaceff', '#684d92', '#e6d6f2'],
+    ['#166b97', '#1b3447', '#b9e8f5', '#305e88', '#cee2e9'], ['#347355', '#203d35', '#c8ebbd', '#426c50', '#d4e5c9'], ['#ac522b', '#492b27', '#ffca8e', '#875038', '#efdab8'], ['#984b70', '#3c2141', '#ffd1e3', '#854867', '#ecd4de']];
+  const vars = i => COL[i].map((c, j) => ['--accent', '--ink', '--bright', '--glow', '--pale'][j] + ':' + c).join(';');
+  const img = (n, alt) => `<img src="${n.includes('/') ? n : IMG(n)}" alt="${esc(alt)}" loading="eager" draggable="false">`;
+  const media = x => x.kind === 'poster' ? `<div class="ap-media ap-gsoc"><span class="ap-glyph" aria-hidden="true">&lt;/&gt;</span><b>Google<br>Summer of Code</b><small>Selected contributor</small></div>`
+    : x.kind === 'grid' ? `<div class="ap-media ap-grid${x.media.length === 2 ? ' two' : ''}">${x.media.map(([n, c]) => `<figure class="ap-tile">${img(n, c)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`
+    : `<div class="ap-media ${x.kind === 'portrait' ? 'portrait' : 'cover'}">${x.src ? img(x.src, x.person) : img(x.media[0][0], x.media[0][1])}</div>`;
+  const scene = (x, i) => `<article class="ap-scene" style="${vars(i)}"><div class="ap-glow" aria-hidden="true"></div><div class="ap-aura" aria-hidden="true"></div>
+    <div class="ap-window${x.kind === 'portrait' ? '' : ' group'}">${media(x)}</div>
+    <div class="ap-cap"><b>${esc(x.person)}</b><span>${esc(x.sub)}</span></div>
+    <div class="ap-copy"><p class="ap-meta"><strong>${esc(x.cat)}</strong><i aria-hidden="true"></i><span>${esc(x.date)}</span></p>
+      <p class="ap-result${x.result.length > 8 ? ' compact' : ''}">${esc(x.result)}</p>
+      <h3>${esc(x.headline)}</h3><p class="ap-detail">${esc(x.detail)}</p>
+      ${x.rare ? `<p class="ap-rare">${esc(x.rare)}</p>` : ''}</div></article>`;
+  stage.innerHTML = `<div class="ap-head"><h2>All eyes on <strong>NIATians.</strong></h2><div class="ap-hr"><span class="ap-kick">Student achievements</span><span class="ap-count"><b>01</b> / ${String(ST.length).padStart(2, '0')}</span></div></div>
+    <div class="ap-view"><div class="ap-layer ap-cur" aria-live="polite"></div><div class="ap-layer ap-inc" aria-hidden="true"></div></div>
+    <div class="ap-bottom"><div class="ap-tabsrow"><nav class="ap-tabs" aria-label="Achievement stories">${ST.map((x, i) => `<button type="button" class="ap-tab" aria-label="Story ${i + 1}: ${esc(x.tab)}"><span class="ap-track"><span class="ap-fill"></span></span><span class="ap-num">${String(i + 1).padStart(2, '0')}</span><span class="ap-lbl">${esc(x.tab)}</span></button>`).join('')}</nav>
+      <div class="ap-arrows"><button type="button" class="ap-arrow" data-d="-1" aria-label="Previous achievement">←</button><button type="button" class="ap-arrow" data-d="1" aria-label="Next achievement">→</button></div></div></div>`;
+  const cur = $('.ap-cur', stage), inc = $('.ap-inc', stage), tabs = $('.ap-tabs', stage), btns = $$('.ap-tab', stage), cnt = $('.ap-count b', stage), arrows = $$('.ap-arrow', stage);
+  let active = -1, step = 640;
+  const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const install = i => {
+    if (i === active) return; active = i;
+    cur.innerHTML = scene(ST[i], i); inc.innerHTML = i < ST.length - 1 ? scene(ST[i + 1], i + 1) : '';
+    cnt.textContent = String(i + 1).padStart(2, '0');
+    btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    arrows[0].disabled = i === 0; arrows[1].disabled = i === ST.length - 1;
+    if (mobile()) { const b = btns[i]; tabs.scrollTo({ left: Math.max(0, b.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - b.clientWidth) / 2), behavior: 'instant' }); }
+  };
+  const pose = (el, p) => { const v = { '--my': (-7 * p) + 'px', '--ms': 1 + .035 * p, '--is': 1 + .1 * p, '--as': 1 + .065 * p, '--cx': (-7 * p) + 'px' }; for (const k in v) el.style.setProperty(k, v[k]); };
+  const motion = p => {
+    const t = active < ST.length - 1 && !still ? sm((p - .66) / .34) : 0;
+    pose(cur, still ? 0 : p); pose(inc, 0);
+    inc.style.visibility = t > 0 ? 'visible' : 'hidden';
+    cur.style.transform = `scale(${1 + .012 * t})`;
+    inc.style.clipPath = `circle(${t * 160}% at ${mobile() ? '50% 28%' : '70% 48%'})`;
+    inc.style.transform = `scale(${1.065 - .065 * t})`;
+    btns[active].style.setProperty('--pa', Math.max(12, p * 100) + '%');
+  };
+  const layout = () => { step = Math.max(510, Math.min(820, innerHeight * .91)); sec.style.height = (innerHeight + step * ST.length) + 'px'; };
+  const update = () => { const off = Math.max(0, -sec.getBoundingClientRect().top), raw = off / step, i = Math.min(ST.length - 1, Math.floor(raw)); install(i); motion(clamp(raw - i)); };
+  const go = i => { i = Math.max(0, Math.min(ST.length - 1, i)); const y = scrollY + sec.getBoundingClientRect().top + i * step + 2; lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo(0, y); };
+  btns.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  arrows.forEach(b => b.addEventListener('click', () => go(active + +b.dataset.d)));
+  tabs.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const i = Math.max(0, Math.min(ST.length - 1, active + (e.key === 'ArrowRight' ? 1 : -1))); go(i); btns[i].focus({ preventScroll: true }); } });
+  layout(); install(0); motion(0);
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: update, onRefresh: update });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); ScrollTrigger.refresh(); update(); }, 150); });
 }
 })();
