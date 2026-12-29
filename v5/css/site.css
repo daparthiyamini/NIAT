@@ -2579,3 +2579,5 @@ h1,h2,h3,.h2,.cur-h{letter-spacing:-.022em!important}
 .hx-ap{position:absolute;left:var(--pad);right:var(--pad);top:86px;bottom:74px;z-index:1;border-radius:14px;overflow:hidden;isolation:isolate}
 .hx-intro{z-index:5}
 @media (max-width:900px){.hx-ap{left:12px;right:12px;top:78px;bottom:52px;border-radius:12px}}
+/* life: a denser grid (8 columns, tighter gaps) so the twelve read as a full wall; layout only */
+@media (min-width:761px){.mosaic{grid-template-columns:repeat(8,1fr)!important;gap:8px!important}.mosaic .tile{border-radius:12px}}
