@@ -1720,36 +1720,3 @@ em{font-style:normal;color:var(--red)}
   html.has-cx .gw-c,html.has-cx .gw-c *,html.has-cx .pb-rows li,html.has-cx .pb-rows li *,html.has-cx .hf-cuts,html.has-cx .hf-cuts *,html.has-cx #atlas,html.has-cx #atlas *{cursor:none!important}
 }
 @media (hover:none),(pointer:coarse){.cx{display:none}}
-
-/* ===== hiring network v2: logos blend into the night, a network pattern, a new number colour, stat cards ===== */
-.sec.hiring{position:relative;isolation:isolate;overflow:hidden}
-.sec.hiring::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,.09) 1px,transparent 1.4px) 0 0/26px 26px;
-  -webkit-mask:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%);mask:radial-gradient(70% 70% at 50% 45%,#000,transparent 85%)}
-.sec.hiring::after{content:"";position:absolute;right:-12%;top:-30%;width:70%;aspect-ratio:1;z-index:-1;pointer-events:none;border-radius:50%;
-  background:repeating-radial-gradient(circle,transparent 0 46px,rgba(255,194,77,.07) 46px 47px);
-  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
-/* 3,000+: one full colour sweep, no half-white fade */
-.hire-n{background:linear-gradient(100deg,#FFD66B 0%,#FFA53D 40%,#FF6B57 75%,#FF4F7B 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-  filter:drop-shadow(0 12px 44px rgba(255,120,70,.28))!important;background-size:200% 100%!important;animation:hireflow 8s ease-in-out infinite alternate}
-@keyframes hireflow{to{background-position:100% 0}}
-/* the three numbers: cards side by side, each with its own colour */
-.hire-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;padding:0!important;border:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important;align-self:center}
-.hire-stats li{--a:#FFC24D;position:relative;overflow:hidden;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important;padding:22px 20px 22px!important;border-radius:20px!important;
-  background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.12)!important;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}
-.hire-stats li:nth-child(2){--a:#FF8A5B}.hire-stats li:nth-child(3){--a:#86EFAC}
-.hire-stats li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--a),transparent)}
-.hire-stats li::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%);pointer-events:none}
-.hire-stats li:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--a) 50%,transparent)!important}
-.hire-stats i.hs-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}
-.hire-stats i.hs-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hire-stats b{flex:none!important;font:700 clamp(34px,3vw,46px)/1 var(--g)!important;color:var(--a)!important;text-shadow:0 0 28px color-mix(in srgb,var(--a) 30%,transparent)!important}
-.hire-stats span{font-size:14px!important;line-height:1.45!important;color:#E2E8F0!important}
-/* logo tiles: dark glass, white marks; hover lights the tile and brings the brand colour back */
-.lw{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;transition:background .35s,border-color .35s,transform .35s cubic-bezier(.2,.8,.2,1)!important}
-.lw img{filter:brightness(0) invert(1);opacity:.78;transition:filter .35s,opacity .35s}
-.lw img[src*="goldman"],.lw img[src*="/sap."],.lw img[src*="/jio."]{filter:none;opacity:.9}
-.lw:hover{background:#fff!important;border-color:#fff;transform:translateY(-3px)}
-.lw:hover img{filter:none;opacity:1}
-@media (max-width:900px){.hire-stats{grid-template-columns:1fr!important}.hire-stats li{flex-direction:row!important;align-items:center!important;gap:14px!important;padding:16px!important}.hire-stats b{min-width:104px}}
-@media (max-width:760px){.hire-stats b{font-size:28px!important;min-width:86px}.hire-stats i.hs-ic{width:32px;height:32px;flex:none}}
