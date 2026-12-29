@@ -897,9 +897,11 @@ function crowd() {
   const IW = 1400, IH = 788, HEAD = [698, 244], CHEST = [698, 470];
   // where a point of the photo lands on screen, with object-fit: cover and the photo's focus
   const at = ([x, y]) => {
-    const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / IW, H / IH), fx = mobile() ? .5 : .5, fy = mobile() ? .45 : .4;
+    // the photo element can be wider than the band (on desktop it is, so it can sit further right)
+    const ph = rowsEl.querySelector('.th-photo'), L = ph ? ph.offsetLeft : 0, W = ph ? ph.offsetWidth : box.clientWidth, H = box.clientHeight;
+    const k = Math.max(W / IW, H / IH), fx = mobile() ? .5 : .5, fy = mobile() ? .45 : .4;
     const ox = (W - IW * k) * fx, oy = (H - IH * k) * fy;
-    return [ox + x * k, oy + y * k];
+    return [L + ox + x * k, oy + y * k];
   };
   const place = () => {
     const [hx, hy] = at(HEAD), [cx, cy] = at(CHEST);
