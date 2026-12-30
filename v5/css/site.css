@@ -2727,3 +2727,13 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 /* OCN card: separate the maroon card from its section (darker ground, light edge, depth) */
 .sec.dark.how{background:#140b0c!important}
 .ocn{box-shadow:0 0 0 1px rgba(255,210,170,.22),0 40px 80px -30px rgba(0,0,0,.85)!important}
+/* ===== portal: one frame for every story (5:4, same size and place); each photo fills it, framed on its subject ===== */
+.ap-window,.ap-window.group{--ar:1.25!important}
+.ap-media>img,.ap-tile img{object-fit:cover!important}
+.ap-media.portrait>img{object-position:50% 14%!important}
+.ap-media.cover>img{object-position:50% 50%!important}
+.ap-grid:not(.two) .ap-tile img{object-position:50% 30%!important}
+.ap-grid.two .ap-tile:first-child img{object-position:50% 62%!important}
+.ap-grid.two .ap-tile:last-child img{object-position:50% 72%!important}
+.ap-grid{padding:0!important;gap:4px!important;background:transparent!important}.ap-tile{border-radius:0!important}
+.ap-grid.two .ap-tile:first-child img{object-position:50% 38%!important}
