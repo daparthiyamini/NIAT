@@ -2838,3 +2838,12 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .bx .bx-num small{display:block!important;margin:10px 0 0!important;vertical-align:0}
 @media (max-width:760px){.bx{min-height:0!important}}
 @media (min-width:761px){.mosaic{grid-auto-rows:clamp(140px,13vw,190px)!important}}
+
+/* logo wall: pre-made white logos, colour on hover; no CSS filters on the moving rows */
+.lw{position:relative}
+.lw img,.lw:hover img{filter:none!important}
+.lw .lw-w{opacity:.8;transition:opacity .3s}
+.lw .lw-k{opacity:.9}
+.lw .lw-c{position:absolute;left:50%;top:50%;translate:-50% -50%;opacity:0;transition:opacity .3s}
+.lw:hover .lw-w{opacity:0}.lw:hover .lw-c,.lw:hover .lw-k{opacity:1}
+.lw-track{will-change:transform;backface-visibility:hidden}

@@ -523,7 +523,10 @@ function hiring() {
     'cyient', 'hcl', 'tata-elxsi', 'needl-ai', 'fareportal', 'cognizant', 'cgi', 'merkle', 'mindtree', 'delhivery', 'fractal', 'napier', 'gep', 'prodapt', 'tanla', 'globallogic', 'ntt-data'];
   const rows = [0, 1, 2].map(r => L.filter((_, k) => k % 3 === r));
   $('#logowall').innerHTML = rows.map((r, k) => {
-    const cells = r.map(n => `<span class="lw"><img src="img/logos/t/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`).join('');
+    // a real white copy of each logo (no CSS filter on moving images, which some browsers draw with missing tiles); the colour logo fades in on hover
+    const KEEP = new Set(['goldman-sachs', 'sap', 'jio']);
+    const cells = r.map(n => KEEP.has(n) ? `<span class="lw"><img class="lw-k" src="img/logos/t/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`
+      : `<span class="lw"><img class="lw-w" src="img/logos/w/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"><img class="lw-c" src="img/logos/t/${n}.webp" alt="" aria-hidden="true" loading="lazy"></span>`).join('');
     return `<div class="lw-row${k % 2 ? ' rev' : ''}" style="--d:${36 + k * 6}s"><div class="lw-track">${cells}${cells.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>`;
   }).join('');
   // every logo at the same visual weight: wide wordmarks run lower, square marks stand taller
