@@ -1123,7 +1123,9 @@ function achievements() {
 function apPortal(S, view) {
   // each story: the headline win, what happened, and one highlighted line on why it is rare (from D.spot)
   const ST = [
-    { id: 'icpc', tab: 'ICPC', cat: 'Programming contest', date: 'ICPC Regionals', result: '12 NIATians', headline: 'Four teams qualified for the ICPC Regionals.', detail: 'NIATian teams qualified for regional rounds of the international university programming competition.', person: '4 NIATian teams', sub: 'Amritapuri · Kanpur · Bengaluru · Sri Lanka', kind: 'grid', media: [['icpc-amritapuri-kanpur', 'Amritapuri & Kanpur'], ['icpc-kanpur', 'Kanpur'], ['icpc-amritapuri-bengaluru', 'Amritapuri & Bengaluru'], ['icpc-srilanka', 'Sri Lanka']] },
+    { id: 'icpc', tab: 'ICPC', cat: 'Programming contest', date: 'ICPC Regionals', result: '12 NIATians', headline: 'Four teams qualified for the ICPC Regionals.', detail: 'NIATian teams qualified for regional rounds of the international university programming competition.', person: '4 NIATian teams', sub: 'Amritapuri · Kanpur · Bengaluru · Sri Lanka', kind: 'deck',
+      // one team per entry, shown one after another. To add a team, add a line: [image, team / regional, college (optional)]
+      media: [['icpc-amritapuri-kanpur', 'ICPC Amritapuri & Kanpur', ''], ['icpc-kanpur', 'ICPC Kanpur', ''], ['icpc-srilanka', 'ICPC Sri Lanka', ''], ['icpc-amritapuri-bengaluru', 'ICPC Amritapuri', '']] },
     { id: 'gsoc', tab: 'GSoC', cat: 'Open source', date: 'Selected', result: 'GSoC', headline: 'Selected for Google Summer of Code.', detail: 'Sonika Chowdary Gutha was selected for the international program connecting contributors with open-source organisations.', person: 'Sonika Chowdary Gutha', sub: 'Google Summer of Code selection', kind: 'poster' },
     { id: 'aastha', tab: 'ISRO', cat: 'National contest', date: 'BAH 2026', result: 'Finalist', headline: 'At ISRO’s Bharatiya Antariksh Hackathon 2026.', detail: 'Aastha Gawas reached the finals of ISRO’s national space-tech hackathon while studying in her second year.', person: 'Aastha Gawas', sub: '2nd-year NIATian · BAH 2026 finalist', kind: 'portrait', media: [['aastha', 'Aastha Gawas']] },
     { id: 'vedant', tab: 'OpenTelemetry', cat: 'Internship', date: '2nd year', result: '₹1.2 lakh', headline: 'US stipend at OpenTelemetry.', detail: 'Vedant Malode secured a software engineering internship with a global open-source project.', person: 'Vedant Malode', sub: '2nd-year NIATian · SDE intern', kind: 'portrait', media: [['vedant', 'Vedant Malode']] },
@@ -1143,6 +1145,8 @@ function apPortal(S, view) {
   const src = n => n.includes('/') ? n : `img/hd/${n}.webp`;
   const img = (n, alt) => `<span class="ap-bg" style="background-image:url('${src(n)}')" aria-hidden="true"></span><img src="${src(n)}" alt="${esc(alt)}" loading="eager" draggable="false">`;
   const media = x => x.kind === 'poster' ? `<div class="ap-media ap-gsoc"><span class="ap-glyph" aria-hidden="true">&lt;/&gt;</span><b>Google<br>Summer of Code</b><small>Selected contributor</small></div>`
+    : x.kind === 'deck' ? `<div class="ap-media ap-deck" data-id="${x.id}"><span class="ap-dkbg" aria-hidden="true"></span>${x.media.map(([n, c], k) => `<figure class="ap-dk" data-k="${k}"><img src="${src(n)}" alt="${esc(c)} team" loading="eager" draggable="false"></figure>`).join('')}
+      <div class="ap-dots" aria-hidden="true">${x.media.map(() => '<i></i>').join('')}</div></div>`
     : x.kind === 'grid' ? `<div class="ap-media ap-grid${x.media.length === 2 ? ' two' : ''}">${x.media.map(([n, c]) => `<figure class="ap-tile">${img(n, c)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`
     : `<div class="ap-media ${x.kind === 'portrait' ? 'portrait' : 'cover'}">${x.src ? img(x.src, x.person) : img(x.media[0][0], x.media[0][1])}</div>`;
   // width / height of what each frame holds, so the frame takes the photo's own shape and nothing is cropped
@@ -1158,9 +1162,20 @@ function apPortal(S, view) {
   let active = -1, step = 640;
   const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   let nextI = -1;
+  // team decks (ICPC): one team on top at a time, the next one rises every few seconds; the caption follows the team on top
+  let deckI = 0;
+  const deck = () => $$('.ap-deck', view).forEach(d => {
+    const x = ST.find(s => s.id === d.dataset.id), n = x.media.length, top = deckI % n, [m, team, college] = x.media[top];
+    $$('.ap-dk', d).forEach(f => { const p = (+f.dataset.k - top + n) % n; f.dataset.p = p === n - 1 && n > 2 ? 'out' : Math.min(p, 3); });
+    $$('.ap-dots i', d).forEach((e, k) => e.classList.toggle('on', k === top));
+    $('.ap-dkbg', d).style.backgroundImage = `url('${src(m)}')`;
+    const cap = d.closest('.ap-window').querySelector('.ap-cap');
+    $('b', cap).textContent = team; $('span', cap).textContent = college || `Team ${top + 1} of ${n} · Regional qualifier`;
+  });
+  if (!still) setInterval(() => { if (!document.hidden && $('.ap-deck', view)) { deckI++; deck(); } }, 2800);
   const install = (i, j = -1) => {
-    if (i !== active) { active = i; cur.innerHTML = scene(ST[i], i); }
-    if (j !== nextI) { nextI = j; inc.innerHTML = j >= 0 ? scene(ST[j], j) : ''; }
+    if (i !== active) { active = i; cur.innerHTML = scene(ST[i], i); deck(); }
+    if (j !== nextI) { nextI = j; inc.innerHTML = j >= 0 ? scene(ST[j], j) : ''; deck(); }
   };
   const pose = (el, p) => { const v = { '--my': (-7 * p) + 'px', '--ms': 1 + .035 * p, '--is': 1 + .1 * p, '--as': 1 + .065 * p, '--cx': (-7 * p) + 'px' }; for (const k in v) el.style.setProperty(k, v[k]); };
   const motion = p => {
