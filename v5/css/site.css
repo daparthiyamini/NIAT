@@ -2737,3 +2737,9 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .ap-grid.two .ap-tile:last-child img{object-position:50% 72%!important}
 .ap-grid{padding:0!important;gap:4px!important;background:transparent!important}.ap-tile{border-radius:0!important}
 .ap-grid.two .ap-tile:first-child img{object-position:50% 38%!important}
+/* life: 4 columns, 5 taller rows (bigger photos); the section grows past one screen instead of squeezing them */
+@media (min-width:761px){
+  .life{height:auto!important}
+  .life-pin{position:relative!important;height:auto!important;overflow:visible!important;padding:96px 0 80px!important}
+  .mosaic{flex:none!important;grid-template-columns:repeat(4,1fr)!important;grid-template-rows:none!important;grid-auto-rows:clamp(170px,17vw,250px)!important;gap:10px!important}
+}
