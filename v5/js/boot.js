@@ -17,10 +17,27 @@ const finish = ok => {
   if (!ok) document.documentElement.classList.add('no3d');
   const wait = Math.max(0, MIN - performance.now());
   setTimeout(() => {
-    boot.classList.add('gone');
+    // the loader's logo flies up and settles into the header's logo; the red falls away behind it
+    const mark = document.getElementById('bootmark'), dest = document.querySelector('.nav .brand .logo-w');
+    const r1 = mark && mark.getBoundingClientRect(), r2 = dest && dest.getBoundingClientRect();
     lenis && lenis.start();
     window.Site && window.Site.refresh();
-    setTimeout(() => boot.remove(), 900);
+    if (!r1 || !r2 || !r2.width || !mark.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      boot.classList.add('gone'); setTimeout(() => boot.remove(), 900); return;
+    }
+    document.documentElement.classList.add('boot-fly');
+    boot.classList.add('fly');
+    const s = r2.width / r1.width, dx = r2.left - r1.left, dy = r2.top - r1.top;
+    const a = mark.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: `translate(${dx * .55}px,${dy * .35}px) scale(${1 - (1 - s) * .55})`, offset: .55 },
+      { transform: `translate(${dx}px,${dy}px) scale(${s})` }
+    ], { duration: 950, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+    a.onfinish = () => {
+      document.documentElement.classList.remove('boot-fly');
+      boot.style.transition = 'opacity .25s'; boot.style.opacity = 0;
+      setTimeout(() => boot.remove(), 260);
+    };
   }, wait);
 };
 setTimeout(() => finish(!!(window.World && window.World.ready)), 30000);

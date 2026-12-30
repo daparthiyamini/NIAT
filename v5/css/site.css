@@ -2956,3 +2956,13 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 @keyframes bline{0%{transform:scaleX(0);opacity:0}50%{transform:scaleX(1);opacity:.6}100%{transform:scaleX(0) translateX(40%);opacity:0}}
 #boot.gone .boot-mark{transform:scale(1.12);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.boot-shield path,.boot-crest,.boot-word{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* loader logo flies into the header */
+html.boot-fly .nav .brand img{opacity:0!important;transition:none!important}
+#boot.fly{background:transparent!important;transition:background .8s ease .15s!important;pointer-events:none}
+#boot.fly .boot-line{opacity:0!important;animation:none!important}
+#boot.fly .boot-mark{transform-origin:0 0}
+.boot-mark{transform-origin:0 0}
+#boot{background:none!important}
+#boot::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 45%,#5a0c12,var(--redd));transition:opacity .75s ease .1s}
+#boot.fly::before{opacity:0}
