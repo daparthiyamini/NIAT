@@ -1100,7 +1100,7 @@ function apPortal(S, view) {
   ST.forEach(x => { x.rare = (S[x.id] && S[x.id].rare) || ''; });
   const HL = { icpc: 'ICPC Regionals', gsoc: 'Google Summer of Code', aastha: 'ISRO’s Bharatiya Antariksh Hackathon 2026', vedant: 'OpenTelemetry', vaibhavi: 'Deccan AI',
     buildathon: 'OpenAI Academy × NxtWave Buildathon', editco: 'student-built design agency', ieee: 'Winner and runner-up' };
-  const head = x => { const h = esc(x.headline), k = HL[x.id] && esc(HL[x.id]); return k && h.includes(k) ? h.replace(k, `<mark>${k}</mark>`) : h; };
+  const head = x => esc(x.headline);
   // a palette per story: accent, ink, bright, glow, pale
   const COL = [['#a83c35', '#402022', '#ffd0bb', '#82372c', '#ead4bd'], ['#4c49a5', '#282447', '#cec9ff', '#544c96', '#d9d8f2'], ['#a53a2e', '#4b2627', '#ffd1a2', '#8c503d', '#eacca9'], ['#6639a1', '#342146', '#eaceff', '#684d92', '#e6d6f2'],
     ['#166b97', '#1b3447', '#b9e8f5', '#305e88', '#cee2e9'], ['#347355', '#203d35', '#c8ebbd', '#426c50', '#d4e5c9'], ['#ac522b', '#492b27', '#ffca8e', '#875038', '#efdab8'], ['#984b70', '#3c2141', '#ffd1e3', '#854867', '#ecd4de']];
