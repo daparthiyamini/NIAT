@@ -388,7 +388,8 @@ const LIFE_FESTS = [ // photos and clips from niatindia.com's Life of NIATians
   { img: 'life/l07', cap: 'Garba, dressed for it', at: [3, 4, 1, 1] },
   { v: 'life-garba', cap: 'Garba night', at: [1, 5, 1, 1] },
   { img: 'life/l08', cap: 'Concert night', at: [4, 4, 1, 1] },
-  { v: 'life-ramp-walk', cap: 'Fashion walk', at: [2, 5, 2, 1] },
+  { v: 'life-ramp-walk', cap: 'Fashion walk', at: [2, 5, 1, 1] },
+  { img: 'ni/life-i', cap: 'Fest night', at: [3, 5, 1, 1] },
 ];
 const LIFE_HACK = [ // contests, hackathons and buildathons NIATians took part in
   { v: 'ach-v2', cap: 'GenAI Buildathon grand finale, first runner-up', at: [1, 1, 2, 2] },
@@ -408,7 +409,7 @@ const LIFE_CAMPUS = [ // the campuses NIATians study at
   { v: 'ach-v1', cap: 'Classmates, cheering each other on', at: [1, 3, 2, 2] },
   { img: 'campus-2', cap: 'Where the day starts', at: [3, 3, 2, 2] },
 ];
-const LIFE_TABS = [['Fests & festivals', LIFE_FESTS], ['Hackathons & contests', LIFE_HACK], ['Campus', LIFE_CAMPUS]];
+const LIFE_TABS = [['Life of NIATians', LIFE_FESTS]];
 function life() {
   const el = $('#mosaic'), chips = $('#lifechips');
   // clips play only while you can see them, silently, like GIFs
@@ -650,7 +651,7 @@ function hirers() {
 }
 
 /* ================= 8 · universities: four first, all on request, smooth reflow ================= */
-const CAMPUS_IMG = { 'GMR Institute of Technology': 'campus-1', 'Ajeenkya DY Patil University': 'campus-2', 'Sanjay Ghodawat University': 'campus-3' };
+const CAMPUS_IMG = { 'GMR Institute of Technology': 'campus-1', 'Ajeenkya DY Patil University': 'campus-2', 'Sanjay Ghodawat University': 'campus-3', 'Noida International University': 'ni/uni-niu' };
 function campuses() {
   const ul = $('#unis'), q = $('#q'), chips = $('#states'), empty = $('#uniempty'), more = $('#unimore'), moreBox = more.parentElement;
   const states = [...new Set(D.unis.map(u => u[2]))].sort();
@@ -699,13 +700,13 @@ function trust() {
   gsap.from('.arch', { yPercent: 18, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   gsap.from('.adv-q', { y: 40, opacity: 0, duration: 1, delay: .3, ease: 'power3.out', scrollTrigger: { trigger: '.advisors', start: 'top 80%' } });
   // the front page: briefs set like a newspaper column, pieces settle in as you arrive
-  if ($('#briefs')) $('#briefs').innerHTML = D.media.map(([d, h]) => `<li><time>${esc(d)}</time><p>${esc(h)}</p></li>`).join('');
+  if ($('#briefs')) $('#briefs').innerHTML = D.media.map(([d, h, , u]) => `<li><time>${esc(d)}</time><p><a href="${u}" target="_blank" rel="noopener">${esc(h)}</a></p></li>`).join('');
   if ($('#paper')) gsap.from('.paper .pa', { y: 40, opacity: 0, rotate: (i) => (i % 2 ? 1.5 : -1.5), duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#paper', start: 'top 80%' } });
 }
 
 /* ================= 10 · NxtWave track record: drag it, scroll it, or let it drift ================= */
 function track() {
-  const one = D.placements.map(([img, n, r, l]) => `<figure class="pl"><img src="${IMG(img)}" alt="${esc(n)}" loading="lazy" draggable="false"><div><b>${esc(l)}</b><span>${esc(n)} · ${esc(r)}</span></div></figure>`).join('');
+  const one = D.placements.map(([img, n, r, l, co]) => `<figure class="pl"><img src="${IMG(img)}" alt="${esc(n)}" loading="lazy" draggable="false"><div><b>${esc(l)}</b><span>${esc(n)}${r ? ' · ' + esc(r) : ''}</span>${co ? `<img class="pl-co" src="${IMG(co)}" alt="" loading="lazy">` : ''}</div></figure>`).join('');
   const band = $('#plband'), tr = $('#pltrack');
   tr.innerHTML = one + one + one;
   let hold = 0, drag = null, vis = false;
@@ -1015,7 +1016,7 @@ function achievements() {
   const YEAR = { vaibhavi: 'In 2nd year', vedant: 'In 2nd year', aastha: 'In 2nd year', editco: 'Built by 2nd-years' };
   const COLLAB = [['Collaboration', 'OpenAI Academy', 'India’s largest GenAI buildathon', 'openai'], ['Collaboration', 'BASE44', 'AI app-building, in every kit', 'base44'], ['Recognised', 'World Economic Forum', 'NxtWave, Technology Pioneer', 'wef'], ['Partnered', 'NSDC', 'To upskill 3 million students', 'nsdc']];
   // a photo for each clipping, in the same order as D.media, printed like newsprint
-  const CLIPIMG = ['campus-3', 'talk-trio', 'ieeeWin', 'robotics-student', 'sharktank', 'proj-neuronexas', 'itechno', 'campus-1', 'hacktober', 'place-51', 'icpc-kanpur'];
+  
   root.innerHTML = `<div class="hf">
     <div class="hx" style="--n:${HEAD.length}">
       <div class="hx-stage">
@@ -1037,10 +1038,10 @@ function achievements() {
     <div class="hf-press wrap">
       <h3>On the record. <em>Collaborations and press.</em></h3>
       <div class="hf-collab">${COLLAB.map(([k, b, t, l]) => `<div class="hf-plaque"><span>${k}</span><i class="hf-lg"><img src="img/press/${l}.svg" alt="${b}" onerror="this.parentNode.remove()"></i><b>${b}</b><p>${t}</p></div>`).join('')}</div>
-      <div class="hf-cutsbar"><p class="hf-cutsk">In the papers</p><div class="hf-cutsnav"><button type="button" data-d="-1" aria-label="Previous clippings">←</button><button type="button" data-d="1" aria-label="More clippings">→</button></div></div>
+      <div class="hf-cutsbar"><p class="hf-cutsk">Featured in the Media</p><div class="hf-cutsnav"><button type="button" data-d="-1" aria-label="Previous clippings">←</button><button type="button" data-d="1" aria-label="More clippings">→</button></div></div>
       <div class="hf-cuts" tabindex="0" aria-label="Press clippings"><div class="hf-cutstrack">${D.media.map(([d, t], i) => `<article class="hf-clip" style="--r:${((i * 37) % 7 - 3) * .6}deg;--e:${i % 3}">
         <i class="tape"></i><header><span>NIAT · In the news</span><time>${esc(d)}</time></header>
-        <p>${esc(t)}</p><figure class="hf-cimg"><img src="${IMG(CLIPIMG[i % CLIPIMG.length])}" alt="" loading="lazy" draggable="false"><figcaption>Photo: NIAT</figcaption></figure><footer><span></span><span></span></footer></article>`).join('')}</div></div>
+        <p>${esc(t)}</p><figure class="hf-cimg"><img src="${IMG(D.media[i][2])}" alt="" loading="lazy" draggable="false"></figure><footer><span></span><span></span></footer></article>`).join('')}</div></div>
     </div>
   </div>`;
   // the hall: scroll walks you from exhibit to exhibit

@@ -2966,3 +2966,15 @@ html.boot-fly .nav .brand img{opacity:0!important;transition:none!important}
 #boot{background:none!important}
 #boot::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 45%,#5a0c12,var(--redd));transition:opacity .75s ease .1s}
 #boot.fly::before{opacity:0}
+/* type: Satoshi, the font niatindia.com uses (self-hosted from its own files); Inter stays only as the fallback */
+@font-face{font-family:"Satoshi";src:url(../fonts/satoshi-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../fonts/satoshi-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../fonts/satoshi-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Satoshi";src:url(../fonts/satoshi-900.woff2) format("woff2");font-weight:800 900;font-display:swap}
+:root{--g:"Satoshi","Inter",system-ui,sans-serif}
+body{font-family:var(--g)}
+h1,h2,h3,.h2,.cur-h{letter-spacing:-.02em!important}
+/* life: one set, as on niatindia.com, so no tabs */
+#lifechips{display:none!important}
+/* placements: the company each one joined */
+.pl .pl-co{display:block;height:18px;width:auto;max-width:96px;object-fit:contain;margin-top:8px;filter:brightness(0);opacity:.75}
