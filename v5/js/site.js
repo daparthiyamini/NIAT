@@ -79,7 +79,7 @@ function filmTick(t) {
   // phones never scrub the film (iOS draws nothing for a video that was only seeked, never played): it simply plays, muted, on a loop
   if (HV_PLAY) { if (t > 2.7 && hv.paused) { hv.loop = true; hv.play().catch(() => {}); } }
   else if (!hvFree && t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
-  const o = seg(t, 2.86, 3.22);
+  const o = seg(t, 2.8, 3.35);
   vstory.style.visibility = o > 0 ? 'visible' : 'hidden';
   vstory.style.clipPath = o < 1 ? `circle(${(ease(o) * 75).toFixed(2)}% at 50% 50%)` : 'none';
   vstory.style.transform = `scale(${(1.12 - seg(t, 2.9, 6.3) * .12).toFixed(4)})`;
@@ -239,9 +239,15 @@ function beatsTick(list, t) {
 function storyTick() {
   const now = performance.now(), dt = Math.min(.1, (now - (storyTick.last || now)) / 1000); storyTick.last = now;
   const sm = (v, to) => { v += (to - v) * (1 - Math.exp(-dt * (Math.abs(to - v) > 2.5 ? 16 : 7))); return Math.abs(to - v) < .0005 ? to : v; };
-  storyS = sm(storyS, storyT); atlasS = sm(atlasS, atlasT);
-  const t = storyS, w = W();
   const sr = story.getBoundingClientRect(), ar = atlas.getBoundingClientRect();
+  // the drone dive (t 2.2-3.6) never rushes: however fast the scroll or the flick, it glides at a fixed top speed.
+  // only a jump made while the intro is off screen (a menu link) lands at once
+  const diveZone = (storyS > 2.1 && storyS < 3.7) || (storyT > 2.1 && storyT < 3.7) || (storyS < 2.1 && storyT > 3.7) || (storyS > 3.7 && storyT < 2.1);
+  if (sr.bottom < 0 && Math.abs(storyT - storyS) > 1) storyS = storyT;
+  else if (diveZone) { const want = storyS + (storyT - storyS) * (1 - Math.exp(-dt * 5)), cap = dt * 1.0; storyS += clamp(want - storyS, -cap, cap); if (Math.abs(storyT - storyS) < .0005) storyS = storyT; }
+  else storyS = sm(storyS, storyT);
+  atlasS = sm(atlasS, atlasT);
+  const t = storyS, w = W();
   const storyOn = sr.bottom > 0, atlasOn = ar.top < innerHeight && ar.bottom > 0;
   const m = atlasOn ? 'atlas' : 'story';
   if (w) {
