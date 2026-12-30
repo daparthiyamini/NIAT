@@ -449,45 +449,16 @@ function how() {
     if (i === cards.length - 1) return;
     gsap.to(c, { scale: .95, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top 65%', end: 'top 140px', scrub: true } });
   });
-  $('#trbefore').innerHTML = D.compare.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[2])}</b></li>`).join('');
-  const hint = $('#trhint');
-  $('#trafterlist').innerHTML = D.compare.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('');
-  const stage = $('#trstage'), range = $('#trrange'), btns = $$('.trans-toggle .chip');
-  let x = 100, target = 100, touched = false;
-  const set = v => { target = clamp(v, 0, 100); };
-  range.addEventListener('input', () => { touched = true; set(+range.value); x = target; });
-  btns.forEach(b => b.addEventListener('click', () => { touched = true; set(+b.dataset.v); }));
-  // as you scroll past, the line sweeps from "without" to "with"
-  // desktop: the section holds still while the line travels the full width, right to left.
-  // First a beat to read "without", then the sweep, then a beat to read "with", and only then the page moves on.
-  ScrollTrigger.matchMedia({
-    '(min-width: 761px)': () => ScrollTrigger.create({
-      trigger: '#trans', start: 'top 96px', end: '+=' + Math.round(innerHeight * 3), pin: true, pinSpacing: true, anticipatePin: 1,
-      // read "without", sweep to "with", read it, then both stories slide apart to sit side by side
-      onUpdate: s => { touched = false; set(lerp(100, 0, ease(seg(s.progress, .16, .58)))); stage.classList.toggle('split', s.progress > .7); },
-    }),
-    '(max-width: 760px)': () => ScrollTrigger.create({ trigger: stage, start: 'top 55%', end: 'bottom 40%', onUpdate: s => { if (!touched) set(s.progress < .5 ? 100 : 0); } }),
-  });
-  // threads run from the student's head out to every question on their mind
-  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
-  const threads = () => {
-    const r = art.getBoundingClientRect(); if (!r.width) return;
-    const hx = r.width * .5, hy = r.height * (art.classList.contains('has-photo') ? .4 : .5);
-    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-    svgT.innerHTML = $$('.qs li', art).filter(li => li.offsetWidth).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
-      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
-      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
-  };
-  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
-  const tick = () => {
-    requestAnimationFrame(tick);
-    x += (target - x) * .16;
-    stage.style.setProperty('--x', x.toFixed(2) + '%');
-    range.value = x.toFixed(0);
-    btns[0].classList.toggle('on', x > 50); btns[1].classList.toggle('on', x <= 50);
-    stage.classList.toggle('is-after', x < 50); hint.style.opacity = x > 97 ? 1 : 0;
-  };
-  tick();
+  // face-off: both stories side by side, topic by topic. Rows land from both sides as you scroll; the score counts up
+  const fo = $('#fo'), rowsEl = $('#forows'), N = D.compare.length;
+  $('#fototal').textContent = N;
+  rowsEl.innerHTML = D.compare.map((r, i) => `<li class="fo-row"><div class="fo-cell fo-bad"><i aria-hidden="true">✕</i><span>${esc(r[2])}</span></div>
+    <b class="fo-topic">${esc(r[0])}</b><div class="fo-cell fo-good"><i aria-hidden="true">✓</i><span>${esc(r[1])}</span></div></li>`).join('');
+  const rows = $$('.fo-row', rowsEl), score = $('#foscore');
+  let shown = -1;
+  const show = k => { if (k === shown) return; shown = k; rows.forEach((r, i) => r.classList.toggle('in', i < k)); score.textContent = k; fo.style.setProperty('--p', (k / N).toFixed(3)); fo.classList.toggle('done', k === N); };
+  if (still) show(N);
+  else ScrollTrigger.create({ trigger: rowsEl, start: 'top 80%', end: 'bottom 60%', onUpdate: s => show(Math.min(N, Math.ceil(s.progress * N))), onLeave: () => show(N), onRefresh: s => show(Math.min(N, Math.ceil(s.progress * N))) });
 }
 
 /* ================= 7 · voices: two rows that drift with the scroll ================= */
@@ -732,17 +703,6 @@ function track() {
   $('#plnext').addEventListener('click', () => { band.scrollBy({ left: 280, behavior: 'smooth' }); pause(); });
   $('#plprev').addEventListener('click', () => { band.scrollBy({ left: -280, behavior: 'smooth' }); pause(); });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(band);
-  // threads run from the student's head out to every question on their mind
-  const art = $('.tr-before .tr-art'), svgT = $('.threads', art);
-  const threads = () => {
-    const r = art.getBoundingClientRect(); if (!r.width) return;
-    const hx = r.width * .5, hy = r.height * (art.classList.contains('has-photo') ? .4 : .5);
-    svgT.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-    svgT.innerHTML = $$('.qs li', art).filter(li => li.offsetWidth).map((li, i) => { const q = li.getBoundingClientRect(), x = q.left - r.left + q.width / 2, y = q.top - r.top + q.height;
-      const mx = (x + hx) / 2 + (i % 2 ? 30 : -30), my = Math.min(y, hy) - 20;
-      return `<path d="M${hx.toFixed(0)} ${hy.toFixed(0)} Q${mx.toFixed(0)} ${my.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}" style="--i:${i}"/>`; }).join('');
-  };
-  threads(); addEventListener('resize', threads); setTimeout(threads, 1200);
   const tick = () => {
     requestAnimationFrame(tick);
     const third = tr.scrollWidth / 3;

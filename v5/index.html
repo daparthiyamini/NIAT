@@ -357,58 +357,22 @@
 <!-- ========== 10c · NIAT vs a traditional college (light) ========== -->
 <section class="sec white vs" id="vs">
   <div class="wrap">
-    <div class="trans" id="trans">
+    <div class="fo-wrap" id="trans">
       <div class="compare-head">
         <div><p class="eyebrow">NIAT vs. a traditional engineering college</p>
         <h2 class="h2 reveal"><span>Same student. Four years.</span><span><em>Two different stories.</em></span></h2></div>
-        <div class="trans-toggle" role="group" aria-label="Show">
-          <button type="button" class="chip" data-v="100">Without NIAT</button><button type="button" class="chip" data-v="0">With NIAT</button>
-        </div>
       </div>
-      <div class="tr-stage" id="trstage">
-        <div class="tr-side tr-before" aria-label="Without NIAT">
-          <div class="tr-art has-photo">
-            <img class="tr-photo" src="img/without-student.webp" alt="A student at his desk late at night, head in his hands, threads of worry rising from his head">
-            <svg class="sad" viewBox="0 0 420 440" aria-hidden="true">
-              <ellipse cx="210" cy="420" rx="170" ry="14" fill="#d6d3d1"/>
-              <path d="M110 300 Q210 250 310 300 L330 420 L90 420 Z" fill="#8f8a86"/>
-              <path d="M150 300 Q210 330 270 300" fill="none" stroke="#7a7571" stroke-width="4"/>
-              <g class="sad-head">
-                <path d="M128 300 Q120 250 165 236 L170 300 Z" fill="#8f8a86"/><path d="M292 300 Q300 250 255 236 L250 300 Z" fill="#8f8a86"/>
-                <ellipse cx="210" cy="205" rx="58" ry="64" fill="#c9c4c0"/>
-                <path d="M150 196 Q148 130 210 128 Q276 128 270 200 Q262 160 236 156 Q205 176 172 160 Q156 172 150 196Z" fill="#3f3b39"/>
-                <path d="M178 206 q10 -8 20 -2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M222 204 q10 -6 20 2" stroke="#3f3b39" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path d="M180 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M224 220 q8 6 16 0" stroke="#3f3b39" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                <path d="M196 252 q14 -9 28 0" stroke="#5b5552" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <ellipse cx="150" cy="232" rx="20" ry="28" fill="#bdb8b4"/><ellipse cx="270" cy="232" rx="20" ry="28" fill="#bdb8b4"/>
-              </g>
-              <rect x="70" y="360" width="280" height="14" rx="4" fill="#a8a29e"/>
-              <path d="M150 360 L168 318 L252 318 L270 360 Z" fill="#78716c"/><circle cx="210" cy="339" r="5" fill="#a8a29e"/>
-              <g class="sad-cloud"><path d="M150 96 a26 26 0 0 1 44 -22 a32 32 0 0 1 58 8 a22 22 0 0 1 10 42 H158 a22 22 0 0 1 -8 -28Z" fill="#a8a29e"/>
-                <path d="M180 132 l-6 16 M206 132 l-6 16 M232 132 l-6 16" stroke="#a8a29e" stroke-width="4" stroke-linecap="round"/></g>
-            </svg>
-            <svg class="threads" aria-hidden="true"></svg>
-            <ul class="qs" aria-hidden="true">
-              <li style="--x:2%;--y:6%">How do I get an internship?</li>
-              <li style="--x:58%;--y:2%">Which skills actually matter?</li>
-              <li style="--x:-2%;--y:38%">Is my syllabus outdated?</li>
-              <li style="--x:66%;--y:34%">What should I even build?</li>
-              <li style="--x:6%;--y:66%">Will anyone hire me?</li>
-              <li style="--x:62%;--y:64%">Placements… how?</li>
-            </ul>
-          </div>
-          <div class="tr-card"><p class="tr-k">Without NIAT</p><h4>A traditional engineering student</h4><ul id="trbefore"></ul><p class="tr-end">Year 4: still preparing a first resume.</p></div>
+      <div class="fo" id="fo">
+        <div class="fo-top">
+          <figure class="fo-face fo-l"><img src="img/without-student.webp" alt="A student at his desk late at night, head in his hands" loading="lazy">
+            <figcaption><span class="fo-k">Without NIAT</span><b>A traditional engineering student</b></figcaption></figure>
+          <div class="fo-mid"><span class="fo-vs">VS</span><p class="fo-score"><b id="foscore">0</b>/<span id="fototal">7</span><small>NIAT is ahead</small></p></div>
+          <figure class="fo-face fo-r"><img src="img/robotics-student.webp" alt="A NIATian building a robot" loading="lazy">
+            <figcaption><span class="fo-k">With NIAT</span><b>A NIATian</b></figcaption></figure>
         </div>
-        <div class="tr-side tr-after" id="trafter" aria-label="With NIAT">
-          <div class="tr-art tr-photo"><img src="img/robotics-student.webp" alt="A NIATian building a robot">
-            <ul class="wins" aria-hidden="true"><li style="--x:3%;--y:6%">Shipped an AI app in Year 1</li><li style="--x:3%;--y:34%">Paid internship in Year 2</li><li style="--x:3%;--y:62%">Hackathon on the CV</li></ul>
-          </div>
-          <div class="tr-card"><p class="tr-k">With NIAT</p><h4>A NIATian</h4><ul id="trafterlist"></ul><p class="tr-end">Year 2 onwards: projects, stipends, a portfolio.</p></div>
-        </div>
-        <div class="tr-handle" id="trhandle" aria-hidden="true"><i>⟷</i></div>
-        <input class="tr-range" id="trrange" type="range" min="0" max="100" value="100" aria-label="Slide from without NIAT to with NIAT">
+        <ol class="fo-rows" id="forows" aria-label="Side by side, topic by topic"></ol>
+        <div class="fo-end"><p class="fo-endl">Year 4: still preparing a first resume.</p><p class="fo-endr">Year 2 onwards: projects, stipends, a portfolio.</p></div>
       </div>
-      <p class="tr-hint mono" id="trhint">Read the left side, then keep scrolling: the line moves right to left</p>
     </div>
   </div>
 </section>
