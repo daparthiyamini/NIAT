@@ -61,6 +61,10 @@ const cover = $('#cover'), coverIn = $('#coverin'), cue = $('#cue'), stageEl = $
 const hv = $('#hv'), vstory = $('#vstory');
 hv.src = innerWidth < 760 ? 'vid/hero-story-m.mp4' : 'vid/hero-story.mp4';
 let hvDur = 24.7, hvWant = 0, hvBusy = false, hvFree = false;
+const HV_PLAY = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+hv.muted = true; hv.defaultMuted = true; hv.setAttribute('muted', ''); hv.setAttribute('playsinline', ''); hv.setAttribute('webkit-playsinline', '');
+// first touch anywhere also starts it (some phones only allow playback after a gesture, e.g. iOS low-power mode)
+if (HV_PLAY) addEventListener('touchstart', () => { if (hv.paused && vstory.style.visibility === 'visible') hv.play().catch(() => {}); }, { passive: true });
 hv.addEventListener('loadedmetadata', () => { hvDur = hv.duration || hvDur; });
 hv.addEventListener('seeked', () => { hvBusy = false; if (!hvFree && Math.abs(hv.currentTime - hvWant) > .04) seekHv(); });
 function seekHv() { if (hv.readyState < 1) return; hvBusy = true; hv.currentTime = hvWant; }
@@ -69,9 +73,12 @@ function filmTick(t) {
   hvWant = seg(t, 3.0, 6.2) * hvDur * .9;
   // at "NIAT in numbers" the film stops following the scroll and plays in full, from the start, on a loop
   const free = t >= 5.95;
-  if (free && !hvFree) { hvFree = true; hv.loop = true; hv.style.opacity = 0; hvBusy = false; hv.currentTime = 0; hv.play().catch(() => {}); setTimeout(() => { hv.style.opacity = ''; }, 250); }
+  if (HV_PLAY) {}
+  else if (free && !hvFree) { hvFree = true; hv.loop = true; hv.style.opacity = 0; hvBusy = false; hv.currentTime = 0; hv.play().catch(() => {}); setTimeout(() => { hv.style.opacity = ''; }, 250); }
   else if (!free && hvFree) { hvFree = false; hv.loop = false; hv.pause(); }
-  if (!hvFree && t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
+  // phones never scrub the film (iOS draws nothing for a video that was only seeked, never played): it simply plays, muted, on a loop
+  if (HV_PLAY) { if (t > 2.7 && hv.paused) { hv.loop = true; hv.play().catch(() => {}); } }
+  else if (!hvFree && t > 2.6 && !hvBusy && Math.abs(hv.currentTime - hvWant) > .03) seekHv();
   const o = seg(t, 2.86, 3.22);
   vstory.style.visibility = o > 0 ? 'visible' : 'hidden';
   vstory.style.clipPath = o < 1 ? `circle(${(ease(o) * 75).toFixed(2)}% at 50% 50%)` : 'none';
@@ -458,6 +465,11 @@ function how() {
   let shown = -1;
   const show = k => { if (k === shown) return; shown = k; rows.forEach((r, i) => r.classList.toggle('in', i < k)); score.textContent = k; fo.style.setProperty('--p', (k / N).toFixed(3)); fo.classList.toggle('done', k === N); };
   if (still) show(N);
+  else if (mobile()) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.add(e.target); score.textContent = seen.size; fo.style.setProperty('--p', (seen.size / N).toFixed(3)); fo.classList.toggle('done', seen.size === N); io.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px', threshold: .35 });
+    rows.forEach(r => io.observe(r));
+  }
   else ScrollTrigger.create({ trigger: rowsEl, start: 'top 80%', end: 'bottom 60%', onUpdate: s => show(Math.min(N, Math.ceil(s.progress * N))), onLeave: () => show(N), onRefresh: s => show(Math.min(N, Math.ceil(s.progress * N))) });
 }
 
@@ -496,8 +508,8 @@ function hiring() {
   $('#logowall').innerHTML = rows.map((r, k) => {
     // a real white copy of each logo (no CSS filter on moving images, which some browsers draw with missing tiles); the colour logo fades in on hover
     const KEEP = new Set(['goldman-sachs', 'sap', 'jio']);
-    const cells = r.map(n => KEEP.has(n) ? `<span class="lw"><img class="lw-k" src="img/logos/t/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"></span>`
-      : `<span class="lw"><img class="lw-w" src="img/logos/w/${n}.webp" alt="${n.replace(/-/g, ' ')}" loading="lazy"><img class="lw-c" src="img/logos/t/${n}.webp" alt="" aria-hidden="true" loading="lazy"></span>`).join('');
+    const cells = r.map(n => KEEP.has(n) ? `<span class="lw"><img class="lw-k" src="img/logos/t/${n}.webp" alt="${n.replace(/-/g, ' ')}" decoding="async"></span>`
+      : `<span class="lw"><img class="lw-w" src="img/logos/w/${n}.webp" alt="${n.replace(/-/g, ' ')}" decoding="async"><img class="lw-c" src="img/logos/t/${n}.webp" alt="" aria-hidden="true" decoding="async"></span>`).join('');
     return `<div class="lw-row${k % 2 ? ' rev' : ''}" style="--d:${36 + k * 6}s"><div class="lw-track">${cells}${cells.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>`;
   }).join('');
   // every logo at the same visual weight: wide wordmarks run lower, square marks stand taller

@@ -2903,3 +2903,25 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .sec.vs{background:linear-gradient(180deg,#F8F1EB,#F3E9E1)!important;padding-top:clamp(70px,8vw,110px)!important;padding-bottom:clamp(60px,7vw,96px)!important;min-height:0!important;height:auto!important}
 .sec.vs .fo{box-shadow:0 24px 60px -36px rgba(80,30,10,.35)!important}
 .sec.cert{padding-top:clamp(70px,8vw,110px)!important}
+
+/* ===== mobile pass ===== */
+/* comparison: nothing shows before its row lands; photo frames get a height even where aspect-ratio is unsupported */
+.fo-cell{opacity:0!important}
+.fo-row.in .fo-cell{opacity:1!important}
+.fo-end p{opacity:0}
+.fo.done .fo-end p{opacity:1}
+@supports not (aspect-ratio:1){.fo-face{height:0;padding-top:62%}@media (max-width:760px){.fo-face{padding-top:133%}}}
+@media (max-width:760px){.fo-l img{filter:grayscale(.6)}.fo.done .fo-l img{filter:grayscale(1) brightness(.85)}.fo-r img{filter:none;transform:none}}
+/* hiring on phones: the three numbers stack as clean rows; logo rows fade at the screen edges instead of chopping */
+@media (max-width:900px){
+  .hire-stats{display:flex!important;flex-direction:column!important;gap:14px!important;margin-top:22px!important}
+  .hire-stats li{display:grid!important;grid-template-columns:96px 1fr!important;align-items:baseline!important;gap:12px!important;text-align:left!important}
+  .logo-wall,.lw-row{-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+}
+/* talk to us on phones: the phone you hold is the phone. No mock dialer, just the real call button and the slot picker */
+@media (max-width:760px){.ph2-wrap{display:none!important}.talk{grid-template-columns:1fr!important}.call-now{width:100%}}
+/* achievements portal where container units are missing (older iPhones): size the frame from the screen instead */
+@supports not (width:1cqw){
+  .ap-window,.ap-window.group{right:4vw!important;width:min(42vw,72vh * var(--ar))!important;height:min(72vh,42vw / var(--ar))!important;top:calc(50% - min(72vh,42vw / var(--ar)) / 2)!important}
+  @media (max-width:800px){.ap-window,.ap-window.group{right:auto!important;left:calc(50% - min(88vw,40vh * var(--ar)) / 2)!important;top:2vh!important;width:min(88vw,40vh * var(--ar))!important;height:min(40vh,88vw / var(--ar))!important}}
+}
