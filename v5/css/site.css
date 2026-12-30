@@ -2837,3 +2837,4 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .bx-copy{max-width:640px}
 .bx .bx-num small{display:block!important;margin:10px 0 0!important;vertical-align:0}
 @media (max-width:760px){.bx{min-height:0!important}}
+@media (min-width:761px){.mosaic{grid-auto-rows:clamp(140px,13vw,190px)!important}}
