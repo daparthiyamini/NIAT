@@ -616,7 +616,7 @@ function hirers() {
   const vio = new IntersectionObserver(es => es.forEach(e => {
     const c = e.target, id = c.dataset.yt; if (!id) return;
     let f = $('iframe.hw-yt', c);
-    if (e.isIntersecting && !f && !still) {
+    if (e.isIntersecting && !f && !still && !matchMedia('(hover: none)').matches) {   // phones: clips play on a tap only, so nothing pops in while scrolling
       f = document.createElement('iframe'); f.className = 'hw-yt'; f.title = 'Hiring manager video';
       f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.setAttribute('frameborder', '0'); f.src = yt(id, false);
       f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 700), { once: true });
@@ -790,11 +790,11 @@ function paid() {
       ${months ? `<div class="pb-months">${'<i></i>'.repeat(months)}</div><p class="pb-pm">≈ ₹${Math.round(x.v / months).toLocaleString('en-IN')} every month</p>` : ''}</figcaption><span class="pb-glare"></span>`;
   };
   // the year each NIATian was in, where it is on record; the cursor and the photo card show it (add names here as years come in)
-  const YR = { 'Duggu Vaibhavi': '2nd year' };
+  const YR = D.internYear || {};   // edit the years in data.js
   const render = k => {
     const xs = all.filter(x => k === 'All' || x.k === k);
     list.innerHTML = xs.map(x => `<li tabindex="0"${YR[x.n] ? ` data-cx="${YR[x.n]}"` : ''}><img src="${IMG(x.img)}" alt="" loading="lazy">
-      <div class="pb-who"><b>${esc(x.n)}</b><span>${esc(x.role)}</span></div>
+      <div class="pb-who"><b>${esc(x.n)}</b><span>${YR[x.n] ? `<i class="pb-ry">${YR[x.n]}</i>` : ''}${esc(x.role)}</span></div>
       <div class="pb-co">${logo(x.co, 'pb-logo')}</div>
       <div class="pb-pay"><em>${esc(x.amt)}</em><small>${esc(x.per)}</small></div></li>`).join('');
     rows = $$('li', list).map((el, i) => ({ el, x: xs[i] }));
@@ -1028,12 +1028,12 @@ function achievements() {
       </div>
     </div>
     <div class="hf-wall wrap" id="hfwall">
-      <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>Hover any frame to see why it matters.</p>
+      <div class="hf-wallhead"><h3>The whole wall. <em>Every win, at once.</em></h3><p>${matchMedia('(hover: hover)').matches ? 'Hover any card for the full story.' : 'Tap any card for the full story.'}</p>
         <div class="hf-cats" role="group" aria-label="Filter achievements">${CATS.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
       <div class="hf-grid">${D.spot.map(x => `<figure class="hf-w${x.img ? '' : ' np'}" data-c="${esc(x.cat)}" data-id="${x.id}" tabindex="0">
         <div class="hf-wimg">${art(x, x.img)}${YEAR[x.id] ? `<span class="hf-yr">${YEAR[x.id]}</span>` : ''}</div>
         <figcaption><b>${esc(x.big)} <small>${esc(x.unit)}</small></b><span>${esc(x.h)}</span></figcaption>
-        <div class="hf-why"><p class="hf-k">${esc(x.cat)}</p><b>${esc(x.h)}</b><p><i>What it is.</i> ${esc(x.what)}</p><p><i>Why it’s rare.</i> ${esc(x.rare)}</p></div></figure>`).join('')}</div>
+        <div class="hf-why"></div><span class="hf-tap" aria-hidden="true">Read story <b>›</b></span></figure>`).join('')}</div>
     </div>
     <div class="hf-press wrap">
       <h3>On the record. <em>Collaborations and press.</em></h3>
@@ -1083,7 +1083,27 @@ function achievements() {
     cards.forEach(c => c.classList.toggle('dim', b.dataset.c !== 'All' && c.dataset.c !== b.dataset.c)); }));
   wall.addEventListener('pointermove', e => { const r = wall.getBoundingClientRect(); wall.style.setProperty('--mx', e.clientX - r.left + 'px'); wall.style.setProperty('--my', e.clientY - r.top + 'px'); wall.classList.add('lit'); });
   wall.addEventListener('pointerleave', () => wall.classList.remove('lit'));
-  cards.forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
+  // each card tells the same story as the main exhibit: category and date, the result, the headline, what happened, and the rare line
+  const STX = Object.fromEntries((window.__apST || []).map(x => [x.id, x]));
+  const info = id => { const a = STX[id], x = S[id]; return a ? { k: a.cat + (a.date ? ' · ' + a.date : ''), res: a.result, h: a.headline, d: a.detail, r: a.rare }
+    : { k: x.cat, res: `${x.big} ${x.unit || ''}`.trim(), h: x.h, d: x.what, r: x.rare }; };
+  const story = i => `<p class="hf-k">${esc(i.k)}</p><p class="hf-res">${esc(i.res)}</p><b>${esc(i.h)}</b><p>${esc(i.d)}</p>${i.r ? `<p class="hf-rare"><span aria-hidden="true">✦</span> ${esc(i.r)}</p>` : ''}`;
+  cards.forEach(c => { $('.hf-why', c).innerHTML = story(info(c.dataset.id)); c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Read the story: ' + $('figcaption span', c).textContent); });
+  // phones: a tap opens the story in a sheet from the bottom, big enough to read; tap outside or ✕ to close
+  const touch = matchMedia('(hover: none)');
+  const sheet = document.createElement('div'); sheet.className = 'hf-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+  sheet.innerHTML = '<div class="hf-sh-bg"></div><div class="hf-sh-card"><button type="button" class="hf-sh-x" aria-label="Close">✕</button><div class="hf-sh-img"></div><div class="hf-sh-body"></div></div>';
+  document.body.appendChild(sheet);
+  const close = () => { sheet.classList.remove('on'); lenis.start && lenis.start(); };
+  $('.hf-sh-bg', sheet).addEventListener('click', close); $('.hf-sh-x', sheet).addEventListener('click', close);
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  cards.forEach(c => c.addEventListener('click', () => {
+    if (!touch.matches) return c.classList.toggle('open');
+    const im = $('.hf-wimg img', c);
+    $('.hf-sh-img', sheet).innerHTML = im ? `<img src="${im.getAttribute('src')}" alt="">` : '';
+    $('.hf-sh-body', sheet).innerHTML = story(info(c.dataset.id));
+    sheet.classList.add('on'); lenis.stop && lenis.stop();
+  }));
   window.achFocus = id => { const c = cards.find(x => x.dataset.id === id); if (!c) return lenis.scrollTo('#key');
     lenis.scrollTo(c, { offset: -innerHeight / 2 + c.offsetHeight / 2, duration: 1.4 }); setTimeout(() => { c.classList.add('ping'); setTimeout(() => c.classList.remove('ping'), 1600); }, 900); };
   // the clippings rail: drag it, or use the arrows
@@ -1117,6 +1137,7 @@ function apPortal(S, view) {
     { id: 'ieee', tab: 'IEEE', cat: 'Hackathon', date: 'Oct 2026 · Jaipur', result: '₹45,000', headline: 'Winner and runner-up at IEEE Ignite.', detail: 'Two NIATian teams took both the winner and runner-up positions at IEEE Ignite Hackathon in Jaipur.', person: 'Two NIATian teams', sub: '₹25,000 winner · ₹20,000 runner-up', kind: 'grid', media: [['ieeeWin', 'Winner · ₹25,000'], ['ieeeRun', 'Runner-up · ₹20,000']] },
   ];
   ST.forEach(x => { x.rare = (S[x.id] && S[x.id].rare) || ''; });
+  window.__apST = ST;   // the wall below shows these same words for the same wins
   const HL = { icpc: 'ICPC Regionals', gsoc: 'Google Summer of Code', aastha: 'ISRO’s Bharatiya Antariksh Hackathon 2026', vedant: 'OpenTelemetry', vaibhavi: 'Deccan AI',
     buildathon: 'OpenAI Academy × NxtWave Buildathon', editco: 'student-built design agency', ieee: 'Winner and runner-up' };
   const head = x => esc(x.headline);

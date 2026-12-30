@@ -268,3 +268,36 @@ window.D.company = {
   'Voora Venkata Sai Ganesh': ['Icogz', 'icogz.webp'], 'Dangeti Kushal Mohith': ['IntelxLabs', 'intelxlabs.webp'], 'Ch Tejeswar Raju': ['Kushi Baby', 'kushibaby.webp'],
   'Challa Rishitha Reddy': ['Codegres', 'codegres.webp'],
 };
+
+// the year each intern is in. TEMPLATE VALUES for now (only Duggu Vaibhavi is confirmed): replace each with the real year
+window.D.internYear = {
+ "Varanasi Manoj Kumar": "1st year",
+ "Akki Reddy Sai Amar Chaitanya": "2nd year",
+ "Paarth Chhattani": "3rd year",
+ "Pratik Agarwal": "1st year",
+ "Prakhar Kaushik": "2nd year",
+ "Uday Pratap Singh": "3rd year",
+ "Sankirth Bhatt": "1st year",
+ "Deekshith J": "2nd year",
+ "Poornesh Batula": "3rd year",
+ "Boddeti Shankar": "1st year",
+ "Sirasapalli Vagdevi": "2nd year",
+ "Aliya Kousar": "3rd year",
+ "Battula Tejasree": "1st year",
+ "Duggu Vaibhavi": "2nd year",
+ "Mummidi Ramcharan": "3rd year",
+ "Kasi Sravani": "1st year",
+ "Hemant Suresh Rathod": "2nd year",
+ "Lokesh Chindam": "3rd year",
+ "I Gagan": "1st year",
+ "Kotrike Avinash Gupta": "2nd year",
+ "Goniabba Harshitha": "3rd year",
+ "Nakirikanti Sai Vivek": "1st year",
+ "A. Prakyath Reddy": "2nd year",
+ "Dangeti Kushal Mohith": "3rd year",
+ "Ch Tejeswar Raju": "1st year",
+ "Voora Venkata Sai Ganesh": "2nd year",
+ "Challa Rishitha Reddy": "3rd year",
+ "Kotha Amulya": "1st year",
+ "Francis": "2nd year"
+};
