@@ -447,7 +447,7 @@ function how() {
   const cards = $$('.ben');
   if (!mobile() && !still) cards.forEach((c, i) => {
     if (i === cards.length - 1) return;
-    gsap.to(c, { scale: .92, opacity: .55, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 110px', scrub: true } });
+    gsap.to(c, { scale: .94, filter: 'brightness(.55)', ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top 65%', end: 'top 140px', scrub: true } });
   });
   $('#trbefore').innerHTML = D.compare.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[2])}</b></li>`).join('');
   const hint = $('#trhint');
