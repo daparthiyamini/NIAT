@@ -68,47 +68,67 @@ const windowsTex = () => canvasTex(256, 512, (g, w, h) => {
 
 /* ---------- facades: glass bands, mullions and lit rooms, computed in world space ---------- */
 function facadeMat() {
-  const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .78, metalness: .05 });
+  const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0 });
   m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; varying float vSeed;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; varying float vSeed; varying float vKind;\n#ifdef USE_INSTANCING\nattribute float kindA;\n#endif')
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vec4 wpI = vec4(transformed, 1.);
         #ifdef USE_INSTANCING
-          wpI = instanceMatrix * wpI; vSeed = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);
+          wpI = instanceMatrix * wpI; vSeed = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453); vKind = kindA;
         #else
-          vSeed = .5;
+          vSeed = .5; vKind = .62;
         #endif
         vWP = (modelMatrix * wpI).xyz;
         vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWP; varying vec3 vWN; varying float vSeed;
+      varying vec3 vWP; varying vec3 vWN; varying float vSeed; varying float vKind;
       float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float side = step(.5, abs(vWN.x));
         float u = mix(vWP.x, vWP.z, side), v = vWP.y + 26.;
         float roofTop = step(.6, vWN.y);
-        float fh = 3.2 + vSeed * .4, fw = 1.5 + fract(vSeed * 7.) * .6;
+        float kind = vKind;                 // < .45 glass tower, < .8 concrete with balconies, else ribbon windows
+        float fh = 3.4 + fract(vSeed * 5.) * .3, fw = 1.4 + fract(vSeed * 7.) * .5;
         vec2 cell = vec2(u / fw, v / fh); vec2 f = fract(cell); vec2 id = floor(cell);
-        float glassy = step(.55, fract(vSeed * 3.1));                               // curtain wall or punched windows
-        float win = glassy > .5 ? step(.05, f.x) * step(f.x, .95) * step(.2, f.y) * step(f.y, .9)
-                                : step(.24, f.x) * step(f.x, .76) * step(.3, f.y) * step(f.y, .8);
-        win *= 1. - step(.47, f.x) * step(f.x, .53) * glassy;                     // mullion
-        float ground = step(v, 4.2);
-        win *= (1. - roofTop) * (1. - ground * .6);
-        float band = (1. - roofTop) * step(.94, fract(cell.y)) * .25;              // slab edges
-        float lit = 0.;   // daytime: no lit rooms
-        float warm = hsh(vec3(id.yx, 3.));
-        vec3 glass = mix(vec3(.2, .27, .34), vec3(.55, .68, .8), smoothstep(.1, .95, f.y) * .8);   // daylight sky caught in the glass
-        vec3 wall = diffuseColor.rgb * (glassy > .5 ? .6 : 1.);
-        vec3 c = mix(wall, glass, win) - band;
-        c = mix(c, vec3(.55, .53, .5), roofTop);
+        float n = hsh(vec3(id, floor(vSeed * 50.)));
+        float podium = 1. - step(5., v);
+        vec3 wall = diffuseColor.rgb;
+        vec3 tint = mix(vec3(.3, .48, .56), vec3(.36, .48, .64), fract(vSeed * 11.));   // blue-green glass
+        float win = 0., gl = 0.;
+        vec3 c;
+        if (kind < .45) {                                     // curtain wall
+          float spandrel = step(.86, f.y);
+          float mull = step(.96, f.x);
+          gl = 1. - max(spandrel, mull);
+          c = mix(wall * .55, tint * (.75 + .5 * n * .3) , gl);
+          c = mix(c, wall * .9, max(spandrel * .6, mull * .3));
+        } else if (kind < .8) {                               // concrete: punched windows and balcony slabs
+          float w2 = step(.18, f.x) * step(f.x, .82) * step(.22, f.y) * step(f.y, .84);
+          float slab = step(.9, f.y);
+          gl = w2;
+          vec3 recess = mix(vec3(.12, .13, .14), tint * .7, .5 + .3 * n);
+          c = mix(wall, recess, w2);
+          c = mix(c, wall * 1.12, slab);
+          c *= 1. - step(.84, f.y) * step(f.y, .9) * .35;          // shadow under the slab
+        } else {                                              // ribbon windows
+          float rib = step(.3, f.y) * step(f.y, .78);
+          gl = rib * (1. - step(.97, f.x));
+          c = mix(wall, tint * .85, gl);
+        }
+        win = gl * (1. - roofTop) * (1. - podium * .5);
+        c = mix(c, mix(wall * .7, vec3(.1, .12, .14), .5), podium * (1. - roofTop) * step(.2, f.y) * .6);   // shopfronts
+        c *= mix(.62, 1., smoothstep(0., 9., v));            // ground-level occlusion
+        c *= .93 + .07 * hsh(vec3(floor(u * .25), floor(v * .3), vSeed));   // weathering
+        c = mix(c, vec3(.58, .57, .54) * (.9 + .1 * n), roofTop);
         diffuseColor.rgb = c;
-        vec3 roomLight = mix(vec3(.95, .6, .28), vec3(1., .85, .62), warm) * lit * win * (.35 + .4 * hsh(vec3(id, 9.))) * smoothstep(.15, .5, f.y);
-        float roomV = roomLight.r;`)
+        vec3 roomLight = vec3(0.);
+        float roomV = 0.;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += roomLight;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, .18, win);`);
+        roughnessFactor = mix(roughnessFactor, .06, win);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(metalnessFactor, .85, win);`);
   };
   return m;
 }
@@ -189,8 +209,11 @@ function buildScene() {
         gl_FragColor = vec4(c, 1.); }`,
   }));
   scene.add(sky);
-
-  scene.add(new T.HemisphereLight(0xdcecff, 0x7a7266, 1.15));
+  { // the sky as the environment, so glass reflects it the way real towers do
+    const pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(sky.clone());
+    scene.environment = pm.fromScene(es, .02).texture; scene.environmentIntensity = .9; pm.dispose();
+  }
+  scene.add(new T.HemisphereLight(0xdcecff, 0x7a7266, .7));
   sun = new T.DirectionalLight(0xfff3e2, 3.1);
   sun.position.set(-14, 22, -16); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -235,14 +258,27 @@ function buildScene() {
     towers.push([x, z, w, d, hgt, Math.random() * .4]);
     if (tall && Math.random() < .7) towers.push([x, z, w * .68, d * .68, hgt + 6 + Math.random() * 10, 0]);  // set-back crown
   }
+  // the skyline ahead: a dense cluster of tall glass towers, like Hyderabad's Financial District
+  for (let i = 0; i < 30; i++) {
+    const ang = Math.atan2(-.83, -.55) + (Math.random() - .5) * 1.3, r = 120 + Math.random() * 130;
+    const x = Math.cos(ang) * r, z = Math.sin(ang) * r, w = 10 + Math.random() * 10, d = 10 + Math.random() * 10;
+    const hgt = 50 + Math.random() * 70;
+    towers.push([x, z, w, d, hgt, Math.random() * .5, .1]);                         // glass
+    towers.push([x, z, w * 1.8, d * 1.6, 7 + Math.random() * 4, Math.random() * .5, .62]);   // podium
+    if (Math.random() < .5) towers.push([x, z, w * .7, d * .7, hgt + 5 + Math.random() * 8, 0, .1]);
+  }
   const inst = new T.InstancedMesh(box, cityMat, towers.length + 1);
   const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), pos = V(0, 0, 0), col = new T.Color();
+  const kinds = new Float32Array(towers.length + 1);
   const WALLS = [0xe8e2d8, 0xcfc8bd, 0xf2efe9, 0xb9c0c8, 0xd9cfc2, 0xa9b4be, 0xe0d6c6];   // Hyderabad's pale concrete, beige and glass
-  towers.forEach(([x, z, w, d, h, rot], i) => {
+  towers.forEach(([x, z, w, d, h, rot, kind], i) => {
     sc.set(w, h, d); pos.set(x, -26 + h / 2, z); q.setFromAxisAngle(V(0, 1, 0), rot);
     m4.compose(pos, q, sc); inst.setMatrixAt(i, m4);
     col.setHex(WALLS[Math.random() * WALLS.length | 0]); inst.setColorAt(i, col);
+    kinds[i] = kind ?? (h > 40 ? .1 : Math.random());
   });
+  kinds[towers.length] = .62;
+  inst.geometry = box.clone(); inst.geometry.setAttribute('kindA', new T.InstancedBufferAttribute(kinds, 1));
   // the building we stand on, same skin
   sc.set(25.6, 26, 25.6); pos.set(0, -13.6, 0); q.identity(); m4.compose(pos, q, sc); inst.setMatrixAt(towers.length, m4); inst.setColorAt(towers.length, col.setHex(0x8a7c74));
   inst.receiveShadow = true; scene.add(inst);
@@ -303,7 +339,7 @@ const ROOF_PEOPLE = [
   { f: 'p2', w: 164, h: 732, a: -.3, r: 2.45, H: 1.78 },
   { f: 'p3', w: 235, h: 833, a: .6, r: 2.3, H: 1.8 },
 ];
-let cutouts = [];
+let cutouts = []; const CREW_C = { x: 0, z: 0 };
 function addPeople() {
   const L = new T.TextureLoader();
   const make = (c, x, y, z, H) => {
@@ -717,7 +753,7 @@ function frame() {
     drone.userData.glow.intensity = spin * 2.2 * (1 - seg(p, .5, .7) * .6);
     drone.updateMatrixWorld(true);
     const lookW = .35 + seg(p, .12, .2) * .65;
-    cutouts.forEach(m => { m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); });
+    { const fy = Math.atan2(cam.position.x - CREW_C.x, cam.position.z - CREW_C.z); cutouts.forEach(m => { m.rotation.y = fy; }); }
     people.forEach((pp, i) => {
       pp.play(p < .17 ? pp.cfg.idle : p < .27 ? (pp.cfg.pilot ? 'phone' : 'look') : CHEER[i]);
       pp.lookAt(d.pos, lookW); pp.update(dt);
