@@ -2978,3 +2978,7 @@ h1,h2,h3,.h2,.cur-h{letter-spacing:-.02em!important}
 #lifechips{display:none!important}
 /* placements: the company each one joined */
 .pl .pl-co{display:block;height:18px;width:auto;max-width:96px;object-fit:contain;margin-top:8px;filter:brightness(0);opacity:.75}
+
+/* landing in daylight: no maroon wash; only a light, neutral shade behind the white heading so it stays readable */
+.cover::before{background:linear-gradient(180deg,rgba(10,14,20,.38) 0%,rgba(10,14,20,.06) 34%,rgba(10,14,20,.04) 60%,rgba(10,14,20,.42) 100%),radial-gradient(60% 45% at 50% 46%,rgba(10,14,20,.28),transparent 70%)!important}
+.stage::after{background:linear-gradient(0deg,rgba(10,14,20,.5),rgba(10,14,20,0) 60%),linear-gradient(90deg,rgba(10,14,20,.28),rgba(10,14,20,0) 50%)!important}

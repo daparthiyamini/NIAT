@@ -96,12 +96,12 @@ function facadeMat() {
         float ground = step(v, 4.2);
         win *= (1. - roofTop) * (1. - ground * .6);
         float band = (1. - roofTop) * step(.94, fract(cell.y)) * .25;              // slab edges
-        float lit = step(.8 - vSeed * .12, hsh(vec3(id, floor(vSeed * 50.))));
+        float lit = 0.;   // daytime: no lit rooms
         float warm = hsh(vec3(id.yx, 3.));
-        vec3 glass = mix(vec3(.05, .055, .07), vec3(.34, .2, .18), smoothstep(.2, .9, f.y) * .7);   // dusk sky caught in the glass
+        vec3 glass = mix(vec3(.2, .27, .34), vec3(.55, .68, .8), smoothstep(.1, .95, f.y) * .8);   // daylight sky caught in the glass
         vec3 wall = diffuseColor.rgb * (glassy > .5 ? .6 : 1.);
         vec3 c = mix(wall, glass, win) - band;
-        c = mix(c, vec3(.16, .14, .14), roofTop);
+        c = mix(c, vec3(.55, .53, .5), roofTop);
         diffuseColor.rgb = c;
         vec3 roomLight = mix(vec3(.95, .6, .28), vec3(1., .85, .62), warm) * lit * win * (.35 + .4 * hsh(vec3(id, 9.))) * smoothstep(.15, .5, f.y);
         float roomV = roomLight.r;`)
@@ -174,29 +174,30 @@ const CHEER = ['phone', 'cheer', 'clap', 'cheer', 'clap'];
 
 function buildScene() {
   scene = new T.Scene();
-  const horizon = new T.Color(0xf0a36a), fogC = new T.Color(0x6d3a3a);
-  scene.fog = new T.FogExp2(fogC, .012);
+  // a clear Hyderabad afternoon: blue sky, light haze on the horizon, white sun
+  const horizon = new T.Color(0xdde7ee), fogC = new T.Color(0xc5d3de);
+  scene.fog = new T.FogExp2(fogC, .0055);
   // sky dome
   const sky = new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new T.Color(0x2a0b10) }, mid: { value: new T.Color(0x6b1f24) }, hor: { value: horizon }, sunDir: { value: V(-.55, .08, -.83).normalize() } },
+    uniforms: { top: { value: new T.Color(0x3f7fc4) }, mid: { value: new T.Color(0x8dbbe3) }, hor: { value: horizon }, sunDir: { value: V(-.55, .55, -.63).normalize() } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform vec3 top, mid, hor, sunDir; varying vec3 vP;
       void main(){ vec3 n = normalize(vP); float h = n.y; vec3 c = mix(hor, mid, smoothstep(-.02, .18, h)); c = mix(c, top, smoothstep(.18, .65, h));
-        float s = max(dot(n, sunDir), 0.); c += vec3(1., .72, .4) * (pow(s, 600.) * 3. + pow(s, 12.) * .35);
-        c = mix(c, vec3(.18,.07,.08), smoothstep(.0, -.25, h));
+        float s = max(dot(n, sunDir), 0.); c += vec3(1., .97, .9) * (pow(s, 900.) * 3. + pow(s, 16.) * .25);
+        c = mix(c, vec3(.62,.66,.68), smoothstep(.0, -.25, h));
         gl_FragColor = vec4(c, 1.); }`,
   }));
   scene.add(sky);
 
-  scene.add(new T.HemisphereLight(0xffc9a1, 0x2a1416, .75));
-  sun = new T.DirectionalLight(0xffb27a, 2.6);
-  sun.position.set(-14, 6, -20); sun.castShadow = true;
+  scene.add(new T.HemisphereLight(0xdcecff, 0x7a7266, 1.15));
+  sun = new T.DirectionalLight(0xfff3e2, 3.1);
+  sun.position.set(-14, 22, -16); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 });
   sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   scene.add(sun);
-  const rim = new T.DirectionalLight(0x9db3ff, .5); rim.position.set(10, 8, 12); scene.add(rim);
+  const rim = new T.DirectionalLight(0xffffff, .35); rim.position.set(10, 8, 12); scene.add(rim);
 
   // rooftop
   roofMat = new T.MeshStandardMaterial({ map: roofTex(), roughness: .92, metalness: 0 });
@@ -236,7 +237,7 @@ function buildScene() {
   }
   const inst = new T.InstancedMesh(box, cityMat, towers.length + 1);
   const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), pos = V(0, 0, 0), col = new T.Color();
-  const WALLS = [0x8a7c74, 0x6f6763, 0xa39586, 0x59606a, 0x7b6a5f, 0x948a80, 0x4d5560];
+  const WALLS = [0xe8e2d8, 0xcfc8bd, 0xf2efe9, 0xb9c0c8, 0xd9cfc2, 0xa9b4be, 0xe0d6c6];   // Hyderabad's pale concrete, beige and glass
   towers.forEach(([x, z, w, d, h, rot], i) => {
     sc.set(w, h, d); pos.set(x, -26 + h / 2, z); q.setFromAxisAngle(V(0, 1, 0), rot);
     m4.compose(pos, q, sc); inst.setMatrixAt(i, m4);
@@ -246,7 +247,7 @@ function buildScene() {
   sc.set(25.6, 26, 25.6); pos.set(0, -13.6, 0); q.identity(); m4.compose(pos, q, sc); inst.setMatrixAt(towers.length, m4); inst.setColorAt(towers.length, col.setHex(0x8a7c74));
   inst.receiveShadow = true; scene.add(inst);
   // rooftop kit: water tanks, plant rooms, antennas
-  const kitMat = new T.MeshStandardMaterial({ color: 0x5d5552, roughness: .85 });
+  const kitMat = new T.MeshStandardMaterial({ color: 0xbdb7ae, roughness: .85 });
   const tankMat = new T.MeshStandardMaterial({ color: 0x2a2d33, roughness: .6 });
   const kits = new T.InstancedMesh(box, kitMat, towers.length), tanks = new T.InstancedMesh(new T.CylinderGeometry(.5, .5, 1, 12), tankMat, towers.length);
   const mast = new T.InstancedMesh(new T.CylinderGeometry(.06, .06, 1, 4), new T.MeshBasicMaterial({ color: 0x1a1214 }), towers.length);
@@ -261,8 +262,8 @@ function buildScene() {
   // red aviation lights on the tall ones
   const av = []; towers.forEach(([x, z, w, d, h]) => { if (h > 35) av.push(x - w * .1, -26 + h + (h > 35 ? 8 : 0), z - d * .2); });
   const ag = new T.BufferGeometry(); ag.setAttribute('position', new T.Float32BufferAttribute(av, 3));
-  scene.add(new T.Points(ag, new T.PointsMaterial({ color: 0xff3020, size: .9, sizeAttenuation: true })));
-  const ground = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1d1414, roughness: 1 }));
+  // (aviation lights are invisible by day)
+  const ground = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x7d806e, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -26; scene.add(ground);
   // roads: lines of warm street lights between the blocks
   const lg = new T.BufferGeometry(), lp = [];
@@ -271,7 +272,25 @@ function buildScene() {
     if (Math.random() < .5) lp.push(along, -25.7, lane); else lp.push(lane, -25.7, along);
   }
   lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
-  scene.add(new T.Points(lg, new T.PointsMaterial({ color: 0xffc27a, size: .7, sizeAttenuation: true, fog: true })));
+  // (street lights are off by day) — instead, trees: lots of green between the blocks, as in Hyderabad's tech districts
+  {
+    const trunkG = new T.CylinderGeometry(.18, .26, 1, 6), crownG = new T.IcosahedronGeometry(1, 2);
+    const N = 1400, trunks = new T.InstancedMesh(trunkG, new T.MeshStandardMaterial({ color: 0x5b4636, roughness: 1 }), N);
+    const crowns = new T.InstancedMesh(crownG, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), N * 2);
+    const GREENS = [0x4f7a3a, 0x5d8a43, 0x3f6b33, 0x6f9650, 0x557d3c];
+    let k = 0;
+    for (let i = 0; i < N; i++) {
+      let x, z; do { x = (Math.random() - .5) * 460; z = (Math.random() - .5) * 460; } while (Math.abs(x) < 26 && Math.abs(z) < 26);
+      const h = 2.5 + Math.random() * 3;
+      sc.set(1, h, 1); pos.set(x, -26 + h / 2, z); m4.compose(pos, q.identity(), sc); trunks.setMatrixAt(i, m4);
+      for (let j = 0; j < 2; j++) {
+        const r = 1.6 + Math.random() * 1.8;
+        sc.set(r, r * (.75 + Math.random() * .3), r); pos.set(x + (Math.random() - .5) * 1.4, -26 + h + r * .55 + j * r * .45, z + (Math.random() - .5) * 1.4);
+        m4.compose(pos, q, sc); crowns.setMatrixAt(k, m4); crowns.setColorAt(k, col.setHex(GREENS[Math.random() * GREENS.length | 0])); k++;
+      }
+    }
+    trunks.castShadow = crowns.castShadow = false; scene.add(trunks, crowns);
+  }
 
   drone = makeDrone(); drone.position.set(0, .26, 0); scene.add(drone);
 }
@@ -292,7 +311,7 @@ function addPeople() {
     const Wm = H * c.w / c.h;
     const geo = new T.PlaneGeometry(Wm, H); geo.translate(0, H / 2, 0);
     // a warm sunset grade so studio photos sit in the evening light
-    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45, color: 0xf2cdb4, side: T.DoubleSide, fog: true });
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45, color: 0xffffff, side: T.DoubleSide, fog: true });
     const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true;
     m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex, alphaTest: .45 });
     scene.add(m); cutouts.push(m);
@@ -710,7 +729,7 @@ function frame() {
     cam.fov = lerp(38, 50, seg(p, .3, .5)) - seg(p, .74, .9) * 22;
     const vw = World.view, cw = canvas.clientWidth, ch = canvas.clientHeight;
     if (vw && (Math.abs(vw.x) > .5 || Math.abs(vw.y) > .5)) cam.setViewOffset(cw, ch, -vw.x, -vw.y, cw, ch); else cam.clearViewOffset();
-    scene.fog.density = .012 - seg(p, .3, .6) * .005;
+    scene.fog.density = .0055 - seg(p, .3, .6) * .002;
     World.telemetry.alt = Math.max(0, d.pos.y - .26);
     fitFov(); present(scene, t > 2.55 ? lerp(1.6, 0, ease(seg(t, 2.55, 2.98))) : 9);
   } else if (t < 6) {                            // ---------- set B: India, seen through the lens
