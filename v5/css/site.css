@@ -2759,3 +2759,18 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
 .ap-dots i.on{width:18px;background:#fff}
 @media (prefers-reduced-motion:reduce){.ap-dk{transition:none}}
 .ap-dk{top:6%!important;bottom:25%!important}
+/* growth paths: every path the same size (equal priority); 4 per row, the last row of 3 centred */
+.gw{grid-template-columns:repeat(24,minmax(0,1fr))!important;grid-auto-rows:clamp(230px,21vw,300px)!important}
+.gw>.gw-c,.gw>.gw-0,.gw>.gw-5,.gw>.gw-10{grid-column:span 6!important;grid-row:span 1!important;height:auto!important}
+.gw>.gw-c:nth-child(9){grid-column:4 / span 6!important}
+.gw-0 .gw-copy b{font-size:inherit!important}
+.gw-0 .gw-copy em{max-height:0!important;opacity:0!important;margin-top:0!important}
+.gw-c:hover .gw-copy em,.gw-0:hover .gw-copy em{max-height:4em!important;opacity:1!important;margin-top:4px!important}
+@media (max-width:900px){
+  .gw{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:200px!important}
+  .gw>.gw-c,.gw>.gw-0,.gw>.gw-5,.gw>.gw-10{grid-column:span 2!important}
+  .gw>.gw-c:nth-child(9){grid-column:span 2!important}
+  .gw>.gw-c:nth-child(11){grid-column:2 / span 2!important}
+  .gw-0 .gw-copy em{display:none!important}
+}
+.gw .gw-copy b,.gw .gw-0 .gw-copy b{font-size:clamp(19px,1.6vw,23px)!important}
