@@ -208,11 +208,11 @@ function buildScene() {
   }
   // rooftop props: a lab cart and a cable reel so it reads as a real test session
   const cart = new T.Mesh(new T.BoxGeometry(1.2, .8, .6), new T.MeshStandardMaterial({ color: 0x2b2b30, roughness: .6, metalness: .3 }));
-  cart.position.set(-4.2, .4, -1.8); cart.rotation.y = .4; cart.castShadow = cart.receiveShadow = true; scene.add(cart);
+  cart.position.set(-4.2, .4, -1.8); cart.rotation.y = .4; cart.castShadow = cart.receiveShadow = true; scene.add(cart); window.__cart = [cart];
   const laptop = new T.Mesh(new T.BoxGeometry(.38, .02, .26), new T.MeshStandardMaterial({ color: 0x9a9aa2, metalness: .8, roughness: .3 }));
   laptop.position.set(-4.2, .81, -1.8); laptop.rotation.y = .4; scene.add(laptop);
   const scr = new T.Mesh(new T.PlaneGeometry(.36, .23), new T.MeshBasicMaterial({ color: 0xffb46a }));
-  scr.position.set(-4.27, .93, -1.93); scr.rotation.set(-.25, .4, 0); scene.add(scr);
+  scr.position.set(-4.27, .93, -1.93); scr.rotation.set(-.25, .4, 0); scene.add(scr); window.__cart.push(laptop, scr);
   const tank = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 2.4, 24), new T.MeshStandardMaterial({ color: 0x7d7370, roughness: .7 }));
   tank.position.set(8.5, 1.2, -8); tank.castShadow = true; scene.add(tank);
   for (let i = 0; i < 6; i++) {                                    // solar panels
@@ -276,13 +276,13 @@ function buildScene() {
   drone = makeDrone(); drone.position.set(0, .26, 0); scene.add(drone);
 }
 
-// real NIATians on the roof: cut-out photos (the ICPC teams and Aastha), always turned to the camera, casting real shadows
+// the previous layout, made real: one group of four NIATians round the pad (cut-out photos), always facing the camera, casting shadows.
+// Aastha flies the drone from the lab cart beside them (her photo ends at the thighs; the cart hides that)
 const ROOF_PEOPLE = [
-  // file, size in px, angle round the pad, distance, height of the photo in metres, crate under the seated one
-  { f: 't3', w: 564, h: 855, a: 2.95, r: 3.3, H: 1.78, seat: .58 },
-  { f: 't1', w: 453, h: 691, a: -2.1, r: 3.1, H: 1.74, seat: .52 },
-  { f: 't4', w: 353, h: 739, a: 1.95, r: 3.0, H: 1.72, seat: .55 },
-  { f: 't2', w: 438, h: 761, a: -1.05, r: 3.4, H: 1.76, seat: .55 },
+  // file, size in px, angle round the pad, distance, height of the photo in metres
+  { f: 'p1', w: 184, h: 670, a: -1.15, r: 2.35, H: 1.74 },
+  { f: 'p2', w: 164, h: 732, a: -.3, r: 2.45, H: 1.78 },
+  { f: 'p3', w: 235, h: 833, a: .6, r: 2.3, H: 1.8 },
 ];
 let cutouts = [];
 function addPeople() {
@@ -298,18 +298,10 @@ function addPeople() {
     scene.add(m); cutouts.push(m);
     return m;
   };
-  const crateMat = new T.MeshStandardMaterial({ color: 0xa8784f, roughness: .8, emissive: 0x3a2416, emissiveIntensity: .9 });
-  ROOF_PEOPLE.forEach(c => {
-    const x = Math.sin(c.a) * c.r, z = Math.cos(c.a) * c.r;
-    make(c, x, 0, z, c.H);
-    // the seated student sits on a crate just behind the photo
-    const k = new T.Mesh(new T.BoxGeometry(.5, c.seat, .42), crateMat);
-    const dx = x - 6.4, dz = z - 8.2, dl = Math.hypot(dx, dz);
-    k.position.set(x + dx / dl * .16, c.seat / 2, z + dz / dl * .16); k.rotation.y = Math.atan2(dx, dz);
-    k.castShadow = k.receiveShadow = true; scene.add(k);
-  });
-  // Aastha, behind the lab cart (her photo ends at the thighs; the cart hides that)
-  const cx = -4.2, cz = -1.8, dx = cx - 6.4, dz = cz - 8.2, dl = Math.hypot(dx, dz);
+  ROOF_PEOPLE.forEach(c => make(c, Math.sin(c.a) * c.r, 0, Math.cos(c.a) * c.r, c.H));
+  // the pilot: Aastha behind the lab cart, on the group's left
+  const cx = Math.sin(-2.2) * 2.5, cz = Math.cos(-2.2) * 2.5, dx = cx - 6.4, dz = cz - 8.2, dl = Math.hypot(dx, dz);
+  if (window.__cart) { window.__cart.forEach(o => { o.position.x += cx + 4.2; o.position.z += cz + 1.8; }); }
   make({ f: 'aa', w: 279, h: 569 }, cx + dx / dl * .5, .5, cz + dz / dl * .5, 1.12);
 }
 
