@@ -2899,3 +2899,7 @@ html.has-cx .gw-c,html.has-cx .gw-c *{cursor:pointer!important}
   .fo-end p{font-size:13px}
 }
 @media (max-width:760px){.fo-topic{font-size:9px!important;padding:6px 10px!important;letter-spacing:.12em!important}.fo-rows{gap:4px!important}}
+/* comparison sits on its own warm band so it reads as a separate section from the certificate */
+.sec.vs{background:linear-gradient(180deg,#F8F1EB,#F3E9E1)!important;padding-top:clamp(70px,8vw,110px)!important;padding-bottom:clamp(60px,7vw,96px)!important;min-height:0!important;height:auto!important}
+.sec.vs .fo{box-shadow:0 24px 60px -36px rgba(80,30,10,.35)!important}
+.sec.cert{padding-top:clamp(70px,8vw,110px)!important}
